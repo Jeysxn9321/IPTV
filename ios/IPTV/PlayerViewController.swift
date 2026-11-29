@@ -251,6 +251,10 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
 
     // MARK: setup
 
+    override func loadView() {
+        view = TapView()
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .black
@@ -276,15 +280,15 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         configureTabletopShortcut()
         installAutomaticTabletopDetection()
 
-        // One tap shows the controls, the next tap hides them, at once (no wait for a possible double tap).
-        let tap = UITapGestureRecognizer(target: self, action: #selector(toggleControls(_:)))
-        tap.delegate = self
-        view.addGestureRecognizer(tap)
-        singleTap = tap
+        // One tap shows the controls, the next tap hides them, at once. The tap is read from the touches themselves
+        // (TapView), not from a tap recognizer: on the iPhone Duo a recognizer on this screen often never fired.
+        (view as? TapView)?.onTap = { [weak self] point in self?.handleTap(at: point) }
         if !live {
             // films and episodes: a quick double tap on the left or right still jumps 10 s
             let double = UITapGestureRecognizer(target: self, action: #selector(doubleTapped(_:)))
             double.numberOfTapsRequired = 2
+            double.delaysTouchesEnded = false
+            double.cancelsTouchesInView = false
             double.delegate = self
             view.addGestureRecognizer(double)
             doubleTap = double
@@ -985,10 +989,11 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
 
     // MARK: showing and hiding the controls
 
-    @objc private func toggleControls(_ g: UITapGestureRecognizer) {
+    private func handleTap(at point: CGPoint) {
+        guard !closing, overlayHost == nil else { return }
         if player2 != nil {
             // a tap on the other pane gives it the sound
-            let onSecond = videoView2.frame.contains(g.location(in: view))
+            let onSecond = videoView2.frame.contains(point)
             if onSecond != soundOnSecond {
                 setSound(onSecond: onSecond)
                 showControls()
@@ -1375,7 +1380,10 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
     }
 
     private func updatePlayIcon() {
-        let playing = activePlayer.isPlaying
+        let p = activePlayer
+        let st = p.state
+        // a live stream often reports buffering while its picture moves: only a real pause shows the play icon
+        let playing: Bool = p.isPlaying || st == .buffering || st == .opening || st == .esAdded
         playButton.setImage(symbol(playing ? "pause.fill" : "play.fill", 40), for: .normal)
         tablePlay.setImage(symbol(playing ? "pause.fill" : "play.fill", 30), for: .normal)
     }
@@ -1413,7 +1421,9 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         tickNext(len: len, pos: pos)
         // VLC can report .buffering even after decoded frames start advancing.
         // Clear the startup overlay as soon as playback makes measurable progress.
-        if pos > 0.15 && player.isPlaying && !started && !settling {
+        let moving: Bool = pos > 0.15 && pos != lastTickPos
+        lastTickPos = pos
+        if !started && !settling && (moving || (pos > 0.15 && player.isPlaying)) {
             started = true
             startWatch?.cancel()
             noSignal = false
@@ -1574,6 +1584,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
 
     // MARK: channels and the current item
 
+    private var lastTickPos: Double = -1
     private var settling: Bool { Date().timeIntervalSince(zapAt) < 1.5 }
 
     private func displayTitle(_ item: PlayItem) -> String {
@@ -2292,5 +2303,43 @@ extension PlayerViewController {
             }
         }
         showControls()
+    }
+}
+
+
+/// The player's own view: a short touch that barely moves is a tap. Buttons, sliders and menus keep their touches
+/// (they never pass them on), so only touches on the picture and on the empty parts of the controls get here.
+final class TapView: UIView {
+    var onTap: ((CGPoint) -> Void)?
+    private var downAt: Date?
+    private var downPoint: CGPoint = .zero
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        super.touchesBegan(touches, with: event)
+        guard let t = touches.first, (event?.allTouches?.count ?? 1) == 1 else { downAt = nil; return }
+        downAt = Date()
+        downPoint = t.location(in: self)
+    }
+
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+        super.touchesMoved(touches, with: event)
+        guard let t = touches.first, downAt != nil else { return }
+        let p = t.location(in: self)
+        let dx: CGFloat = p.x - downPoint.x
+        let dy: CGFloat = p.y - downPoint.y
+        if dx * dx + dy * dy > 144 { downAt = nil }   // moved more than 12 pt: a swipe, not a tap
+    }
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        super.touchesEnded(touches, with: event)
+        guard let start = downAt else { return }
+        downAt = nil
+        guard Date().timeIntervalSince(start) < 0.5 else { return }
+        onTap?(downPoint)
+    }
+
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+        super.touchesCancelled(touches, with: event)
+        downAt = nil
     }
 }
