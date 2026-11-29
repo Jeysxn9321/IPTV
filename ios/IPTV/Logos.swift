@@ -22,16 +22,23 @@ struct LogoSet {
     private static let generic: Set<String> = ["tv", "channel", "chaine", "sport", "sports", "news", "film", "films", "cinema",
                                                "movies", "the", "de", "la", "le", "les", "el", "of", "and", "plus", "hd", "max"]
 
+    /// "fr", "us" or "int": the country part at the end of a file name.
+    static func isCountrySuffix(_ e: String) -> Bool {
+        if e == "int" { return true }
+        guard e.count == 2 else { return false }
+        return e.unicodeScalars.allSatisfy { $0.value >= 97 && $0.value <= 122 }
+    }
+
     /// `paths` look like "france/tf1-fr.png" (the part after `countries/`).
     init(paths: [String]) {
         for p in paths {
             guard p.count >= 6 else { continue }
             let file = p.split(separator: "/", omittingEmptySubsequences: false).last.map(String.init) ?? p
             guard file.count > 4 else { continue }
-            var t = String(file.dropLast(4)).split(separator: "-").map(String.init).filter {
-                !$0.isEmpty && $0 != "hd" && $0 != "hz" && $0 != "sd" && $0 != "fhd"
-            }
-            if t.count > 1, let e = t.last, e == "int" || (e.count == 2 && e.allSatisfy({ $0 >= "a" && $0 <= "z" })) {
+            let dropped: Set<String> = ["", "hd", "hz", "sd", "fhd"]
+            let stem = String(file.dropLast(4))
+            var t: [String] = stem.split(separator: "-").map { String($0) }.filter { !dropped.contains($0) }
+            if t.count > 1, let e = t.last, LogoSet.isCountrySuffix(e) {
                 t.removeLast()   // "tf1-fr" is TF1 of France
             }
             if t.isEmpty { continue }
