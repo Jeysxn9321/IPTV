@@ -41,6 +41,8 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
     private(set) var items: [PlayItem]
     private(set) var index: Int
     private let live: Bool
+    private weak var singleTap: UITapGestureRecognizer?
+    private weak var doubleTap: UITapGestureRecognizer?
     /// The item of the pane that has the sound (the only pane, unless multiview is on).
     var current: PlayItem {
         if soundOnSecond, player2 != nil, items2.indices.contains(index2) { return items2[index2] }
@@ -268,14 +270,19 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         configureTabletopShortcut()
         installAutomaticTabletopDetection()
 
+        // One tap shows the controls, the next tap hides them, at once (no wait for a possible double tap).
         let tap = UITapGestureRecognizer(target: self, action: #selector(toggleControls(_:)))
-        let double = UITapGestureRecognizer(target: self, action: #selector(doubleTapped(_:)))
-        double.numberOfTapsRequired = 2
-        tap.require(toFail: double)
         tap.delegate = self
-        double.delegate = self
         view.addGestureRecognizer(tap)
-        view.addGestureRecognizer(double)
+        singleTap = tap
+        if !live {
+            // films and episodes: a quick double tap on the left or right still jumps 10 s
+            let double = UITapGestureRecognizer(target: self, action: #selector(doubleTapped(_:)))
+            double.numberOfTapsRequired = 2
+            double.delegate = self
+            view.addGestureRecognizer(double)
+            doubleTap = double
+        }
         // A vertical swipe on the left adjusts screen brightness.
         // A horizontal swipe scrubs relative to the current playback position.
         let pan = UIPanGestureRecognizer(target: self, action: #selector(videoPan(_:)))
@@ -1004,10 +1011,20 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
     }
 
     @objc private func doubleTapped(_ g: UITapGestureRecognizer) {
-        if live { fitTapped(); return }   // no seeking in live: a double tap switches Fit and Fill
+        guard !live else { return }
         let x = g.location(in: view).x
         if x < view.bounds.width / 2 { player.jumpBackward(10) } else { player.jumpForward(10) }
-        showControls()
+        showControls()   // the two single taps toggled twice: the controls stay shown after a jump
+    }
+
+    // The single tap and the double tap both count: a tap toggles at once, a quick second one also jumps 10 s.
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                           shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
+        let a: UIGestureRecognizer? = singleTap
+        let b: UIGestureRecognizer? = doubleTap
+        if gestureRecognizer === a && other === b { return true }
+        if gestureRecognizer === b && other === a { return true }
+        return false
     }
 
     // Protect all buttons, sliders and menus from the fullscreen overlay gestures.
