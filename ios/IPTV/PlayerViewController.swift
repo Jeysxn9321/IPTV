@@ -296,7 +296,9 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         pan.cancelsTouchesInView = false
         pan.delegate = self
         view.addGestureRecognizer(pan)
-        videoView.isUserInteractionEnabled = true
+        // VLC puts its own tap recognizer on the view it draws into, which swallowed our tap: the picture takes no
+        // touches, so every tap reaches the player's own gestures (they are on `view`, around the picture).
+        videoView.isUserInteractionEnabled = false
 
         player.delegate = self
         player.drawable = videoView
@@ -1030,6 +1032,8 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         let b: UIGestureRecognizer? = doubleTap
         if gestureRecognizer === a && other === b { return true }
         if gestureRecognizer === b && other === a { return true }
+        // a recognizer VLC adds inside the picture never blocks our tap
+        if let v = other.view, v.isDescendant(of: videoView) || v.isDescendant(of: videoView2) { return true }
         return false
     }
 
@@ -1858,6 +1862,7 @@ extension PlayerViewController {
         soundOnSecond = false
 
         videoView2.translatesAutoresizingMaskIntoConstraints = false
+        videoView2.isUserInteractionEnabled = false
         videoView2.backgroundColor = .black
         view.insertSubview(videoView2, aboveSubview: videoView)
         view.addSubview(label2)
