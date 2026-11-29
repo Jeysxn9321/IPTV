@@ -21,11 +21,17 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
     /// Live only: the index of the channel now playing.
     var onZap: ((Int) -> Void)?
     var onClose: (() -> Void)?
+    /// Live only. Build the channel list shown over the picture (a view controller added as a child); nil: no list button.
+    var channelPanel: (@MainActor () -> UIViewController)?
+    /// Live only. Builds the previous / now / next panel of an item; nil: no programme button.
+    var programmePanel: (@MainActor (PlayItem) -> UIViewController)?
+    /// Live only. The programme on air and the next one, for the badge under the channel name.
+    var nowProvider: (@MainActor (PlayItem) async -> (Programme?, Programme?))?
 
-    private let items: [PlayItem]
-    private var index: Int
+    private(set) var items: [PlayItem]
+    private(set) var index: Int
     private let live: Bool
-    private var current: PlayItem { items[index] }
+    var current: PlayItem { items[index] }
     private let language: String
     private let badgeView = UIView()
     private let badgeLabel = UILabel()
@@ -35,6 +41,17 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
     private var noSignal = false
     private var panStart = CGPoint.zero
     private let tableName = UILabel()
+    private let badgeSub = UILabel()
+    private var badgeTask: Task<Void, Never>?
+    private let listButton = UIButton(type: .system)
+    private let infoButton = UIButton(type: .system)
+    private let tableListButton = UIButton(type: .system)
+    private let tableInfoButton = UIButton(type: .system)
+    private var overlayHost: UIViewController?
+    private var overlayDim: UIControl?
+    private var overlaySide = true
+    private var overlayWide: NSLayoutConstraint?
+    private var overlayCompact: NSLayoutConstraint?
 
     private let player = VLCMediaPlayer()
     private let videoView = UIView()
@@ -141,6 +158,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         applyFill()
         if shownFill != fill { updateFitIcons() }
         if hingeIsAvailable { updateAutomaticTabletop() }
+        updateOverlayLayout()
     }
 
     private func requestOuterDisplayLandscapeIfNeeded() {
@@ -224,7 +242,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
             shade.leadingAnchor.constraint(equalTo: controls.leadingAnchor), shade.trailingAnchor.constraint(equalTo: controls.trailingAnchor),
         ])
 
-        for b in [closeButton, audioButton, subtitleButton, fitButton, speedButton, playButton, backButton, forwardButton] {
+        for b in [closeButton, audioButton, subtitleButton, fitButton, speedButton, playButton, backButton, forwardButton, listButton, infoButton] {
             b.translatesAutoresizingMaskIntoConstraints = false
             b.tintColor = .white
             controls.addSubview(b)
@@ -247,6 +265,14 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         tableModeButton.setImage(symbol("rectangle.split.2x1"), for: .normal)
         tableModeButton.accessibilityLabel = "Tabletop mode"
         tableModeButton.addTarget(self, action: #selector(toggleTabletop), for: .touchUpInside)
+        listButton.setImage(symbol("list.bullet"), for: .normal)
+        listButton.accessibilityLabel = "Channels"
+        listButton.addTarget(self, action: #selector(listTapped), for: .touchUpInside)
+        listButton.isHidden = !live || channelPanel == nil
+        infoButton.setImage(symbol("info.circle"), for: .normal)
+        infoButton.accessibilityLabel = "Programme"
+        infoButton.addTarget(self, action: #selector(infoTapped), for: .touchUpInside)
+        infoButton.isHidden = !live || programmePanel == nil
         playButton.setImage(symbol("pause.fill", 40), for: .normal)
         playButton.addTarget(self, action: #selector(playTapped), for: .touchUpInside)
         backButton.setImage(symbol(live ? "backward.end.fill" : "gobackward.10", 30), for: .normal)
@@ -301,23 +327,35 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         badgeView.translatesAutoresizingMaskIntoConstraints = false
         badgeView.backgroundColor = UIColor.black.withAlphaComponent(0.55)
         badgeView.layer.cornerRadius = 16
-        badgeView.isUserInteractionEnabled = false
+        // a tap on the badge opens the channel list (live, when there is one)
+        badgeView.isUserInteractionEnabled = live && channelPanel != nil
+        badgeView.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(listTapped)))
         badgeView.alpha = 0
-        badgeLabel.translatesAutoresizingMaskIntoConstraints = false
         badgeLabel.font = .systemFont(ofSize: 15, weight: .semibold)
         badgeLabel.lineBreakMode = .byTruncatingTail
-        badgeView.addSubview(badgeLabel)
+        badgeLabel.textAlignment = .center
+        badgeSub.font = .systemFont(ofSize: 12, weight: .regular)
+        badgeSub.textColor = UIColor.white.withAlphaComponent(0.8)
+        badgeSub.lineBreakMode = .byTruncatingTail
+        badgeSub.textAlignment = .center
+        badgeSub.isHidden = true
+        let badgeStack = UIStackView(arrangedSubviews: [badgeLabel, badgeSub])
+        badgeStack.translatesAutoresizingMaskIntoConstraints = false
+        badgeStack.axis = .vertical
+        badgeStack.spacing = 1
+        badgeView.addSubview(badgeStack)
         view.addSubview(badgeView)
         let safeTop = view.safeAreaLayoutGuide
         NSLayoutConstraint.activate([
             badgeView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             badgeView.topAnchor.constraint(equalTo: safeTop.topAnchor, constant: 12),
-            badgeView.heightAnchor.constraint(equalToConstant: 32),
+            badgeView.heightAnchor.constraint(greaterThanOrEqualToConstant: 32),
             badgeView.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor, constant: 80),
             badgeView.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -80),
-            badgeLabel.leadingAnchor.constraint(equalTo: badgeView.leadingAnchor, constant: 14),
-            badgeLabel.trailingAnchor.constraint(equalTo: badgeView.trailingAnchor, constant: -14),
-            badgeLabel.centerYAnchor.constraint(equalTo: badgeView.centerYAnchor),
+            badgeStack.leadingAnchor.constraint(equalTo: badgeView.leadingAnchor, constant: 14),
+            badgeStack.trailingAnchor.constraint(equalTo: badgeView.trailingAnchor, constant: -14),
+            badgeStack.topAnchor.constraint(equalTo: badgeView.topAnchor, constant: 6),
+            badgeStack.bottomAnchor.constraint(equalTo: badgeView.bottomAnchor, constant: -6),
         ])
 
         // Without the speed button the sound and subtitle buttons sit next to Fit.
@@ -335,7 +373,11 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
             audioButton.centerYAnchor.constraint(equalTo: closeButton.centerYAnchor), audioButton.trailingAnchor.constraint(equalTo: subtitleButton.leadingAnchor, constant: -4),
             audioButton.widthAnchor.constraint(equalToConstant: 44), audioButton.heightAnchor.constraint(equalToConstant: 44),
             titleLabel.centerYAnchor.constraint(equalTo: closeButton.centerYAnchor), titleLabel.leadingAnchor.constraint(equalTo: closeButton.trailingAnchor, constant: 8),
-            titleLabel.trailingAnchor.constraint(equalTo: audioButton.leadingAnchor, constant: -8),
+            listButton.centerYAnchor.constraint(equalTo: closeButton.centerYAnchor), listButton.trailingAnchor.constraint(equalTo: audioButton.leadingAnchor, constant: -4),
+            listButton.widthAnchor.constraint(equalToConstant: 44), listButton.heightAnchor.constraint(equalToConstant: 44),
+            infoButton.centerYAnchor.constraint(equalTo: closeButton.centerYAnchor), infoButton.trailingAnchor.constraint(equalTo: listButton.leadingAnchor, constant: -4),
+            infoButton.widthAnchor.constraint(equalToConstant: 44), infoButton.heightAnchor.constraint(equalToConstant: 44),
+            titleLabel.trailingAnchor.constraint(equalTo: (live ? infoButton : audioButton).leadingAnchor, constant: -8),
 
             playButton.centerXAnchor.constraint(equalTo: controls.centerXAnchor), playButton.centerYAnchor.constraint(equalTo: controls.centerYAnchor),
             playButton.widthAnchor.constraint(equalToConstant: 72), playButton.heightAnchor.constraint(equalToConstant: 72),
@@ -530,10 +572,18 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         configureTile(tableFitButton, "Fit or fill video")
         tableFitButton.setImage(symbol("arrow.up.left.and.arrow.down.right", 20), for: .normal)
         tableFitButton.addTarget(self, action: #selector(fitTapped), for: .touchUpInside)
+        configureTile(tableListButton, "Channels")
+        tableListButton.setImage(symbol("list.bullet", 20), for: .normal)
+        tableListButton.addTarget(self, action: #selector(listTapped), for: .touchUpInside)
+        tableListButton.isHidden = channelPanel == nil
+        configureTile(tableInfoButton, "Programme")
+        tableInfoButton.setImage(symbol("info.circle", 20), for: .normal)
+        tableInfoButton.addTarget(self, action: #selector(infoTapped), for: .touchUpInside)
+        tableInfoButton.isHidden = programmePanel == nil
 
         // Highlight every tabletop action, including buttons that open native menus.
         for button in [close, back, forward, tablePlay, tableAudioButton,
-                       tableSubtitleButton, tableSpeedButton, tableFitButton] {
+                       tableSubtitleButton, tableSpeedButton, tableFitButton, tableListButton, tableInfoButton] {
             button.addTarget(self, action: #selector(tabletopTouchDown(_:)), for: .touchDown)
             button.addTarget(self, action: #selector(tabletopTouchUp(_:)),
                              for: [.touchUpInside, .touchUpOutside, .touchCancel, .touchDragExit])
@@ -567,7 +617,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         // Match the reference: large central transport tile, compact adjacent controls.
         let first = row(live ? [close, tableAudioButton, tablePlay, tableSubtitleButton]
                              : [close, tableAudioButton, tablePlay, tableSubtitleButton, tableSpeedButton], 58)
-        let second = row([back, tableFitButton, forward], 48)
+        let second = row(live ? [back, tableListButton, tableInfoButton, tableFitButton, forward] : [back, tableFitButton, forward], 48)
 
         tableProgress.minimumValue = 0
         tableProgress.maximumValue = 1
@@ -818,6 +868,8 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         var current: UIView? = touch.view
         while let v = current {
             if v is UIControl { return false }
+            // the badge and the panel over the picture take their own touches
+            if v === badgeView || (overlayHost != nil && v === overlayHost?.view) { return false }
             current = v.superview
         }
         return true
@@ -878,6 +930,101 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         tableSpeedButton.setTitle(speedLabel, for: .normal)
         speedButton.accessibilityValue = "\(rate) times"
         showControls()
+    }
+
+    // MARK: the channel list and the programme panel
+
+    @objc private func listTapped() {
+        guard live, !closing, let build = channelPanel else { return }
+        showOverlay(build(), side: true)
+    }
+
+    @objc private func infoTapped() {
+        guard live, !closing, let build = programmePanel else { return }
+        showOverlay(build(current), side: false)
+    }
+
+    /// A panel over the picture: the channel list on the right (about 70% wide, the whole width on a compact screen),
+    /// or a card for the programmes. A tap outside closes it.
+    private func showOverlay(_ host: UIViewController, side: Bool) {
+        closeOverlay()
+        hideWork?.cancel()
+        let dim = UIControl()
+        dim.translatesAutoresizingMaskIntoConstraints = false
+        dim.backgroundColor = UIColor.black.withAlphaComponent(0.35)
+        dim.addTarget(self, action: #selector(closeOverlay), for: .touchUpInside)
+        view.addSubview(dim)
+        addChild(host)
+        host.view.translatesAutoresizingMaskIntoConstraints = false
+        host.view.backgroundColor = .clear
+        view.addSubview(host.view)
+        host.didMove(toParent: self)
+        overlayHost = host
+        overlayDim = dim
+        overlaySide = side
+        let safe = view.safeAreaLayoutGuide
+        NSLayoutConstraint.activate([
+            dim.topAnchor.constraint(equalTo: view.topAnchor), dim.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            dim.leadingAnchor.constraint(equalTo: view.leadingAnchor), dim.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+        ])
+        if side {
+            overlayWide = host.view.widthAnchor.constraint(equalTo: view.widthAnchor, multiplier: 0.7)
+            overlayCompact = host.view.leadingAnchor.constraint(equalTo: safe.leadingAnchor, constant: 8)
+            NSLayoutConstraint.activate([
+                host.view.topAnchor.constraint(equalTo: safe.topAnchor, constant: 8),
+                host.view.bottomAnchor.constraint(equalTo: safe.bottomAnchor, constant: -8),
+                host.view.trailingAnchor.constraint(equalTo: safe.trailingAnchor, constant: -8),
+            ])
+        } else {
+            let preferred = host.view.widthAnchor.constraint(equalToConstant: 420)
+            preferred.priority = UILayoutPriority(750)
+            NSLayoutConstraint.activate([
+                preferred,
+                host.view.centerXAnchor.constraint(equalTo: safe.centerXAnchor),
+                host.view.topAnchor.constraint(equalTo: safe.topAnchor, constant: 56),
+                host.view.heightAnchor.constraint(equalToConstant: 280),
+                host.view.leadingAnchor.constraint(greaterThanOrEqualTo: safe.leadingAnchor, constant: 16),
+                host.view.trailingAnchor.constraint(lessThanOrEqualTo: safe.trailingAnchor, constant: -16),
+            ])
+        }
+        updateOverlayLayout()
+    }
+
+    /// Wide: the list takes 70% of the width; compact: all of it.
+    private func updateOverlayLayout() {
+        guard overlayHost != nil, overlaySide else { return }
+        let wide = view.bounds.width >= 700
+        overlayWide?.isActive = wide
+        overlayCompact?.isActive = !wide
+    }
+
+    @objc func closeOverlay() {
+        guard let host = overlayHost else { return }
+        host.willMove(toParent: nil)
+        host.view.removeFromSuperview()
+        host.removeFromParent()
+        overlayDim?.removeFromSuperview()
+        overlayHost = nil
+        overlayDim = nil
+        overlayWide = nil
+        overlayCompact = nil
+        showControls()
+    }
+
+    /// Plays another row of channels (picked in the channel list); the zap list becomes that row.
+    func switchTo(items newItems: [PlayItem], index newIndex: Int) {
+        guard live, !closing, newItems.indices.contains(newIndex) else { return }
+        closeOverlay()
+        items = newItems
+        index = newIndex
+        startCurrent()
+        onZap?(index)
+    }
+
+    /// Closes the player, then runs `then` once the screen below shows again.
+    func closeAndThen(_ then: @escaping () -> Void) {
+        onClose = then
+        finish(ended: false)
     }
 
     // MARK: buttons
@@ -1287,10 +1434,11 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         }
         text.append(NSAttributedString(string: item.title, attributes: [.foregroundColor: UIColor(red: 0.898, green: 0.035, blue: 0.078, alpha: 1)]))
         badgeLabel.attributedText = text
+        refreshProgramme(item)
         badgeWork?.cancel()
         badgeView.layer.removeAllAnimations()
         badgeView.alpha = 1
-        view.bringSubviewToFront(badgeView)
+        if overlayHost == nil { view.bringSubviewToFront(badgeView) }
         let work = DispatchWorkItem { [weak self] in
             guard let self = self else { return }
             UIView.animate(withDuration: 0.4) { self.badgeView.alpha = 0 }
@@ -1299,11 +1447,25 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         DispatchQueue.main.asyncAfter(deadline: .now() + 4, execute: work)
     }
 
+    /// The programme on air under the channel name, with its hours (when the guide has it).
+    private func refreshProgramme(_ item: PlayItem) {
+        badgeTask?.cancel()
+        badgeSub.isHidden = true
+        guard live, let provider = nowProvider else { return }
+        badgeTask = Task { [weak self] in
+            let now = await provider(item).0
+            guard !Task.isCancelled, let self = self, !self.closing, self.current.key == item.key, let p = now else { return }
+            self.badgeSub.text = "\(p.title)  \(p.range)"
+            self.badgeSub.isHidden = false
+        }
+    }
+
     // MARK: leaving
 
     private func finish(ended: Bool) {
         guard !closing else { return }
         closing = true
+        badgeTask?.cancel()
         ticker?.invalidate()
         hideWork?.cancel()
         hingeRecheck?.cancel()
@@ -1319,6 +1481,6 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         DispatchQueue.global().async { p.stop() }   // a stalled stream must not freeze the screen
         UIApplication.shared.isIdleTimerDisabled = false
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-        (presentingViewController ?? self).dismiss(animated: true) { [weak self] in self?.onClose?() }
+        (presentingViewController ?? self).dismiss(animated: true) { self.onClose?() }   // strong: a follow-up (a replay) must run
     }
 }

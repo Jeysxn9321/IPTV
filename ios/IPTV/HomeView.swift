@@ -38,17 +38,24 @@ struct AdaptiveTabs: ViewModifier {
 }
 
 extension Player {
-    /// A row of channels: the number on the tile is the place in the row, as on the PC page.
-    static func playChannels(_ list: [Channel], at index: Int, library: Library) {
-        guard list.indices.contains(index), library.url(for: list[index]) != nil else { return }
+    /// The playable items of a row of channels (the number is the channel's place in its group, as on the PC page)
+    /// and where the tapped one is among them. Channels with no address are left out.
+    static func playItems(_ list: [Channel], at index: Int, library: Library) -> (items: [PlayItem], start: Int)? {
+        guard list.indices.contains(index), library.url(for: list[index]) != nil else { return nil }
         var items: [PlayItem] = []
         var start = 0
         for (n, c) in list.enumerated() {
             guard let url = library.url(for: c) else { continue }
             if n == index { start = items.count }
-            items.append(PlayItem(url: url, title: c.name, number: n + 1, start: 0, key: c.ref))
+            items.append(PlayItem(url: url, title: c.name, number: library.number(of: c, fallback: n + 1), start: 0, key: c.ref))
         }
-        play(items: items, index: start, live: true, library: library)
+        return (items, start)
+    }
+
+    /// A row of channels: zapping walks the row.
+    static func playChannels(_ list: [Channel], at index: Int, library: Library) {
+        guard let r = playItems(list, at: index, library: library) else { return }
+        play(items: r.items, index: r.start, live: true, library: library)
     }
 }
 
@@ -58,21 +65,22 @@ struct HomeView: View {
 
     var body: some View {
         TabView {
-            tab("Live TV", "tv") {
+            tab("Live TV", "tv", filters: true) {
                 if query.isEmpty { LiveRows() } else { ChannelGrid(channels: found) }
             }
             if library.isXtream {
-                tab("Films", "film") { VodBrowser(kind: .movies, query: query) }
-                tab("Séries", "rectangle.stack") { VodBrowser(kind: .series, query: query) }
+                tab("Guide TV", "calendar", filters: true) { GuideView(query: query) }
+                tab("Films", "film", filters: false) { VodBrowser(kind: .movies, query: query) }
+                tab("Séries", "rectangle.stack", filters: false) { VodBrowser(kind: .series, query: query) }
             }
-            tab("Favorites", "star") { ChannelGrid(channels: query.isEmpty ? library.favoriteChannels : found) }
-            tab("Recent", "clock") { ChannelGrid(channels: query.isEmpty ? library.recentChannels : found) }
+            tab("Favorites", "star", filters: true) { ChannelGrid(channels: query.isEmpty ? library.visibleFavorites : found) }
+            tab("Recent", "clock", filters: true) { ChannelGrid(channels: query.isEmpty ? library.visibleRecents : found) }
         }
         .tint(.brand)
         .modifier(AdaptiveTabs())
     }
 
-    private func tab<C: View>(_ title: String, _ icon: String, @ViewBuilder _ content: () -> C) -> some View {
+    private func tab<C: View>(_ title: String, _ icon: String, filters: Bool, @ViewBuilder _ content: () -> C) -> some View {
         NavigationStack {
             content()
                 .background(Color.page)
@@ -81,7 +89,8 @@ struct HomeView: View {
                 .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always))
                 .textInputAutocapitalization(.never)
                 .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
+                    ToolbarItemGroup(placement: .topBarTrailing) {
+                        if filters { FilterMenus() }
                         Menu {
                             Button("Reload") { Task { await library.reload() } }
                             Button("Log out", role: .destructive) { library.logOut() }
@@ -92,31 +101,39 @@ struct HomeView: View {
         .tabItem { Label(title, systemImage: icon) }
     }
 
-    /// Up to 1000 results, by name or group.
+    /// Up to 1000 results, by name or group, inside the three filters.
     private var found: [Channel] {
         let q = query.lowercased()
-        return Array(library.channels.lazy.filter { $0.name.lowercased().contains(q) || $0.group.lowercased().contains(q) }.prefix(1000))
+        return Array(library.visibleChannels.lazy.filter { $0.name.lowercased().contains(q) || $0.group.lowercased().contains(q) }.prefix(1000))
     }
 }
 
 // MARK: Live TV
 
-/// The hero banner, then the playlist's groups as rows of tiles.
+/// The hero banner, then the playlist's groups as rows of tiles. With a category picked: that group as a grid.
 struct LiveRows: View {
     @Environment(Library.self) private var library
 
     private var hero: Channel? {
-        library.recentChannels.first ?? library.groups.first?.channels.first ?? library.channels.first
+        library.recentChannels.first ?? library.visibleGroups.first?.channels.first ?? library.visibleChannels.first
     }
 
     var body: some View {
+        if !library.filterCategory.isEmpty {
+            ChannelGrid(channels: library.visibleGroups.first?.channels ?? [])
+        } else {
+            rows
+        }
+    }
+
+    private var rows: some View {
         GeometryReader { geo in
             let width = geo.size.width
             let tileWidth = Layout.channelTileWidth(width)
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 26) {
                     if let hero = hero { Hero(channel: hero, width: width) }
-                    ForEach(library.groups, id: \.name) { group in
+                    ForEach(library.visibleGroups, id: \.name) { group in
                         VStack(alignment: .leading, spacing: 8) {
                             HStack(spacing: 6) {
                                 Text(group.name).font(.headline)
@@ -127,7 +144,7 @@ struct LiveRows: View {
                                 LazyHStack(alignment: .top, spacing: Layout.gap) {
                                     ForEach(Array(group.channels.enumerated()), id: \.element.id) { n, c in
                                         Button { Player.playChannels(group.channels, at: n, library: library) } label: {
-                                            Tile(channel: c, number: n + 1, width: tileWidth)
+                                            Tile(channel: c, number: library.number(of: c, fallback: n + 1), width: tileWidth)
                                         }
                                         .buttonStyle(.plain)
                                         .contextMenu { FavoriteButton(channel: c) }
@@ -136,6 +153,7 @@ struct LiveRows: View {
                                 .padding(.horizontal, Layout.pad)
                             }
                         }
+                        .task { await library.prefetchGuide(Array(group.channels.prefix(20))) }   // the programme under each tile
                     }
                 }
                 .padding(.vertical, 12)
@@ -153,7 +171,7 @@ struct Hero: View {
 
     /// The row the channel belongs to, so zapping walks it.
     private var row: (list: [Channel], index: Int) {
-        if let g = library.groups.first(where: { $0.name == channel.group }),
+        if let g = library.visibleGroups.first(where: { $0.name == channel.group }),
            let i = g.channels.firstIndex(where: { $0.id == channel.id }) {
             return (g.channels, i)
         }
@@ -183,6 +201,7 @@ struct Hero: View {
             }
         }
         .padding(.horizontal, Layout.pad)
+        .task(id: channel.ref) { await library.prefetchGuide([channel]) }
     }
 
     private func art(_ w: CGFloat) -> some View {
@@ -198,6 +217,7 @@ struct Hero: View {
         VStack(alignment: .leading, spacing: 10) {
             LiveBadge(size: 11)
             Text(channel.name).font(.title2.weight(.bold)).lineLimit(2)
+            if library.isXtream { onAir }
             HStack(spacing: 10) {
                 Button(action: play) {
                     Label("Play", systemImage: "play.fill")
@@ -214,6 +234,24 @@ struct Hero: View {
                 }
             }
             .buttonStyle(.plain)
+        }
+    }
+}
+
+extension Hero {
+    /// The programme on air: its title, its hours and a thin red line for how far it is.
+    @ViewBuilder
+    fileprivate var onAir: some View {
+        TimelineView(.periodic(from: .now, by: 30)) { context in
+            if let p = library.now(for: channel, at: context.date)?.current {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(p.title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                    Text(p.range).font(.caption).foregroundStyle(.secondary)
+                    ProgressBar(fraction: p.fraction(at: context.date))
+                        .frame(maxWidth: 260)
+                        .clipShape(Capsule())
+                }
+            }
         }
     }
 }
@@ -239,7 +277,7 @@ struct ChannelGrid: View {
                 LazyVGrid(columns: Layout.columns(geo.size.width - Layout.pad * 2, per: 200, atLeast: 2), spacing: 18) {
                     ForEach(Array(channels.enumerated()), id: \.element.id) { n, c in
                         Button { Player.playChannels(channels, at: n, library: library) } label: {
-                            Tile(channel: c, number: n + 1, width: nil)
+                            Tile(channel: c, number: library.number(of: c, fallback: n + 1), width: nil)
                         }
                         .buttonStyle(.plain)
                         .contextMenu { FavoriteButton(channel: c) }
@@ -248,6 +286,7 @@ struct ChannelGrid: View {
                 .padding(Layout.pad)
             }
         }
+        .task(id: channels.count) { await library.prefetchGuide(Array(channels.prefix(24))) }
     }
 }
 
@@ -272,13 +311,7 @@ struct ChannelArt: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             Rectangle().fill(gradient).overlay(wordmark)
-            if let url = URL(string: channel.logo), Feed.isWeb(channel.logo) {
-                AsyncImage(url: url) { phase in
-                    if let image = phase.image {
-                        ZStack { Color.black.opacity(0.35); image.resizable().scaledToFit().padding(14) }
-                    }
-                }
-            }
+            LogoImage(channel: channel)   // the playlist's logo, else the open logo set's
             if showLive { LiveBadge().padding(6) }
             if showStar && library.isFavorite(channel) {
                 Image(systemName: "star.fill").font(.caption).foregroundStyle(.yellow)
@@ -309,6 +342,7 @@ struct Tile: View {
     let channel: Channel
     let number: Int
     let width: CGFloat?
+    @Environment(Library.self) private var library
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -320,6 +354,10 @@ struct Tile: View {
                 Text(channel.name).lineLimit(1)
             }
             .font(.caption)
+            if library.isXtream {   // the programme on air, a grey line (a blank one keeps the rows level until it is known)
+                Text(library.now(for: channel)?.current?.title ?? " ")
+                    .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+            }
         }
         .frame(width: width)
         .accessibilityElement(children: .combine)

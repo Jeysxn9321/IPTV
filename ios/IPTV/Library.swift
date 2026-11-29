@@ -33,6 +33,16 @@ enum Keychain {
 
 enum FeedError: Error { case bad, tooBig, empty }
 
+/// Files written by the app: encrypted at rest and left out of backups.
+enum Disk {
+    static func write(_ data: Data, to url: URL) {
+        try? data.write(to: url, options: [.atomic, .completeFileProtection])
+        var u = url
+        var values = URLResourceValues(); values.isExcludedFromBackup = true
+        try? u.setResourceValues(values)
+    }
+}
+
 /// Where a film or an episode was left: key "m:<id>" or "e:<id>".
 struct Resume: Codable {
     var position: Double
@@ -69,6 +79,22 @@ final class Library {
     private(set) var vodLoading: Set<VodKind> = []
     private(set) var resume: [String: Resume] = [:]
 
+    // What the screens show: the picks of the three filter menus and what passes them (see Filters.swift).
+    var filterCountry = ""
+    var filterLanguage = ""
+    var filterCategory = ""
+    var countries: [String] = []
+    var languages: [String] = []
+    var categoryNames: [String] = []
+    var visibleChannels: [Channel] = []
+    var visibleGroups: [(name: String, channels: [Channel])] = []
+    /// Bumped when a guide has been fetched, so the screens that show programmes redraw.
+    var guideRev = 0
+    @ObservationIgnored private(set) var numbers: [String: Int] = [:]   // channel ref -> its place in its group (1...)
+
+    let guideStore = GuideStore()
+    let logos: LogoCatalog
+
     private var byRef: [String: Channel] = [:]
     @ObservationIgnored private var vodFetched: [VodKind: Date] = [:]
     @ObservationIgnored private var vodWanted: Set<VodKind> = []
@@ -81,11 +107,15 @@ final class Library {
         let dir = directory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         fileURL = dir.appendingPathComponent("library.json")
+        logos = LogoCatalog(directory: dir)
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = 30
         config.timeoutIntervalForResource = 120
         self.session = session ?? URLSession(configuration: config)
         self.source = source ?? Keychain.load()
+        filterCountry = UserDefaults.standard.string(forKey: Library.filterKey(.country)) ?? ""
+        filterLanguage = UserDefaults.standard.string(forKey: Library.filterKey(.language)) ?? ""
+        filterCategory = UserDefaults.standard.string(forKey: Library.filterKey(.category)) ?? ""
         load()
     }
 
@@ -122,6 +152,9 @@ final class Library {
     }
 
     func channel(_ ref: String) -> Channel? { byRef[ref] }
+
+    /// A channel's number: its place in its group, whatever the filters show (the PC page's number).
+    func number(of c: Channel, fallback: Int) -> Int { numbers[c.ref] ?? fallback }
     func isFavorite(_ c: Channel) -> Bool { favorites.contains(c.ref) }
     var favoriteChannels: [Channel] { channels.filter { favorites.contains($0.ref) } }
     var recentChannels: [Channel] { recents.compactMap { byRef[$0] } }
@@ -195,6 +228,7 @@ final class Library {
         for kind in [VodKind.movies, .series] where vodWanted.contains(kind) || !vodItems(kind).isEmpty {
             await loadVod(kind, force: true)
         }
+        await logos.start()   // renews the logo list when it is more than 30 days old
     }
 
     func logOut() {
@@ -202,6 +236,7 @@ final class Library {
         try? FileManager.default.removeItem(at: fileURL)
         clearVod()
         source = nil; favorites = []; recents = []; resume = [:]
+        guideStore.reset()
         set([])
     }
 
@@ -313,6 +348,7 @@ final class Library {
             if changed {   // channels, films and episodes are keyed by id: another login has other ones
                 favorites = []; recents = []; resume = [:]
                 clearVod()
+                guideStore.reset()
             }
             set(list)
             recents = recents.filter { byRef[$0] != nil }
@@ -341,7 +377,7 @@ final class Library {
     }
 
     /// One download with a time cap (the session) and a size cap.
-    private func get(_ url: URL) async throws -> Data {
+    func get(_ url: URL) async throws -> Data {
         let (data, response) = try await session.data(from: url)
         guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else { throw FeedError.bad }
         guard data.count <= 200_000_000 else { throw FeedError.tooBig }
@@ -354,18 +390,24 @@ final class Library {
     func seed(_ list: [Channel]) { set(list); save() }
 
     private func set(_ list: [Channel]) {
-        channels = list
-        byRef = Dictionary(list.map { ($0.ref, $0) }, uniquingKeysWith: { a, _ in a })
+        let cleaned = LogoSet.clearGeneric(list)   // a provider logo shared by many brands counts as none
+        channels = cleaned
+        byRef = Dictionary(cleaned.map { ($0.ref, $0) }, uniquingKeysWith: { a, _ in a })
         var order: [String] = []
         var by: [String: [Channel]] = [:]
-        for c in list where c.name.hasPrefix("#####") == false {   // a divider entry is never shown
+        var nums: [String: Int] = [:]
+        for c in cleaned where c.name.hasPrefix("#####") == false {   // a divider entry is never shown
             if by[c.group] == nil { order.append(c.group) }
             by[c.group, default: []].append(c)
+            if nums[c.ref] == nil { nums[c.ref] = by[c.group]?.count ?? 1 }
         }
+        numbers = nums
         groups = order.compactMap { g in
             guard let items = by[g], items.count > 1 || order.count == 1 else { return nil }   // a lone channel gets no row
             return (g, items)
         }
+        logos.forget()
+        refreshFilterValues()
     }
 
     private struct Saved: Codable {
@@ -381,7 +423,7 @@ final class Library {
             favorites = Set(saved.favorites)
             recents = saved.recents
             resume = saved.resume ?? [:]
-            set(saved.channels)
+            set(Geo.fill(saved.channels))   // a file from before countries existed: read them from the group names
         }
         loadVodCache(.movies)
         loadVodCache(.series)
@@ -394,10 +436,5 @@ final class Library {
     }
 
     /// Names, ids and picture addresses only; encrypted at rest and left out of backups.
-    private func write(_ data: Data, to url: URL) {
-        try? data.write(to: url, options: [.atomic, .completeFileProtection])
-        var u = url
-        var values = URLResourceValues(); values.isExcludedFromBackup = true
-        try? u.setResourceValues(values)
-    }
+    private func write(_ data: Data, to url: URL) { Disk.write(data, to: url) }
 }

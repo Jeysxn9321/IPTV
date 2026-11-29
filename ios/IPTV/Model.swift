@@ -1,12 +1,38 @@
 import Foundation
 
 /// One channel. `ref` is the Xtream stream id, or the stream URL for an M3U playlist.
+/// `archiveDays`, `country` and `language` are newer than the first cache files: they decode to 0 / "" when missing.
+/// `country` and `language` hold names joined by ";" ("France", "English;French").
 struct Channel: Codable, Hashable, Identifiable {
     var id: Int          // place in the playlist (the PC page's channel number)
     var name: String
     var group: String
     var logo: String
     var ref: String
+    var archiveDays: Int
+    var country: String
+    var language: String
+
+    init(id: Int, name: String, group: String, logo: String, ref: String,
+         archiveDays: Int = 0, country: String = "", language: String = "") {
+        self.id = id; self.name = name; self.group = group; self.logo = logo; self.ref = ref
+        self.archiveDays = archiveDays; self.country = country; self.language = language
+    }
+
+    private enum CodingKeys: String, CodingKey { case id, name, group, logo, ref, archiveDays, country, language }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(Int.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        group = try c.decode(String.self, forKey: .group)
+        logo = try c.decode(String.self, forKey: .logo)
+        ref = try c.decode(String.self, forKey: .ref)
+        let days = try c.decodeIfPresent(Int.self, forKey: .archiveDays) ?? 0
+        archiveDays = min(30, max(0, days))
+        country = try c.decodeIfPresent(String.self, forKey: .country) ?? ""
+        language = try c.decodeIfPresent(String.self, forKey: .language) ?? ""
+    }
 }
 
 /// One film or one series of an Xtream provider. `ext` is the container extension (films only; "" for a series).
@@ -87,17 +113,28 @@ enum Feed {
 
     static func parseM3U(_ body: String) -> [Channel] {
         var out: [Channel] = []
-        var pending: (name: String, group: String, logo: String)?
+        var pending: (name: String, group: String, logo: String, country: String, language: String)?
+        var infos: [String: (country: String, language: String)] = [:]   // thousands of channels share a few hundred groups
         for raw in body.split(whereSeparator: \.isNewline) {
             let line = raw.trimmingCharacters(in: .whitespaces)
             if line.hasPrefix("#EXTINF") {
                 var title = Feed.name(of: line)
                 if title.isEmpty { title = attribute("tvg-name", in: line) }
                 let logo = attribute("tvg-logo", in: line)
-                pending = (clean(title), clean(attribute("group-title", in: line)), isWeb(logo) ? logo : "")
+                let group = clean(attribute("group-title", in: line))
+                var country = Geo.values(of: attribute("tvg-country", in: line), country: true)
+                var language = Geo.values(of: attribute("tvg-language", in: line), country: false)
+                if country.isEmpty || language.isEmpty {
+                    let info = infos[group] ?? Geo.info(group: group)
+                    infos[group] = info
+                    if country.isEmpty { country = info.country }
+                    if language.isEmpty { language = info.language }
+                }
+                pending = (clean(title), group, isWeb(logo) ? logo : "", country, language)
             } else if !line.isEmpty, !line.hasPrefix("#"), let p = pending {
                 if isWeb(line) {
-                    out.append(Channel(id: out.count, name: p.name, group: p.group, logo: p.logo, ref: line))
+                    out.append(Channel(id: out.count, name: p.name, group: p.group, logo: p.logo, ref: line,
+                                       country: p.country, language: p.language))
                 }
                 pending = nil
             }
@@ -118,7 +155,10 @@ enum Feed {
             else { text = "" }
         }
     }
-    struct LiveStream: Decodable { let stream_id: Loose?; let name: Loose?; let stream_icon: Loose?; let category_id: Loose? }
+    struct LiveStream: Decodable {
+        let stream_id: Loose?; let name: Loose?; let stream_icon: Loose?; let category_id: Loose?
+        let tv_archive: Loose?; let tv_archive_duration: Loose?
+    }
     struct Category: Decodable { let category_id: Loose?; let category_name: Loose? }
 
     static func digits(_ s: String?) -> String? {
@@ -133,11 +173,21 @@ enum Feed {
             for c in cats { if let id = digits(c.category_id?.text) { names[id] = clean(c.category_name?.text ?? "") } }
         }
         var out: [Channel] = []
+        var infos: [String: (country: String, language: String)] = [:]
         for s in list {
             guard let id = digits(s.stream_id?.text) else { continue }
             let icon = s.stream_icon?.text ?? ""
             let group = digits(s.category_id?.text).flatMap { names[$0] } ?? ""
-            out.append(Channel(id: out.count, name: clean(s.name?.text ?? ""), group: group, logo: isWeb(icon) ? icon : "", ref: id))
+            let info = infos[group] ?? Geo.info(group: group)
+            infos[group] = info
+            // replay: tv_archive is 1 and tv_archive_duration is the number of days kept (at most 30, as on the PC)
+            var days = 0
+            if s.tv_archive?.text.trimmingCharacters(in: .whitespaces) == "1",
+               let d = digits(s.tv_archive_duration?.text.trimmingCharacters(in: .whitespaces)), d.count <= 3 {
+                days = min(Int(d) ?? 0, 30)
+            }
+            out.append(Channel(id: out.count, name: clean(s.name?.text ?? ""), group: group, logo: isWeb(icon) ? icon : "", ref: id,
+                               archiveDays: days, country: info.country, language: info.language))
         }
         return out
     }
@@ -166,6 +216,11 @@ enum Feed {
 
     static func apiURL(host: String, account: String, password: String, action: String) -> URL? {
         URL(string: "\(host)/player_api.php?username=\(esc(account))&password=\(esc(password))&action=\(action)")
+    }
+
+    /// The login answer (no action): its `server_info` tells the provider's clock.
+    static func loginURL(host: String, account: String, password: String) -> URL? {
+        URL(string: "\(host)/player_api.php?username=\(esc(account))&password=\(esc(password))")
     }
 
     /// `http://host:port` from whatever was typed (a trailing slash or a `player_api.php?…` link is cut).
