@@ -61,6 +61,7 @@ extension Player {
 
 struct HomeView: View {
     @Environment(Library.self) private var library
+    @Environment(\.horizontalSizeClass) private var size
     @State private var query = ""
 
     var body: some View {
@@ -73,8 +74,15 @@ struct HomeView: View {
                 tab("Films", "film", filters: false) { VodBrowser(kind: .movies, query: query) }
                 tab("Séries", "rectangle.stack", filters: false) { VodBrowser(kind: .series, query: query) }
             }
-            tab("Favorites", "star", filters: true) { ChannelGrid(channels: query.isEmpty ? library.visibleFavorites : found) }
-            tab("Recent", "clock", filters: true) { ChannelGrid(channels: query.isEmpty ? library.visibleRecents : found) }
+            if library.isXtream && size == .compact {
+                // A phone has room for five tabs: Favorites and Recent share one.
+                tab("My list", "star", filters: true) {
+                    if query.isEmpty { MyList() } else { ChannelGrid(channels: found) }
+                }
+            } else {
+                tab("Favorites", "star", filters: true) { ChannelGrid(channels: query.isEmpty ? library.visibleFavorites : found) }
+                tab("Recent", "clock", filters: true) { ChannelGrid(channels: query.isEmpty ? library.visibleRecents : found) }
+            }
         }
         .tint(.brand)
         .modifier(AdaptiveTabs())
@@ -267,6 +275,25 @@ struct LiveBadge: View {
 }
 
 /// Favorites, Recent and search results: one grid.
+/// Favorites and Recent on one tab, picked with a segmented control.
+struct MyList: View {
+    @Environment(Library.self) private var library
+    @AppStorage("iptv.mylist") private var showRecent = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Picker("", selection: $showRecent) {
+                Text("Favorites").tag(false)
+                Text("Recent").tag(true)
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal, Layout.pad)
+            .padding(.top, 8)
+            ChannelGrid(channels: showRecent ? library.visibleRecents : library.visibleFavorites)
+        }
+    }
+}
+
 struct ChannelGrid: View {
     let channels: [Channel]
     @Environment(Library.self) private var library
