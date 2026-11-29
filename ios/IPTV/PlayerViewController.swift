@@ -1,5 +1,6 @@
 import UIKit
 import AVFoundation
+import AVKit
 import MediaPlayer
 import MobileVLCKit
 
@@ -11,6 +12,13 @@ struct PlayItem {
     let number: Int      // channel number in its row (0 when there is none)
     let start: Double    // seconds to start at (films and episodes)
     let key: String
+    /// The address AirPlay plays when it is not `url` (a live Xtream channel as `.m3u8`). Never logged.
+    var airplayURL: URL? = nil
+    /// Episodes: the series (id and name) and the place, kept with the resume position.
+    var seriesID: String? = nil
+    var seriesTitle: String? = nil
+    var season: Int? = nil
+    var episode: Int? = nil
 }
 
 /// Plays with VLC's engine: every format, every sound track. Live mode (a row of channels) zaps between the items;
@@ -27,11 +35,17 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
     var programmePanel: (@MainActor (PlayItem) -> UIViewController)?
     /// Live only. The programme on air and the next one, for the badge under the channel name.
     var nowProvider: (@MainActor (PlayItem) async -> (Programme?, Programme?))?
+    /// Films and episodes only. The item that follows the given one (the next episode); nil: none.
+    var nextProvider: (@MainActor (PlayItem) -> PlayItem?)?
 
     private(set) var items: [PlayItem]
     private(set) var index: Int
     private let live: Bool
-    var current: PlayItem { items[index] }
+    /// The item of the pane that has the sound (the only pane, unless multiview is on).
+    var current: PlayItem {
+        if soundOnSecond, player2 != nil, items2.indices.contains(index2) { return items2[index2] }
+        return items[index]
+    }
     private let language: String
     private let badgeView = UIView()
     private let badgeLabel = UILabel()
@@ -55,6 +69,52 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
 
     private let player = VLCMediaPlayer()
     private let videoView = UIView()
+
+    // Multiview: a second live channel beside the first (or under it when the view is taller than wide).
+    private var player2: VLCMediaPlayer?
+    private let videoView2 = UIView()
+    private var items2: [PlayItem] = []
+    private var index2 = 0
+    private var soundOnSecond = false
+    private var pickingSecond = false
+    private var started2 = false
+    private var zapAt2 = Date.distantPast
+    private var startWatch2: DispatchWorkItem?
+    private var secondDelegate: PaneDelegate?
+    private let label1 = UILabel()
+    private let label2 = UILabel()
+    private let closeSecondButton = UIButton(type: .system)
+    private let multiButton = UIButton(type: .system)
+    private var multiConstraints: [NSLayoutConstraint] = []
+    private var multiStacked: Bool?
+    private var videoTrailingConstraint: NSLayoutConstraint!
+
+    // The programme now and next in the tabletop panel (live).
+    private var guideBox: UIView?
+    private let tableNowTitle = UILabel()
+    private let tableNowRange = UILabel()
+    private let tableNowBar = UIProgressView(progressViewStyle: .bar)
+    private let tableNext = UILabel()
+    private var tableNowProg: Programme?
+    private var tableNextProg: Programme?
+    private var tableGuideTask: Task<Void, Never>?
+    private var tableGuideAt = Date.distantPast
+
+    // AirPlay: AVPlayer carries the picture, VLC waits.
+    private let airplayButton = UIButton(type: .system)
+    private var airplayHost: AVPlayerViewController?
+
+    // The next episode offer: a button with a 10 second countdown.
+    private let nextBox = UIView()
+    private let nextRing = CountdownRing()
+    private let nextCount = UILabel()
+    private let nextButton = UIButton(type: .system)
+    private let nextCancel = UIButton(type: .system)
+    private var nextItem: PlayItem?
+    private var nextAfterEnd = false
+    private var nextLeft = 0
+    private var nextTimer: Timer?
+    private var nextDismissedKey: String?
     private let controls = UIView()
     private let titleLabel = UILabel()
     private let messageLabel = UILabel()
@@ -110,7 +170,11 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         let r = s.width / s.height
         return r < 1 ? "portrait" : (r >= 1.95 ? "wide" : "landscape")
     }
-    private var fill: Bool { fillChoices[screenShape] ?? false }
+    private var fill: Bool { player2 == nil && (fillChoices[screenShape] ?? false) }
+    private var activePlayer: VLCMediaPlayer {
+        if soundOnSecond, let p = player2 { return p }
+        return player
+    }
     private var remoteTargets: [(MPRemoteCommand, Any)] = []
     private var subtitleRel = 16    // VLC's relative subtitle size: 16 is normal, a bigger number is smaller text
     private var nowPlayingAt = Date.distantPast
@@ -148,6 +212,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         super.viewDidAppear(animated)
         requestOuterDisplayLandscapeIfNeeded()
         applyFill(force: true)
+        endAirplay()
     }
 
     override func viewDidLayoutSubviews() {
@@ -159,6 +224,9 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         if shownFill != fill { updateFitIcons() }
         if hingeIsAvailable { updateAutomaticTabletop() }
         updateOverlayLayout()
+        updateMultiviewButton()
+        let stacked = view.bounds.height > view.bounds.width
+        if player2 != nil, multiStacked != stacked { layoutMultiview() }
     }
 
     private func requestOuterDisplayLandscapeIfNeeded() {
@@ -187,9 +255,11 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         view.addSubview(controls)
         videoBottomConstraint = videoView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         videoTableHeightConstraint = videoView.heightAnchor.constraint(equalTo: view.heightAnchor, multiplier: 0.5)
+        videoTrailingConstraint = videoView.trailingAnchor.constraint(equalTo: view.trailingAnchor)
+        videoTrailingConstraint.isActive = true
         NSLayoutConstraint.activate([
             videoView.topAnchor.constraint(equalTo: view.topAnchor), videoBottomConstraint,
-            videoView.leadingAnchor.constraint(equalTo: view.leadingAnchor), videoView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            videoView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             controls.topAnchor.constraint(equalTo: view.topAnchor), controls.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             controls.leadingAnchor.constraint(equalTo: view.leadingAnchor), controls.trailingAnchor.constraint(equalTo: view.trailingAnchor),
         ])
@@ -198,7 +268,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         configureTabletopShortcut()
         installAutomaticTabletopDetection()
 
-        let tap = UITapGestureRecognizer(target: self, action: #selector(toggleControls))
+        let tap = UITapGestureRecognizer(target: self, action: #selector(toggleControls(_:)))
         let double = UITapGestureRecognizer(target: self, action: #selector(doubleTapped(_:)))
         double.numberOfTapsRequired = 2
         tap.require(toFail: double)
@@ -242,7 +312,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
             shade.leadingAnchor.constraint(equalTo: controls.leadingAnchor), shade.trailingAnchor.constraint(equalTo: controls.trailingAnchor),
         ])
 
-        for b in [closeButton, audioButton, subtitleButton, fitButton, speedButton, playButton, backButton, forwardButton, listButton, infoButton] {
+        for b in [closeButton, audioButton, subtitleButton, fitButton, speedButton, playButton, backButton, forwardButton, listButton, infoButton, airplayButton, multiButton] {
             b.translatesAutoresizingMaskIntoConstraints = false
             b.tintColor = .white
             controls.addSubview(b)
@@ -262,9 +332,16 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         speedButton.titleLabel?.font = .systemFont(ofSize: 15, weight: .bold)
         speedButton.accessibilityLabel = "Playback speed"
         speedButton.addTarget(self, action: #selector(speedTapped), for: .touchUpInside)
-        tableModeButton.setImage(symbol("rectangle.split.2x1"), for: .normal)
+        tableModeButton.setImage(symbol("rectangle.split.1x2"), for: .normal)
         tableModeButton.accessibilityLabel = "Tabletop mode"
         tableModeButton.addTarget(self, action: #selector(toggleTabletop), for: .touchUpInside)
+        airplayButton.setImage(symbol("airplayvideo"), for: .normal)
+        airplayButton.accessibilityLabel = "AirPlay"
+        airplayButton.addTarget(self, action: #selector(airplayTapped), for: .touchUpInside)
+        multiButton.setImage(symbol("rectangle.split.2x1"), for: .normal)
+        multiButton.accessibilityLabel = "Multiview"
+        multiButton.isHidden = true
+        multiButton.addTarget(self, action: #selector(multiTapped), for: .touchUpInside)
         listButton.setImage(symbol("list.bullet"), for: .normal)
         listButton.accessibilityLabel = "Channels"
         listButton.addTarget(self, action: #selector(listTapped), for: .touchUpInside)
@@ -377,7 +454,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
             listButton.widthAnchor.constraint(equalToConstant: 44), listButton.heightAnchor.constraint(equalToConstant: 44),
             infoButton.centerYAnchor.constraint(equalTo: closeButton.centerYAnchor), infoButton.trailingAnchor.constraint(equalTo: listButton.leadingAnchor, constant: -4),
             infoButton.widthAnchor.constraint(equalToConstant: 44), infoButton.heightAnchor.constraint(equalToConstant: 44),
-            titleLabel.trailingAnchor.constraint(equalTo: (live ? infoButton : audioButton).leadingAnchor, constant: -8),
+            titleLabel.trailingAnchor.constraint(equalTo: (live ? multiButton : airplayButton).leadingAnchor, constant: -8),
 
             playButton.centerXAnchor.constraint(equalTo: controls.centerXAnchor), playButton.centerYAnchor.constraint(equalTo: controls.centerYAnchor),
             playButton.widthAnchor.constraint(equalToConstant: 72), playButton.heightAnchor.constraint(equalToConstant: 72),
@@ -400,6 +477,17 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
             gestureHint.widthAnchor.constraint(greaterThanOrEqualToConstant: 120),
             gestureHint.heightAnchor.constraint(equalToConstant: 44),
         ])
+        let airplayTrailing = (live ? infoButton : audioButton).leadingAnchor
+        NSLayoutConstraint.activate([
+            airplayButton.centerYAnchor.constraint(equalTo: closeButton.centerYAnchor),
+            airplayButton.trailingAnchor.constraint(equalTo: airplayTrailing, constant: -4),
+            airplayButton.widthAnchor.constraint(equalToConstant: 44), airplayButton.heightAnchor.constraint(equalToConstant: 44),
+            multiButton.centerYAnchor.constraint(equalTo: closeButton.centerYAnchor),
+            multiButton.trailingAnchor.constraint(equalTo: airplayButton.leadingAnchor, constant: -4),
+            multiButton.widthAnchor.constraint(equalToConstant: 44), multiButton.heightAnchor.constraint(equalToConstant: 44),
+        ])
+        buildPaneLabels()
+        if !live { buildNextBox() }
         view.bringSubviewToFront(messageLabel)
     }
 
@@ -465,7 +553,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
                 $0.isActive && $0.frame.width > $0.frame.height &&
                 $0.frame.width > view.bounds.width * 0.55
             }
-            let shouldTabletop = hingeIsPartiallyOpen && horizontalFold
+            let shouldTabletop = hingeIsPartiallyOpen && horizontalFold && player2 == nil
             if shouldTabletop != tabletopMode { setTabletop(shouldTabletop) }
         }
     }
@@ -688,8 +776,18 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
             return box
         }
         let levels = row([sliderTile("sun.max", tableBrightness), sliderTile("speaker.wave.2", tableVolume)], 46)
+        // The programme now and next (live, when there is a guide) sits between the header and the tiles.
+        var guide: UIView?
+        if live && nowProvider != nil { guide = makeTableGuide(color: tileColor) }
+        guideBox = guide
         // A channel has no progress row (and so no seek bar) in the tabletop panel.
-        let stack = UIStackView(arrangedSubviews: live ? [header, first, second, levels] : [header, first, second, progressRow, levels])
+        var rows: [UIView] = [header]
+        if let guide = guide { rows.append(guide) }
+        rows.append(first)
+        rows.append(second)
+        if !live { rows.append(progressRow) }
+        rows.append(levels)
+        let stack = UIStackView(arrangedSubviews: rows)
         stack.translatesAutoresizingMaskIntoConstraints = false
         stack.axis = .vertical
         stack.spacing = 3
@@ -706,9 +804,16 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         // Fill the full lower half instead of leaving a large unused area.
         // Proportional heights adapt to the Duo's actual fold/window size;
         // minimum touch heights remain enforced for compact windows.
-        var sections: [(UIView, CGFloat)] = [(header, CGFloat(0.09)), (first, CGFloat(0.25)), (second, CGFloat(0.20))]
+        let hasGuide = guide != nil
+        let headerFraction: CGFloat = hasGuide ? 0.08 : 0.09
+        let firstFraction: CGFloat = hasGuide ? 0.20 : 0.25
+        let secondFraction: CGFloat = hasGuide ? 0.16 : 0.20
+        let liveLevels: CGFloat = hasGuide ? 0.24 : 0.30
+        let levelsFraction: CGFloat = live ? liveLevels : 0.23
+        var sections: [(UIView, CGFloat)] = [(header, headerFraction), (first, firstFraction), (second, secondFraction)]
+        if let guide = guide { sections.append((guide, CGFloat(0.22))) }
         if !live { sections.append((progressRow, CGFloat(0.10))) }
-        sections.append((levels, CGFloat(live ? 0.30 : 0.23)))
+        sections.append((levels, levelsFraction))
         for (section, fraction) in sections {
             let proportional = section.heightAnchor.constraint(equalTo: scroll.frameLayoutGuide.heightAnchor, multiplier: fraction)
             proportional.priority = UILayoutPriority(750)
@@ -740,6 +845,37 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         updateTabletopMediaMenus()
     }
 
+    /// Title, hours, a red progress line, and the next programme: filled by `renderTableGuide`.
+    private func makeTableGuide(color: UIColor) -> UIView {
+        let box = UIView()
+        box.backgroundColor = color
+        box.layer.cornerRadius = 4
+        tableNowTitle.font = .systemFont(ofSize: 14, weight: .semibold)
+        tableNowTitle.textColor = .white
+        tableNowTitle.lineBreakMode = .byTruncatingTail
+        tableNowRange.font = .systemFont(ofSize: 11, weight: .regular)
+        tableNowRange.textColor = UIColor.white.withAlphaComponent(0.7)
+        tableNowBar.progressTintColor = UIColor(red: 0.898, green: 0.035, blue: 0.078, alpha: 1)
+        tableNowBar.trackTintColor = UIColor.white.withAlphaComponent(0.22)
+        tableNowBar.isHidden = true
+        tableNext.font = .systemFont(ofSize: 12, weight: .regular)
+        tableNext.textColor = UIColor.white.withAlphaComponent(0.75)
+        tableNext.lineBreakMode = .byTruncatingTail
+        let column = UIStackView(arrangedSubviews: [tableNowTitle, tableNowRange, tableNowBar, tableNext])
+        column.translatesAutoresizingMaskIntoConstraints = false
+        column.axis = .vertical
+        column.spacing = 3
+        box.addSubview(column)
+        box.heightAnchor.constraint(greaterThanOrEqualToConstant: 66).isActive = true
+        NSLayoutConstraint.activate([
+            column.leadingAnchor.constraint(equalTo: box.leadingAnchor, constant: 10),
+            column.trailingAnchor.constraint(equalTo: box.trailingAnchor, constant: -10),
+            column.centerYAnchor.constraint(equalTo: box.centerYAnchor),
+            column.topAnchor.constraint(greaterThanOrEqualTo: box.topAnchor, constant: 4),
+        ])
+        return box
+    }
+
     @objc private func tableBrightnessChanged() {
         (view.window?.screen ?? UIScreen.main).brightness = CGFloat(tableBrightness.value)
     }
@@ -756,12 +892,13 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
 
     @objc private func toggleTabletop() {
         // Backup manual toggle only applies when the hinge API isn't available.
-        guard !hingeIsAvailable else { return }
+        guard !hingeIsAvailable, player2 == nil else { return }
         setTabletop(!tabletopMode)
     }
 
     private func setTabletop(_ enable: Bool) {
         guard enable != tabletopMode else { return }
+        if enable && player2 != nil { return }   // no tabletop mode while two channels are on
         hideWork?.cancel()
         // Resolve the previous geometry before animating to the new fold layout.
         view.layoutIfNeeded()
@@ -790,6 +927,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         if enable {
             tableBrightness.value = Float(view.window?.screen.brightness ?? UIScreen.main.brightness)
             updateTabletopMediaMenus()
+            if live { refreshTableGuide() }
         }
         controls.alpha = enable ? 0 : 1
         controls.isUserInteractionEnabled = !enable
@@ -832,7 +970,16 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
 
     // MARK: showing and hiding the controls
 
-    @objc private func toggleControls() {
+    @objc private func toggleControls(_ g: UITapGestureRecognizer) {
+        if player2 != nil {
+            // a tap on the other pane gives it the sound
+            let onSecond = videoView2.frame.contains(g.location(in: view))
+            if onSecond != soundOnSecond {
+                setSound(onSecond: onSecond)
+                showControls()
+                return
+            }
+        }
         if controls.alpha > 0.5 { hideControls() } else { showControls() }
     }
 
@@ -842,7 +989,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         UIView.animate(withDuration: 0.2) { self.controls.alpha = 1 }
         hideWork?.cancel()
         let work = DispatchWorkItem { [weak self] in
-            guard let self = self, self.player.isPlaying, !self.scrubbing else { return }
+            guard let self = self, self.activePlayer.isPlaying, !self.scrubbing else { return }
             self.hideControls()
         }
         hideWork = work
@@ -869,7 +1016,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         while let v = current {
             if v is UIControl { return false }
             // the badge and the panel over the picture take their own touches
-            if v === badgeView || (overlayHost != nil && v === overlayHost?.view) { return false }
+            if v === badgeView || v === nextBox || (overlayHost != nil && v === overlayHost?.view) { return false }
             current = v.superview
         }
         return true
@@ -1000,6 +1147,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
 
     @objc func closeOverlay() {
         guard let host = overlayHost else { return }
+        pickingSecond = false
         host.willMove(toParent: nil)
         host.view.removeFromSuperview()
         host.removeFromParent()
@@ -1014,7 +1162,20 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
     /// Plays another row of channels (picked in the channel list); the zap list becomes that row.
     func switchTo(items newItems: [PlayItem], index newIndex: Int) {
         guard live, !closing, newItems.indices.contains(newIndex) else { return }
+        let picking = pickingSecond
         closeOverlay()
+        if picking {
+            startSecond(items: newItems, index: newIndex)
+            return
+        }
+        if soundOnSecond, player2 != nil {
+            items2 = newItems
+            index2 = newIndex
+            startSecondCurrent()
+            showBadge(newItems[newIndex])
+            titleLabel.text = displayTitle(newItems[newIndex])
+            return
+        }
         items = newItems
         index = newIndex
         startCurrent()
@@ -1031,7 +1192,8 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
 
     @objc private func closeTapped() { finish(ended: false) }
     @objc private func playTapped() {
-        if player.isPlaying { player.pause() } else { player.play() }
+        let p = activePlayer
+        if p.isPlaying { p.pause() } else { p.play() }
         updatePlayIcon(); showControls()
     }
     @objc private func backTapped() {
@@ -1043,6 +1205,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         showControls()
     }
     @objc private func fitTapped() {
+        guard player2 == nil else { return }   // two panes: Fit only
         fillChoices[screenShape] = !fill
         UserDefaults.standard.set(fillChoices, forKey: "iptv.player.fill")
         applyFill(force: true)
@@ -1185,8 +1348,9 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
     }
 
     private func updatePlayIcon() {
-        playButton.setImage(symbol(player.isPlaying ? "pause.fill" : "play.fill", 40), for: .normal)
-        tablePlay.setImage(symbol(player.isPlaying ? "pause.fill" : "play.fill", 30), for: .normal)
+        let playing = activePlayer.isPlaying
+        playButton.setImage(symbol(playing ? "pause.fill" : "play.fill", 40), for: .normal)
+        tablePlay.setImage(symbol(playing ? "pause.fill" : "play.fill", 30), for: .normal)
     }
 
     // MARK: time
@@ -1217,6 +1381,9 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
             tableRemaining.text = len > 0 ? "-" + clock(max(0, len - pos)) : "--:--"
         }
         updatePlayIcon()
+        if player2 != nil { tickSecond() }
+        if tabletopMode && live { tickTableGuide() }
+        tickNext(len: len, pos: pos)
         // VLC can report .buffering even after decoded frames start advancing.
         // Clear the startup overlay as soon as playback makes measurable progress.
         if pos > 0.15 && player.isPlaying && !started && !settling {
@@ -1314,6 +1481,10 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         }
         subtitleButton.menu = UIMenu(title: "Subtitles", children: subs)
         subtitleButton.isHidden = subs.count < 2
+        if soundOnSecond {   // the second pane has no sound or subtitle choice
+            audioButton.isHidden = true
+            subtitleButton.isHidden = true
+        }
         updateTabletopMediaMenus()
     }
 
@@ -1334,6 +1505,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
                     self.applyFill(force: true)
                     self.lastSent = Date()   // the first report comes 20 s in, after the resume point has landed
                     self.player.currentVideoSubTitleIndex = -1
+                    self.applySound()
                 }
                 // the tracks are known a moment after playing starts
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
@@ -1348,10 +1520,15 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
             case .ended, .stopped:
                 if self.live {
                     if !self.settling { self.showNoSignal() }   // the player stays open: the person zaps or closes
-                } else if self.started {
+                } else if self.started && !self.settling {
+                    if self.nextAfterEnd { break }   // the offer after the end is on screen: it decides
                     let len = self.lengthSeconds()
                     let real = self.player.state == .ended && (len <= 0 || self.lastPos > len - 120)
-                    self.finish(ended: real)
+                    if real, let upcoming = self.upcomingEpisode() {
+                        if self.nextItem != nil { self.playNext() } else { self.offerNext(upcoming, seconds: 10, afterEnd: true) }
+                    } else {
+                        self.finish(ended: real)
+                    }
                 }
             case .error:
                 if self.live {
@@ -1378,7 +1555,8 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
 
     /// Starts the current item: a new media, fresh track choices, and (live) the badge and the 20 s watch.
     private func startCurrent() {
-        let item = current
+        let item = items[index]
+        clearNext()
         started = false
         pickedAudio = language.isEmpty
         pickedSubs = false
@@ -1394,9 +1572,11 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         if !live, item.start > 5 { media.addOption(":start-time=\(Int(item.start))") }   // the player itself starts there: no seek, no jump back to 0
         player.media = media
         player.play()
+        applySound()
         if live {
-            showBadge(item)
+            if !soundOnSecond { showBadge(item) }
             armStartWatch()
+            if tabletopMode { refreshTableGuide() }
         }
         updateNowPlaying()
     }
@@ -1470,7 +1650,12 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         hideWork?.cancel()
         hingeRecheck?.cancel()
         startWatch?.cancel()
+        startWatch2?.cancel()
         badgeWork?.cancel()
+        tableGuideTask?.cancel()
+        nextTimer?.invalidate()
+        airplayHost?.player?.pause()
+        airplayHost = nil
         if started && !live {
             let pos = positionSeconds()
             onProgress?(current, pos > 1 ? pos : lastPos, lengthSeconds(), ended)
@@ -1479,8 +1664,501 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         player.delegate = nil
         let p = player
         DispatchQueue.global().async { p.stop() }   // a stalled stream must not freeze the screen
+        if let p2 = player2 {
+            p2.delegate = nil
+            DispatchQueue.global().async { p2.stop() }
+        }
         UIApplication.shared.isIdleTimerDisabled = false
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         (presentingViewController ?? self).dismiss(animated: true) { self.onClose?() }   // strong: a follow-up (a replay) must run
+    }
+}
+
+// MARK: multiview: two live channels side by side
+
+extension PlayerViewController {
+    fileprivate func buildPaneLabels() {
+        for l in [label1, label2] {
+            l.translatesAutoresizingMaskIntoConstraints = false
+            l.textColor = .white
+            l.font = .systemFont(ofSize: 15, weight: .semibold)
+            l.textAlignment = .center
+            l.numberOfLines = 2
+            l.isHidden = true
+            l.isUserInteractionEnabled = false
+        }
+        view.addSubview(label1)
+        NSLayoutConstraint.activate([
+            label1.centerXAnchor.constraint(equalTo: videoView.centerXAnchor),
+            label1.centerYAnchor.constraint(equalTo: videoView.centerYAnchor),
+            label1.leadingAnchor.constraint(greaterThanOrEqualTo: videoView.leadingAnchor, constant: 8),
+            label1.trailingAnchor.constraint(lessThanOrEqualTo: videoView.trailingAnchor, constant: -8),
+        ])
+        closeSecondButton.translatesAutoresizingMaskIntoConstraints = false
+        closeSecondButton.setImage(symbol("xmark", 13), for: .normal)
+        closeSecondButton.tintColor = .white
+        closeSecondButton.backgroundColor = UIColor.black.withAlphaComponent(0.6)
+        closeSecondButton.layer.cornerRadius = 16
+        closeSecondButton.accessibilityLabel = "Close second channel"
+        closeSecondButton.addTarget(self, action: #selector(closeSecondTapped), for: .touchUpInside)
+    }
+
+    /// The Multiview button shows only on a wide view (the Duo's inner screen, an iPad, a phone on its side).
+    fileprivate func updateMultiviewButton() {
+        let wide: Bool = view.bounds.width >= 700
+        let available: Bool = live && channelPanel != nil && wide && player2 == nil
+        multiButton.isHidden = !available
+    }
+
+    /// Splits the screen 50/50 (side by side, or top and bottom when the view is taller than wide), or restores one pane.
+    fileprivate func layoutMultiview() {
+        NSLayoutConstraint.deactivate(multiConstraints)
+        multiConstraints = []
+        guard player2 != nil else {
+            multiStacked = nil
+            videoTrailingConstraint.isActive = true
+            videoBottomConstraint.isActive = !tabletopMode
+            return
+        }
+        let stacked = view.bounds.height > view.bounds.width
+        multiStacked = stacked
+        var list: [NSLayoutConstraint] = []
+        if stacked {
+            videoTrailingConstraint.isActive = true
+            videoBottomConstraint.isActive = false
+            list.append(videoView.bottomAnchor.constraint(equalTo: view.centerYAnchor))
+            list.append(videoView2.topAnchor.constraint(equalTo: view.centerYAnchor))
+            list.append(videoView2.leadingAnchor.constraint(equalTo: view.leadingAnchor))
+            list.append(videoView2.trailingAnchor.constraint(equalTo: view.trailingAnchor))
+            list.append(videoView2.bottomAnchor.constraint(equalTo: view.bottomAnchor))
+        } else {
+            videoTrailingConstraint.isActive = false
+            videoBottomConstraint.isActive = true
+            list.append(videoView.trailingAnchor.constraint(equalTo: view.centerXAnchor))
+            list.append(videoView2.leadingAnchor.constraint(equalTo: view.centerXAnchor))
+            list.append(videoView2.trailingAnchor.constraint(equalTo: view.trailingAnchor))
+            list.append(videoView2.topAnchor.constraint(equalTo: view.topAnchor))
+            list.append(videoView2.bottomAnchor.constraint(equalTo: view.bottomAnchor))
+        }
+        multiConstraints = list
+        NSLayoutConstraint.activate(list)
+    }
+
+    @objc fileprivate func multiTapped() {
+        guard live, !closing, player2 == nil, let build = channelPanel else { return }
+        showOverlay(build(), side: true)
+        pickingSecond = true   // after showOverlay: closing the old panel clears it
+    }
+
+    fileprivate func startSecond(items list: [PlayItem], index i: Int) {
+        guard live, !closing, player2 == nil, list.indices.contains(i) else { return }
+        if tabletopMode { setTabletop(false) }
+        let p2 = VLCMediaPlayer()
+        let delegate = PaneDelegate()
+        delegate.onChange = { [weak self] in self?.secondStateChanged() }
+        secondDelegate = delegate
+        p2.delegate = delegate
+        player2 = p2
+        items2 = list
+        index2 = i
+        started2 = false
+        soundOnSecond = false
+
+        videoView2.translatesAutoresizingMaskIntoConstraints = false
+        videoView2.backgroundColor = .black
+        view.insertSubview(videoView2, aboveSubview: videoView)
+        view.addSubview(label2)
+        view.addSubview(closeSecondButton)
+        let edge = closeSecondButton.trailingAnchor.constraint(equalTo: videoView2.trailingAnchor, constant: -8)
+        edge.priority = UILayoutPriority(750)
+        NSLayoutConstraint.activate([
+            label2.centerXAnchor.constraint(equalTo: videoView2.centerXAnchor),
+            label2.centerYAnchor.constraint(equalTo: videoView2.centerYAnchor),
+            label2.leadingAnchor.constraint(greaterThanOrEqualTo: videoView2.leadingAnchor, constant: 8),
+            label2.trailingAnchor.constraint(lessThanOrEqualTo: videoView2.trailingAnchor, constant: -8),
+            closeSecondButton.topAnchor.constraint(equalTo: videoView2.topAnchor, constant: 8),
+            edge,
+            closeSecondButton.trailingAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -8),
+            closeSecondButton.widthAnchor.constraint(equalToConstant: 32),
+            closeSecondButton.heightAnchor.constraint(equalToConstant: 32),
+        ])
+        layoutMultiview()
+        view.layoutIfNeeded()
+        p2.drawable = videoView2
+        tableModeButton.isHidden = true
+        fitButton.isHidden = true
+        messageLabel.isHidden = true
+        updateMultiviewButton()
+        startSecondCurrent()
+        updateBorders()
+        applyFill(force: true)
+        updateFitIcons()
+        showControls()
+    }
+
+    /// Starts (or restarts, after a zap) the channel of the second pane: no subtitles, Fit.
+    fileprivate func startSecondCurrent() {
+        guard let p2 = player2, items2.indices.contains(index2) else { return }
+        let item = items2[index2]
+        started2 = false
+        zapAt2 = Date()
+        label2.text = "Loading…"
+        label2.isHidden = false
+        let media = VLCMedia(url: item.url)
+        media.addOption(":network-caching=3000")
+        p2.media = media
+        p2.play()
+        applySound()
+        armWatch2()
+    }
+
+    fileprivate func armWatch2() {
+        startWatch2?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            guard let self = self, !self.closing, self.player2 != nil, !self.started2 else { return }
+            self.showNoSignal2()
+        }
+        startWatch2 = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 20, execute: work)
+    }
+
+    fileprivate func showNoSignal2() {
+        guard !closing, player2 != nil else { return }
+        started2 = false
+        label2.text = "No signal"
+        label2.isHidden = false
+    }
+
+    fileprivate func markSecondStarted() {
+        started2 = true
+        startWatch2?.cancel()
+        label2.text = ""
+        label2.isHidden = true
+        player2?.currentVideoSubTitleIndex = -1
+        applySound()
+    }
+
+    fileprivate func secondStateChanged() {
+        guard !closing, let p2 = player2 else { return }
+        let settlingSecond: Bool = Date().timeIntervalSince(zapAt2) < 1.5
+        switch p2.state {
+        case .playing:
+            if !settlingSecond { markSecondStarted() }
+        case .buffering:
+            if !started2 {
+                label2.text = "Loading…"
+                label2.isHidden = false
+            }
+        case .ended, .stopped, .error:
+            if !settlingSecond { showNoSignal2() }
+        default:
+            break
+        }
+    }
+
+    /// Every half second: the first pane's message shown in its own pane; the second pane's start.
+    fileprivate func tickSecond() {
+        let text: String = messageLabel.text ?? ""
+        label1.text = text
+        label1.isHidden = text.isEmpty
+        guard let p2 = player2 else { return }
+        if !started2 && p2.isPlaying && p2.time.intValue > 150 { markSecondStarted() }
+    }
+
+    fileprivate func setMuted(_ p: VLCMediaPlayer?, _ muted: Bool) {
+        guard let p = p else { return }
+        let audio: VLCAudio? = p.audio
+        audio?.isMuted = muted
+    }
+
+    /// Only the pane that has the sound is heard.
+    fileprivate func applySound() {
+        guard player2 != nil else {
+            setMuted(player, false)
+            return
+        }
+        setMuted(player, soundOnSecond)
+        setMuted(player2, !soundOnSecond)
+    }
+
+    /// A thin red border (2 pt) marks the pane that has the sound.
+    fileprivate func updateBorders() {
+        let red = UIColor(red: 0.898, green: 0.035, blue: 0.078, alpha: 1).cgColor
+        let two: Bool = player2 != nil
+        videoView.layer.borderColor = red
+        videoView2.layer.borderColor = red
+        videoView.layer.borderWidth = (two && !soundOnSecond) ? 2 : 0
+        videoView2.layer.borderWidth = (two && soundOnSecond) ? 2 : 0
+    }
+
+    /// The sound, the badge and the main controls move to the other pane.
+    fileprivate func setSound(onSecond: Bool) {
+        guard player2 != nil, soundOnSecond != onSecond else { return }
+        soundOnSecond = onSecond
+        applySound()
+        updateBorders()
+        let item = current
+        titleLabel.text = displayTitle(item)
+        tableName.text = displayTitle(item)
+        showBadge(item)
+        rebuildMenus()
+        updatePlayIcon()
+        updateNowPlaying()
+    }
+
+    @objc fileprivate func closeSecondTapped() {
+        guard let p2 = player2 else { return }
+        startWatch2?.cancel()
+        p2.delegate = nil
+        DispatchQueue.global().async { p2.stop() }   // a stalled stream must not freeze the screen
+        let hadSound = soundOnSecond
+        player2 = nil
+        secondDelegate = nil
+        items2 = []
+        index2 = 0
+        soundOnSecond = false
+        pickingSecond = false
+        label2.removeFromSuperview()
+        closeSecondButton.removeFromSuperview()
+        videoView2.removeFromSuperview()
+        layoutMultiview()
+        setMuted(player, false)
+        updateBorders()
+        label1.isHidden = true
+        messageLabel.isHidden = false
+        fitButton.isHidden = false
+        tableModeButton.isHidden = hingeIsAvailable || tabletopMode
+        updateMultiviewButton()
+        applyFill(force: true)
+        updateFitIcons()
+        if hadSound {
+            let item = current
+            titleLabel.text = displayTitle(item)
+            tableName.text = displayTitle(item)
+            showBadge(item)
+            rebuildMenus()
+        }
+        updatePlayIcon()
+        view.setNeedsLayout()
+        showControls()
+    }
+}
+
+// MARK: tabletop: the programme now and next
+
+extension PlayerViewController {
+    fileprivate func refreshTableGuide() {
+        tableGuideAt = Date()
+        tableGuideTask?.cancel()
+        guard live, guideBox != nil, let provider = nowProvider else { return }
+        let item = current
+        tableGuideTask = Task { [weak self] in
+            let result = await provider(item)
+            guard !Task.isCancelled, let self = self, !self.closing, self.current.key == item.key else { return }
+            self.tableNowProg = result.0
+            self.tableNextProg = result.1
+            self.renderTableGuide()
+        }
+    }
+
+    /// Every 30 seconds the guide is read again; in between only the red line moves.
+    fileprivate func tickTableGuide() {
+        guard guideBox != nil else { return }
+        if Date().timeIntervalSince(tableGuideAt) >= 30 {
+            refreshTableGuide()
+        } else if let p = tableNowProg {
+            tableNowBar.progress = Float(p.fraction())
+        }
+    }
+
+    fileprivate func renderTableGuide() {
+        guard guideBox != nil else { return }
+        if let p = tableNowProg {
+            tableNowTitle.text = p.title
+            tableNowRange.text = p.range
+            tableNowBar.progress = Float(p.fraction())
+            tableNowBar.isHidden = false
+        } else {
+            tableNowTitle.text = ""
+            tableNowRange.text = ""
+            tableNowBar.isHidden = true
+        }
+        if let n = tableNextProg {
+            let style = Date.FormatStyle(date: .omitted, time: .shortened)
+            tableNext.text = "\(n.start.formatted(style))  \(n.title)"
+        } else {
+            tableNext.text = ""
+        }
+    }
+}
+
+// MARK: the next episode
+
+extension PlayerViewController {
+    fileprivate func buildNextBox() {
+        nextBox.translatesAutoresizingMaskIntoConstraints = false
+        nextBox.backgroundColor = UIColor.black.withAlphaComponent(0.78)
+        nextBox.layer.cornerRadius = 12
+        nextBox.isHidden = true
+        nextRing.translatesAutoresizingMaskIntoConstraints = false
+        nextCount.translatesAutoresizingMaskIntoConstraints = false
+        nextCount.font = .monospacedDigitSystemFont(ofSize: 15, weight: .semibold)
+        nextCount.textColor = .white
+        nextCount.textAlignment = .center
+        nextRing.addSubview(nextCount)
+
+        var go = UIButton.Configuration.filled()
+        go.title = "Next episode"
+        go.baseBackgroundColor = UIColor(red: 0.898, green: 0.035, blue: 0.078, alpha: 1)
+        go.baseForegroundColor = .white
+        go.cornerStyle = .small
+        nextButton.configuration = go
+        nextButton.addTarget(self, action: #selector(nextTapped), for: .touchUpInside)
+        var cancel = UIButton.Configuration.plain()
+        cancel.title = "Cancel"
+        cancel.baseForegroundColor = .white
+        nextCancel.configuration = cancel
+        nextCancel.addTarget(self, action: #selector(nextCancelTapped), for: .touchUpInside)
+
+        let row = UIStackView(arrangedSubviews: [nextRing, nextButton, nextCancel])
+        row.translatesAutoresizingMaskIntoConstraints = false
+        row.axis = .horizontal
+        row.spacing = 10
+        row.alignment = .center
+        nextBox.addSubview(row)
+        view.addSubview(nextBox)
+        let safe = view.safeAreaLayoutGuide
+        NSLayoutConstraint.activate([
+            nextRing.widthAnchor.constraint(equalToConstant: 40),
+            nextRing.heightAnchor.constraint(equalToConstant: 40),
+            nextCount.centerXAnchor.constraint(equalTo: nextRing.centerXAnchor),
+            nextCount.centerYAnchor.constraint(equalTo: nextRing.centerYAnchor),
+            row.leadingAnchor.constraint(equalTo: nextBox.leadingAnchor, constant: 12),
+            row.trailingAnchor.constraint(equalTo: nextBox.trailingAnchor, constant: -8),
+            row.topAnchor.constraint(equalTo: nextBox.topAnchor, constant: 8),
+            row.bottomAnchor.constraint(equalTo: nextBox.bottomAnchor, constant: -8),
+            nextBox.trailingAnchor.constraint(equalTo: safe.trailingAnchor, constant: -16),
+            nextBox.bottomAnchor.constraint(equalTo: safe.bottomAnchor, constant: -76),
+        ])
+    }
+
+    /// The item that follows the playing one, unless the person cancelled the offer for it.
+    fileprivate func upcomingEpisode() -> PlayItem? {
+        guard !live, let provider = nextProvider, nextDismissedKey != current.key else { return nil }
+        return provider(current)
+    }
+
+    /// In the last 10 seconds of an episode (the length known): the offer appears.
+    fileprivate func tickNext(len: Double, pos: Double) {
+        guard !live, started, !closing, nextProvider != nil else { return }
+        let left = len - pos
+        if nextItem != nil {
+            // the person went back in the episode: the offer goes away
+            if !nextAfterEnd && left > 12 { clearNext() }
+            return
+        }
+        guard len > 30, pos > 0, left > 0, left <= 10, let upcoming = upcomingEpisode() else { return }
+        offerNext(upcoming, seconds: max(1, Int(left.rounded(.up))), afterEnd: false)
+    }
+
+    fileprivate func offerNext(_ next: PlayItem, seconds: Int, afterEnd: Bool) {
+        nextItem = next
+        nextAfterEnd = afterEnd
+        nextLeft = seconds
+        nextCount.text = "\(seconds)"
+        nextBox.isHidden = false
+        view.bringSubviewToFront(nextBox)
+        nextRing.run(seconds: Double(seconds))
+        nextTimer?.invalidate()
+        nextTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.nextTick() }
+    }
+
+    fileprivate func nextTick() {
+        guard !closing, nextItem != nil else {
+            nextTimer?.invalidate()
+            nextTimer = nil
+            return
+        }
+        nextLeft -= 1
+        nextCount.text = "\(max(0, nextLeft))"
+        if nextLeft <= 0 { playNext() }
+    }
+
+    fileprivate func clearNext() {
+        nextTimer?.invalidate()
+        nextTimer = nil
+        nextItem = nil
+        nextAfterEnd = false
+        nextBox.isHidden = true
+        nextRing.stop()
+    }
+
+    @objc fileprivate func nextTapped() { playNext() }
+
+    /// Cancel: the offer goes away for this episode. If the episode had already ended, the player closes.
+    @objc fileprivate func nextCancelTapped() {
+        let ended = nextAfterEnd
+        nextDismissedKey = current.key
+        clearNext()
+        if ended { finish(ended: true) }
+    }
+
+    /// Plays the next episode in this same player: the finished one is reported as seen, the new one starts at 0.
+    fileprivate func playNext() {
+        guard !closing, let next = nextItem else { return }
+        send(ended: true)
+        clearNext()
+        items = [next]
+        index = 0
+        startCurrent()
+        showControls()
+    }
+}
+
+// MARK: AirPlay
+
+extension PlayerViewController {
+    /// VLC cannot send its picture over AirPlay: VLC waits and AVPlayer plays the same item, with the system's AirPlay button.
+    @objc fileprivate func airplayTapped() {
+        guard !closing, airplayHost == nil else { return }
+        let item = current
+        let target: URL = item.airplayURL ?? item.url
+        guard Feed.isWeb(target.absoluteString) else { return }
+        let resumeAt: Double = live ? 0 : positionSeconds()
+        hideWork?.cancel()
+        player.pause()
+        player2?.pause()
+        let avPlayer = AVPlayer(url: target)
+        avPlayer.allowsExternalPlayback = true
+        avPlayer.usesExternalPlaybackWhileExternalScreenIsActive = true
+        if resumeAt > 1 { avPlayer.seek(to: CMTime(seconds: resumeAt, preferredTimescale: 600)) }
+        let host = AVPlayerViewController()
+        host.player = avPlayer
+        host.modalPresentationStyle = .fullScreen
+        airplayHost = host
+        present(host, animated: true) { avPlayer.play() }
+    }
+
+    /// Back from the AirPlay screen: VLC takes over again, at AVPlayer's position (films), or on the live channel.
+    fileprivate func endAirplay() {
+        guard let host = airplayHost, host.presentingViewController == nil else { return }
+        let seconds: Double = host.player?.currentTime().seconds ?? 0
+        host.player?.pause()
+        host.player = nil
+        airplayHost = nil
+        guard !closing else { return }
+        if live {
+            startCurrent()
+            if player2 != nil { startSecondCurrent() }
+        } else {
+            player.play()
+            if seconds.isFinite && seconds > 1 {
+                let ms = Int32(min(seconds, 2_000_000) * 1000)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { [weak self] in
+                    self?.player.time = VLCTime(int: ms)
+                }
+            }
+        }
+        showControls()
     }
 }

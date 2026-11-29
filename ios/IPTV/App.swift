@@ -45,7 +45,8 @@ struct Root: View {
 enum Player {
     /// Live: `items` is the row that was tapped and `index` the channel (zapping walks the row).
     /// Films, episodes and replays: one item, with its resume start.
-    static func play(items: [PlayItem], index: Int, live: Bool, library: Library) {
+    static func play(items: [PlayItem], index: Int, live: Bool, library: Library,
+                     nextProvider: (@MainActor (PlayItem) -> PlayItem?)? = nil) {
         guard !items.isEmpty, items.indices.contains(index), let top = topViewController(), !(top is PlayerViewController) else { return }
         let vc = PlayerViewController(items: items, index: index, live: live)
         if live {
@@ -76,8 +77,11 @@ enum Player {
             vc.onProgress = { [weak library] item, position, length, ended in
                 // only films and episodes are resumed (a replay has no saved position)
                 guard item.key.hasPrefix("m:") || item.key.hasPrefix("e:") else { return }
-                library?.record(key: item.key, position: position, length: length, ended: ended)
+                library?.record(key: item.key, position: position, length: length, ended: ended,
+                                seriesID: item.seriesID, title: item.seriesTitle ?? item.title,
+                                season: item.season, episode: item.episode)
             }
+            vc.nextProvider = nextProvider
         }
         vc.modalPresentationStyle = .fullScreen
         top.present(vc, animated: true)
@@ -120,12 +124,42 @@ enum Player {
         play(items: [item], index: 0, live: false, library: library)
     }
 
-    static func playEpisode(_ episode: Episode, of series: VodItem, library: Library) {
-        guard let url = library.url(forEpisode: episode) else { return }
-        let key = "e:" + episode.id
-        let item = PlayItem(url: url, title: "\(series.name) · S\(episode.season) E\(episode.number)", number: 0,
-                            start: library.startPosition(key), key: key)
-        play(items: [item], index: 0, live: false, library: library)
+    /// The item of an episode, titled "<series> · S2 E5", with the series and place kept for the "Continue" row.
+    static func episodeItem(_ episode: Episode, of series: VodItem, start: Double, library: Library) -> PlayItem? {
+        guard let url = library.url(forEpisode: episode) else { return nil }
+        let title = "\(series.name) · S\(episode.season) E\(episode.number)"
+        return PlayItem(url: url, title: title, number: 0, start: start, key: "e:" + episode.id,
+                        seriesID: series.id, seriesTitle: series.name, season: episode.season, episode: episode.number)
+    }
+
+    /// `seasons` (the series' seasons and episodes) lets the player offer the next episode when this one ends.
+    static func playEpisode(_ episode: Episode, of series: VodItem,
+                            seasons: [(season: Int, episodes: [Episode])] = [], library: Library) {
+        let start = library.startPosition("e:" + episode.id)
+        guard let item = episodeItem(episode, of: series, start: start, library: library) else { return }
+        var provider: (@MainActor (PlayItem) -> PlayItem?)?
+        if !seasons.isEmpty {
+            provider = { [weak library] current in
+                guard let library = library, current.key.hasPrefix("e:") else { return nil }
+                let id = String(current.key.dropFirst(2))
+                guard let next = Feed.nextEpisode(after: id, in: seasons) else { return nil }
+                return Player.episodeItem(next, of: series, start: 0, library: library)
+            }
+        }
+        play(items: [item], index: 0, live: false, library: library, nextProvider: provider)
+    }
+
+    /// Resumes an episode of the "Continue" row: finds it again in its series, then plays it.
+    static func resumeEpisode(_ entry: ContinueEntry, library: Library) async {
+        guard entry.isEpisode else { return }
+        let id = String(entry.key.dropFirst(2))
+        let seasons = await library.episodes(of: entry.item)
+        for group in seasons {
+            if let episode = group.episodes.first(where: { $0.id == id }) {
+                playEpisode(episode, of: entry.item, seasons: seasons, library: library)
+                return
+            }
+        }
     }
 
     private static func topViewController() -> UIViewController? {

@@ -47,7 +47,8 @@ extension Player {
         for (n, c) in list.enumerated() {
             guard let url = library.url(for: c) else { continue }
             if n == index { start = items.count }
-            items.append(PlayItem(url: url, title: c.name, number: library.number(of: c, fallback: n + 1), start: 0, key: c.ref))
+            items.append(PlayItem(url: url, title: c.name, number: library.number(of: c, fallback: n + 1), start: 0, key: c.ref,
+                                  airplayURL: library.airplayURL(for: c)))
         }
         return (items, start)
     }
@@ -425,6 +426,7 @@ struct VodBrowser: View {
     private func rows(_ width: CGFloat) -> some View {
         let posterWidth = Layout.posterWidth(width)
         return LazyVStack(alignment: .leading, spacing: 26) {
+            ContinueRow(kind: kind, width: width)
             ForEach(groups) { group in
                 VStack(alignment: .leading, spacing: 8) {
                     if !group.name.isEmpty {

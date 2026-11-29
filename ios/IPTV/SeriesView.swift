@@ -85,7 +85,7 @@ struct SeriesView: View {
     }
 
     private func row(_ e: Episode, stillWidth: CGFloat) -> some View {
-        Button { Player.playEpisode(e, of: series, library: library) } label: {
+        Button { Player.playEpisode(e, of: series, seasons: seasons, library: library) } label: {
             HStack(alignment: .center, spacing: 12) {
                 still(e, width: stillWidth)
                 HStack(alignment: .firstTextBaseline, spacing: 5) {

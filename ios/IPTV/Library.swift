@@ -44,10 +44,50 @@ enum Disk {
 }
 
 /// Where a film or an episode was left: key "m:<id>" or "e:<id>".
+/// `seriesID`, `title`, `season` and `episode` are newer than the first files: they decode to nil when missing.
+/// An episode keeps its series (id and name) and its place, so the "Continue" row can find it again.
 struct Resume: Codable {
     var position: Double
     var length: Double
     var at: Date
+    var seriesID: String? = nil
+    var title: String? = nil
+    var season: Int? = nil
+    var episode: Int? = nil
+
+    private enum CodingKeys: String, CodingKey { case position, length, at, seriesID, title, season, episode }
+
+    init(position: Double, length: Double, at: Date, seriesID: String? = nil, title: String? = nil,
+         season: Int? = nil, episode: Int? = nil) {
+        self.position = position; self.length = length; self.at = at
+        self.seriesID = seriesID; self.title = title; self.season = season; self.episode = episode
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        position = try c.decode(Double.self, forKey: .position)
+        length = try c.decode(Double.self, forKey: .length)
+        at = try c.decode(Date.self, forKey: .at)
+        seriesID = try c.decodeIfPresent(String.self, forKey: .seriesID)
+        title = try c.decodeIfPresent(String.self, forKey: .title)
+        season = try c.decodeIfPresent(Int.self, forKey: .season)
+        episode = try c.decodeIfPresent(Int.self, forKey: .episode)
+    }
+}
+
+/// One item of the "Continue" row: the film, or the series of an episode left part way.
+struct ContinueEntry: Identifiable {
+    let key: String          // "m:<id>" or "e:<id>"
+    let item: VodItem        // the film, or the series (its poster)
+    let resume: Resume
+    var id: String { key }
+    var season: Int? { resume.season }
+    var episode: Int? { resume.episode }
+    var isEpisode: Bool { key.hasPrefix("e:") }
+    var progress: Double {
+        guard resume.length > 0 else { return 0 }
+        return min(1, max(0, resume.position / resume.length))
+    }
 }
 
 /// A row of films or series (a provider category). An empty name is shown without a title.
@@ -132,6 +172,12 @@ final class Library {
         }
     }
 
+    /// The address AirPlay can play: a live Xtream channel as HLS (`.m3u8`); a playlist address as it is. Never logged.
+    func airplayURL(for c: Channel) -> URL? {
+        guard isXtream, let u = url(for: c) else { return nil }
+        return Feed.airplayURL(u)
+    }
+
     func url(forMovie m: VodItem) -> URL? {
         guard case .xtream(let host, let account, let password)? = source,
               let u = Feed.movieURL(host: host, account: account, password: password, id: m.id, ext: m.ext),
@@ -189,9 +235,39 @@ final class Library {
         return r.position
     }
 
-    func record(key: String, position: Double, length: Double, ended: Bool) {
+    /// The films or the episodes left part way, newest first (at most 20). A film or series the list no longer has is left out.
+    func continueList(_ kind: VodKind) -> [ContinueEntry] {
+        let prefix = kind == .movies ? "m:" : "e:"
+        var candidates: [(key: String, resume: Resume, id: String)] = []
+        for (key, r) in resume where key.hasPrefix(prefix) && isResumable(r) {
+            if kind == .movies {
+                candidates.append((key, r, String(key.dropFirst(2))))
+            } else if let sid = r.seriesID {
+                candidates.append((key, r, sid))
+            }
+        }
+        guard !candidates.isEmpty else { return [] }
+        candidates.sort { $0.resume.at > $1.resume.at }
+        var wanted = Set<String>()
+        for c in candidates { wanted.insert(c.id) }
+        var found: [String: VodItem] = [:]
+        let list: [VodItem] = vodItems(kind)
+        for v in list where wanted.contains(v.id) { found[v.id] = v }
+        var out: [ContinueEntry] = []
+        for c in candidates {
+            guard let item = found[c.id] else { continue }
+            out.append(ContinueEntry(key: c.key, item: item, resume: c.resume))
+            if out.count >= 20 { break }
+        }
+        return out
+    }
+
+    func record(key: String, position: Double, length: Double, ended: Bool,
+                seriesID: String? = nil, title: String? = nil, season: Int? = nil, episode: Int? = nil,
+                at date: Date = Date()) {
         guard position.isFinite, length.isFinite else { return }
-        let r = Resume(position: max(0, position), length: max(0, length), at: Date())
+        let r = Resume(position: max(0, position), length: max(0, length), at: date,
+                       seriesID: seriesID, title: title, season: season, episode: episode)
         if ended || !isResumable(r) {
             guard resume.removeValue(forKey: key) != nil else { return }
         } else {
@@ -388,6 +464,9 @@ final class Library {
 
     /// Used by the tests: the channels without a download.
     func seed(_ list: [Channel]) { set(list); save() }
+
+    /// Used by the tests: films or series without a download.
+    func seedVod(_ kind: VodKind, _ items: [VodItem]) { setVod(kind, items) }
 
     private func set(_ list: [Channel]) {
         let cleaned = LogoSet.clearGeneric(list)   // a provider logo shared by many brands counts as none
