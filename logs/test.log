@@ -1,0 +1,400 @@
+    cd /Users/runner/work/IPTV/IPTV/ios
+    /bin/sh -c /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTV.build/Script-176E53939EB637D34455D382.sh
+mkdir -p /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app/Frameworks
+rsync --delete -av --filter P .*.?????? --links --filter "- CVS/" --filter "- .svn/" --filter "- .git/" --filter "- .hg/" --filter "- Headers" --filter "- PrivateHeaders" --filter "- Modules" "/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/XCFrameworkIntermediates/MobileVLCKit/MobileVLCKit.framework" "/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app/Frameworks"
+Transfer starting: 5 files
+MobileVLCKit.framework/
+MobileVLCKit.framework/Info.plist
+MobileVLCKit.framework/MobileVLCKit
+MobileVLCKit.framework/_CodeSignature/
+MobileVLCKit.framework/_CodeSignature/CodeResources
+
+sent 87523940 bytes  received 98 bytes  110079283 bytes/sec
+total size is 87512650  speedup is 1.00
+Stripped /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app/Frameworks/MobileVLCKit.framework/MobileVLCKit of architectures: x86_64
+
+CopySwiftLibs /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app/IPTV.debug.dylib --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app/Frameworks --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app/PlugIns --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app/SystemExtensions --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app/Extensions --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/Pods_IPTV.framework --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.1.266.1.xMuocP/Metal.xctoolchain --toolchain /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTV.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+ExtractAppIntentsMetadata (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.1.266.1.xMuocP/Metal.xctoolchain --module-name IPTV --sdk-root /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk --xcode-version 27A9275 --platform-family iOS --deployment-target 17.0 --bundle-identifier app.atrium.iptv --output /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app --target-triple arm64-apple-ios17.0-simulator --binary-file /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app/IPTV --dependency-file /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTV.build/Objects-normal/arm64/IPTV_dependency_info.dat --stringsdata-file /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTV.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTV.build/Objects-normal/arm64/IPTV.SwiftFileList --metadata-file-list /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTV.build/IPTV.DependencyMetadataFileList --static-metadata-file-list /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTV.build/IPTV.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTV.build/Objects-normal/arm64/IPTV.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-11-29 21:15:34.592 appintentsmetadataprocessor[16208:45208] Starting appintentsmetadataprocessor export
+2026-11-29 21:15:34.609 appintentsmetadataprocessor[16208:45208] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+AppIntentsSSUTraining (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app/Info.plist --temp-dir-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTV.build/ssu --bundle-id app.atrium.iptv --product-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app --extracted-metadata-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app/Metadata.appintents --metadata-file-list /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTV.build/IPTV.DependencyMetadataFileList --source-file /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app/Info.plist --archive-ssu-assets
+2026-11-29 21:15:34.669 appintentsnltrainingprocessor[16209:45209] Parsing options for appintentsnltrainingprocessor
+2026-11-29 21:15:34.670 appintentsnltrainingprocessor[16209:45209] Starting AppIntents SSU YAML Generation
+2026-11-29 21:15:34.677 appintentsnltrainingprocessor[16209:45209] No AppShortcuts found - Skipping.
+
+ProcessInfoPlistFile /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app/PlugIns/IPTVTests.xctest/Info.plist /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/empty-IPTVTests.plist (in target 'IPTVTests' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    builtin-infoPlistUtility /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/empty-IPTVTests.plist -producttype com.apple.product-type.bundle.unit-test -expandbuildsettings -format binary -platform iphonesimulator -o /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app/PlugIns/IPTVTests.xctest/Info.plist
+
+PhaseScriptExecution [CP]\ Check\ Pods\ Manifest.lock /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Script-ACD667AC454DE157E4A600B4.sh (in target 'IPTVTests' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    /bin/sh -c /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Script-ACD667AC454DE157E4A600B4.sh
+
+SwiftDriver IPTVTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'IPTVTests' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    builtin-SwiftDriver -- /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name IPTVTests -Onone @/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Objects-normal/arm64/IPTVTests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator -F /Users/runner/work/IPTV/IPTV/ios/Pods/MobileVLCKit -F /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/XCFrameworkIntermediates/MobileVLCKit -F /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-e829b21a6f8c9b70876ba0858053c0444d9d9db8bd6230e456490c80ea63f8ae.sdkstatcache -output-file-map /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Objects-normal/arm64/IPTVTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Objects-normal/arm64/IPTVTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Objects-normal/arm64/IPTVTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Objects-normal/arm64/IPTVTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/IPTVTests-generated-files.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/IPTVTests-own-target-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/IPTVTests-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTV-1e1fb298ce6bf24a3074ca23e52cd4dc-VFS-iphonesimulator/all-product-headers.yaml -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/IPTVTests-project-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/DerivedSources/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/DerivedSources -Xcc -DDEBUG\=1 -Xcc -DCOCOAPODS\=1 -emit-objc-header -emit-objc-header-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Objects-normal/arm64/IPTVTests-Swift.h -working-directory /Users/runner/work/IPTV/IPTV/ios -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCUIAutomation-9NQBXRIGXDMR44EOFVZJ4DPRN.pcm
+
+SwiftExplicitDependencyCompileModuleFromInterface arm64 /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCUIAutomation-2BSIQXI5SX0E0.swiftmodule
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-9YVEAF0B51V00VA1CD5RS7R83.pcm
+
+SwiftExplicitDependencyCompileModuleFromInterface arm64 /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-A81T2XEHR4WM.swiftmodule
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ IPTVTests (in target 'IPTVTests' from project 'IPTV')
+
+SwiftCompile normal arm64 (in target 'IPTVTests' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    
+
+SwiftCompile normal arm64 Compiling\ Phase2Tests.swift /Users/runner/work/IPTV/IPTV/ios/Tests/IPTVTests/Phase2Tests.swift (in target 'IPTVTests' from project 'IPTV')
+
+SwiftCompile normal arm64 /Users/runner/work/IPTV/IPTV/ios/Tests/IPTVTests/Phase2Tests.swift (in target 'IPTVTests' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    builtin-SwiftPerFileCompile Phase2Tests.swift
+
+SwiftCompile normal arm64 Compiling\ FeedTests.swift /Users/runner/work/IPTV/IPTV/ios/Tests/IPTVTests/FeedTests.swift (in target 'IPTVTests' from project 'IPTV')
+
+SwiftCompile normal arm64 /Users/runner/work/IPTV/IPTV/ios/Tests/IPTVTests/FeedTests.swift (in target 'IPTVTests' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    builtin-SwiftPerFileCompile FeedTests.swift
+
+SwiftCompile normal arm64 Compiling\ Phase1Tests.swift /Users/runner/work/IPTV/IPTV/ios/Tests/IPTVTests/Phase1Tests.swift (in target 'IPTVTests' from project 'IPTV')
+
+SwiftCompile normal arm64 /Users/runner/work/IPTV/IPTV/ios/Tests/IPTVTests/Phase1Tests.swift (in target 'IPTVTests' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    builtin-SwiftPerFileCompile Phase1Tests.swift
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for IPTVTests (in target 'IPTVTests' from project 'IPTV')
+
+SwiftDriver\ Compilation\ Requirements IPTVTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'IPTVTests' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name IPTVTests -Onone @/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Objects-normal/arm64/IPTVTests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator -F /Users/runner/work/IPTV/IPTV/ios/Pods/MobileVLCKit -F /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/XCFrameworkIntermediates/MobileVLCKit -F /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-e829b21a6f8c9b70876ba0858053c0444d9d9db8bd6230e456490c80ea63f8ae.sdkstatcache -output-file-map /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Objects-normal/arm64/IPTVTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Objects-normal/arm64/IPTVTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Objects-normal/arm64/IPTVTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Objects-normal/arm64/IPTVTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/IPTVTests-generated-files.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/IPTVTests-own-target-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/IPTVTests-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTV-1e1fb298ce6bf24a3074ca23e52cd4dc-VFS-iphonesimulator/all-product-headers.yaml -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/IPTVTests-project-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/DerivedSources/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/DerivedSources -Xcc -DDEBUG\=1 -Xcc -DCOCOAPODS\=1 -emit-objc-header -emit-objc-header-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Objects-normal/arm64/IPTVTests-Swift.h -working-directory /Users/runner/work/IPTV/IPTV/ios -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Compiling Phase2Tests.swift (in target 'IPTVTests' from project 'IPTV')
+
+SwiftMergeGeneratedHeaders /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/DerivedSources/IPTVTests-Swift.h /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Objects-normal/arm64/IPTVTests-Swift.h (in target 'IPTVTests' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Objects-normal/arm64/IPTVTests-Swift.h -o /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/DerivedSources/IPTVTests-Swift.h
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTVTests.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Objects-normal/arm64/IPTVTests.swiftmodule (in target 'IPTVTests' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Objects-normal/arm64/IPTVTests.swiftmodule /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTVTests.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTVTests.swiftmodule/arm64-apple-ios-simulator.swiftdoc /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Objects-normal/arm64/IPTVTests.swiftdoc (in target 'IPTVTests' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Objects-normal/arm64/IPTVTests.swiftdoc /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTVTests.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTVTests.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Objects-normal/arm64/IPTVTests.abi.json (in target 'IPTVTests' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Objects-normal/arm64/IPTVTests.abi.json /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTVTests.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTVTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Objects-normal/arm64/IPTVTests.swiftsourceinfo (in target 'IPTVTests' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Objects-normal/arm64/IPTVTests.swiftsourceinfo /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTVTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriverJobDiscovery normal arm64 Compiling FeedTests.swift (in target 'IPTVTests' from project 'IPTV')
+
+SwiftDriverJobDiscovery normal arm64 Compiling Phase1Tests.swift (in target 'IPTVTests' from project 'IPTV')
+
+SwiftDriver\ Compilation IPTVTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'IPTVTests' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    builtin-Swift-Compilation -- /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name IPTVTests -Onone @/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Objects-normal/arm64/IPTVTests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator -F /Users/runner/work/IPTV/IPTV/ios/Pods/MobileVLCKit -F /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/XCFrameworkIntermediates/MobileVLCKit -F /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-e829b21a6f8c9b70876ba0858053c0444d9d9db8bd6230e456490c80ea63f8ae.sdkstatcache -output-file-map /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Objects-normal/arm64/IPTVTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Objects-normal/arm64/IPTVTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Objects-normal/arm64/IPTVTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Objects-normal/arm64/IPTVTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/IPTVTests-generated-files.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/IPTVTests-own-target-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/IPTVTests-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTV-1e1fb298ce6bf24a3074ca23e52cd4dc-VFS-iphonesimulator/all-product-headers.yaml -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/IPTVTests-project-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/DerivedSources/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/DerivedSources -Xcc -DDEBUG\=1 -Xcc -DCOCOAPODS\=1 -emit-objc-header -emit-objc-header-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Objects-normal/arm64/IPTVTests-Swift.h -working-directory /Users/runner/work/IPTV/IPTV/ios -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app/PlugIns/IPTVTests.xctest/IPTVTests normal (in target 'IPTVTests' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -bundle -isysroot /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator -L/Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator -F/Users/runner/work/IPTV/IPTV/ios/Pods/MobileVLCKit -F/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/XCFrameworkIntermediates/MobileVLCKit -iframework /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/Developer/Library/Frameworks -filelist /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Objects-normal/arm64/IPTVTests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -bundle_loader /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app/IPTV -Xlinker -object_path_lto -Xlinker /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Objects-normal/arm64/IPTVTests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Objects-normal/arm64/IPTVTests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Objects-normal/arm64/IPTVTests.swiftmodule -lbz2 -lc++ -liconv -lxml2 -lz -framework AVFoundation -framework AudioToolbox -framework CFNetwork -framework CoreGraphics -framework CoreMedia -framework CoreText -framework MobileVLCKit -framework OpenGLES -framework QuartzCore -framework Security -framework VideoToolbox -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport -framework Pods_IPTVTests /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app/IPTV.debug.dylib -o /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app/PlugIns/IPTVTests.xctest/IPTVTests
+
+CopySwiftLibs /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app/PlugIns/IPTVTests.xctest (in target 'IPTVTests' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app/PlugIns/IPTVTests.xctest/IPTVTests --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app/PlugIns/IPTVTests.xctest/Frameworks --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app/PlugIns/IPTVTests.xctest/PlugIns --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app/PlugIns/IPTVTests.xctest/SystemExtensions --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app/PlugIns/IPTVTests.xctest/Extensions --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/Pods_IPTVTests.framework --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.1.266.1.xMuocP/Metal.xctoolchain --toolchain /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app/PlugIns/IPTVTests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+ExtractAppIntentsMetadata (in target 'IPTVTests' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.1.266.1.xMuocP/Metal.xctoolchain --module-name IPTVTests --sdk-root /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk --xcode-version 27A9275 --platform-family iOS --deployment-target 17.0 --bundle-identifier app.atrium.IPTVTests --output /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app/PlugIns/IPTVTests.xctest --target-triple arm64-apple-ios17.0-simulator --binary-file /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app/PlugIns/IPTVTests.xctest/IPTVTests --dependency-file /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Objects-normal/arm64/IPTVTests_dependency_info.dat --stringsdata-file /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Objects-normal/arm64/IPTVTests.SwiftFileList --metadata-file-list /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/IPTVTests.DependencyMetadataFileList --static-metadata-file-list /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/IPTVTests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/Objects-normal/arm64/IPTVTests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-11-29 21:15:38.234 appintentsmetadataprocessor[16231:45346] Starting appintentsmetadataprocessor export
+2026-11-29 21:15:38.237 appintentsmetadataprocessor[16231:45346] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+AppIntentsSSUTraining (in target 'IPTVTests' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app/PlugIns/IPTVTests.xctest/Info.plist --temp-dir-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/ssu --bundle-id app.atrium.IPTVTests --product-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app/PlugIns/IPTVTests.xctest --extracted-metadata-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app/PlugIns/IPTVTests.xctest/Metadata.appintents --metadata-file-list /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/IPTV.build/Debug-iphonesimulator/IPTVTests.build/IPTVTests.DependencyMetadataFileList --source-file /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app/PlugIns/IPTVTests.xctest/Info.plist --archive-ssu-assets
+2026-11-29 21:15:38.274 appintentsnltrainingprocessor[16232:45347] Parsing options for appintentsnltrainingprocessor
+2026-11-29 21:15:38.274 appintentsnltrainingprocessor[16232:45347] Starting AppIntents SSU YAML Generation
+2026-11-29 21:15:38.274 appintentsnltrainingprocessor[16232:45347] No AppShortcuts found - Skipping.
+
+RegisterExecutionPolicyException /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app/PlugIns/IPTVTests.xctest (in target 'IPTVTests' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    builtin-RegisterExecutionPolicyException /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app/PlugIns/IPTVTests.xctest
+
+Touch /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app/PlugIns/IPTVTests.xctest (in target 'IPTVTests' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    /usr/bin/touch -c /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app/PlugIns/IPTVTests.xctest
+
+RegisterExecutionPolicyException /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    builtin-RegisterExecutionPolicyException /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app
+
+Validate /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    builtin-validationUtility /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    /usr/bin/touch -c /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Products/Debug-iphonesimulator/IPTV.app
+
+PruneExplicitPrecompiledModules /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+2026-11-29 21:15:46.534 xcodebuild[14404:40603] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
+Details:  SimDevice native architecture is nil. Device: SimDevice : Apple TV 4K (3rd generation) (at 1080p) (01E8CDC5-5D5B-4877-AC03-8F3E70B51FA2) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-1080p: SimDeviceType : Apple TV 4K (3rd generation) (at 1080p) (com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-1080p) } runtime={ com.apple.CoreSimulator.SimRuntime.tvOS-27-0: (null) }, supportedArches: (
+)
+Object:   <DVTiPhoneSimulator: 0x783e036600>
+Method:   -nativeArchitecture
+Thread:   <_NSMainThread: 0x102c6cdc0>{number = 1, name = main}
+Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
+2026-11-29 21:15:46.534 xcodebuild[14404:40603] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
+Details:  SimDevice native architecture is nil. Device: SimDevice : Apple TV 4K (3rd generation) (3E0EB87A-738B-4E40-95F0-910D629CAC8D) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-4K: SimDeviceType : Apple TV 4K (3rd generation) (com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-4K) } runtime={ com.apple.CoreSimulator.SimRuntime.tvOS-27-0: (null) }, supportedArches: (
+)
+Object:   <DVTiPhoneSimulator: 0x783e036400>
+Method:   -nativeArchitecture
+Thread:   <_NSMainThread: 0x102c6cdc0>{number = 1, name = main}
+Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
+2026-11-29 21:15:46.616 xcodebuild[14404:40603] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
+Details:  SimDevice native architecture is nil. Device: SimDevice : Apple TV 4K (3rd generation) (3E0EB87A-738B-4E40-95F0-910D629CAC8D) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-4K: SimDeviceType : Apple TV 4K (3rd generation) (com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-4K) } runtime={ com.apple.CoreSimulator.SimRuntime.tvOS-27-0: (null) }, supportedArches: (
+)
+Object:   <DVTiPhoneSimulator: 0x783e036400>
+Method:   -nativeArchitecture
+Thread:   <_NSMainThread: 0x102c6cdc0>{number = 1, name = main}
+Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
+2026-11-29 21:15:46.616 xcodebuild[14404:40603] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
+Details:  SimDevice native architecture is nil. Device: SimDevice : Apple TV 4K (3rd generation) (3E0EB87A-738B-4E40-95F0-910D629CAC8D) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-4K: SimDeviceType : Apple TV 4K (3rd generation) (com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-4K) } runtime={ com.apple.CoreSimulator.SimRuntime.tvOS-27-0: (null) }, supportedArches: (
+)
+Object:   <DVTiPhoneSimulator: 0x783e036400>
+Method:   -nativeArchitecture
+Thread:   <_NSMainThread: 0x102c6cdc0>{number = 1, name = main}
+Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
+2026-11-29 21:15:46.616 xcodebuild[14404:40603] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
+Details:  SimDevice native architecture is nil. Device: SimDevice : Apple TV 4K (3rd generation) (at 1080p) (01E8CDC5-5D5B-4877-AC03-8F3E70B51FA2) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-1080p: SimDeviceType : Apple TV 4K (3rd generation) (at 1080p) (com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-1080p) } runtime={ com.apple.CoreSimulator.SimRuntime.tvOS-27-0: (null) }, supportedArches: (
+)
+Object:   <DVTiPhoneSimulator: 0x783e036600>
+Method:   -nativeArchitecture
+Thread:   <_NSMainThread: 0x102c6cdc0>{number = 1, name = main}
+Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
+2026-11-29 21:15:46.616 xcodebuild[14404:40603] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
+Details:  SimDevice native architecture is nil. Device: SimDevice : Apple TV 4K (3rd generation) (at 1080p) (01E8CDC5-5D5B-4877-AC03-8F3E70B51FA2) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-1080p: SimDeviceType : Apple TV 4K (3rd generation) (at 1080p) (com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-1080p) } runtime={ com.apple.CoreSimulator.SimRuntime.tvOS-27-0: (null) }, supportedArches: (
+)
+Object:   <DVTiPhoneSimulator: 0x783e036600>
+Method:   -nativeArchitecture
+Thread:   <_NSMainThread: 0x102c6cdc0>{number = 1, name = main}
+Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
+2026-11-29 21:15:49.260 xcodebuild[14404:40603] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
+Details:  SimDevice native architecture is nil. Device: SimDevice : Apple TV 4K (3rd generation) (3E0EB87A-738B-4E40-95F0-910D629CAC8D) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-4K: SimDeviceType : Apple TV 4K (3rd generation) (com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-4K) } runtime={ com.apple.CoreSimulator.SimRuntime.tvOS-27-0: (null) }, supportedArches: (
+)
+Object:   <DVTiPhoneSimulator: 0x783e036400>
+Method:   -nativeArchitecture
+Thread:   <_NSMainThread: 0x102c6cdc0>{number = 1, name = main}
+Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
+2026-11-29 21:15:49.260 xcodebuild[14404:40603] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
+Details:  SimDevice native architecture is nil. Device: SimDevice : Apple TV 4K (3rd generation) (3E0EB87A-738B-4E40-95F0-910D629CAC8D) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-4K: SimDeviceType : Apple TV 4K (3rd generation) (com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-4K) } runtime={ com.apple.CoreSimulator.SimRuntime.tvOS-27-0: (null) }, supportedArches: (
+)
+Object:   <DVTiPhoneSimulator: 0x783e036400>
+Method:   -nativeArchitecture
+Thread:   <_NSMainThread: 0x102c6cdc0>{number = 1, name = main}
+Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
+2026-11-29 21:15:49.260 xcodebuild[14404:40603] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
+Details:  SimDevice native architecture is nil. Device: SimDevice : Apple TV 4K (3rd generation) (at 1080p) (01E8CDC5-5D5B-4877-AC03-8F3E70B51FA2) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-1080p: SimDeviceType : Apple TV 4K (3rd generation) (at 1080p) (com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-1080p) } runtime={ com.apple.CoreSimulator.SimRuntime.tvOS-27-0: (null) }, supportedArches: (
+)
+Object:   <DVTiPhoneSimulator: 0x783e036600>
+Method:   -nativeArchitecture
+Thread:   <_NSMainThread: 0x102c6cdc0>{number = 1, name = main}
+Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
+2026-11-29 21:15:49.260 xcodebuild[14404:40603] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
+Details:  SimDevice native architecture is nil. Device: SimDevice : Apple TV 4K (3rd generation) (at 1080p) (01E8CDC5-5D5B-4877-AC03-8F3E70B51FA2) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-1080p: SimDeviceType : Apple TV 4K (3rd generation) (at 1080p) (com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-1080p) } runtime={ com.apple.CoreSimulator.SimRuntime.tvOS-27-0: (null) }, supportedArches: (
+)
+Object:   <DVTiPhoneSimulator: 0x783e036600>
+Method:   -nativeArchitecture
+Thread:   <_NSMainThread: 0x102c6cdc0>{number = 1, name = main}
+Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
+2026-11-29 21:17:07.698 xcodebuild[14404:40603] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-29 21:19:16.475362+0000 IPTV[16917:51203] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-11-29 21:19:16.664620+0000 IPTV[16917:51203] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+Test Suite 'All tests' started at 2026-11-29 21:19:28.162.
+Test Suite 'IPTVTests.xctest' started at 2026-11-29 21:19:28.163.
+Test Suite 'CountryAndLanguageTests' started at 2026-11-29 21:19:28.163.
+Test Case '-[IPTVTests.CountryAndLanguageTests testAttributeValuesBecomeNames]' started.
+Test Case '-[IPTVTests.CountryAndLanguageTests testAttributeValuesBecomeNames]' passed (0.022 seconds).
+Test Case '-[IPTVTests.CountryAndLanguageTests testContinentsAndProviderCodesGiveNoCountry]' started.
+Test Case '-[IPTVTests.CountryAndLanguageTests testContinentsAndProviderCodesGiveNoCountry]' passed (0.004 seconds).
+Test Case '-[IPTVTests.CountryAndLanguageTests testM3UReadsAttributesThenGroupPrefix]' started.
+Test Case '-[IPTVTests.CountryAndLanguageTests testM3UReadsAttributesThenGroupPrefix]' passed (0.001 seconds).
+Test Case '-[IPTVTests.CountryAndLanguageTests testOtherGroupNamesSayNothing]' started.
+Test Case '-[IPTVTests.CountryAndLanguageTests testOtherGroupNamesSayNothing]' passed (0.144 seconds).
+Test Case '-[IPTVTests.CountryAndLanguageTests testPrefixesGiveCountryAndSureLanguage]' started.
+Test Case '-[IPTVTests.CountryAndLanguageTests testPrefixesGiveCountryAndSureLanguage]' passed (0.004 seconds).
+Test Case '-[IPTVTests.CountryAndLanguageTests testUKIsGreatBritainAndEnglish]' started.
+Test Case '-[IPTVTests.CountryAndLanguageTests testUKIsGreatBritainAndEnglish]' passed (0.001 seconds).
+Test Case '-[IPTVTests.CountryAndLanguageTests testXtreamReadsGroupPrefixAndReplayDays]' started.
+Test Case '-[IPTVTests.CountryAndLanguageTests testXtreamReadsGroupPrefixAndReplayDays]' passed (0.006 seconds).
+Test Suite 'CountryAndLanguageTests' passed at 2026-11-29 21:19:28.350.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.181 (0.187) seconds
+Test Suite 'FeedTests' started at 2026-11-29 21:19:42.795.
+Test Case '-[IPTVTests.FeedTests testBaseHostCutsExtras]' started.
+Test Case '-[IPTVTests.FeedTests testBaseHostCutsExtras]' passed (0.003 seconds).
+Test Case '-[IPTVTests.FeedTests testCleanRemovesControlCharacters]' started.
+Test Case '-[IPTVTests.FeedTests testCleanRemovesControlCharacters]' passed (0.001 seconds).
+Test Case '-[IPTVTests.FeedTests testM3UParsesNamesLogosAndGroups]' started.
+Test Case '-[IPTVTests.FeedTests testM3UParsesNamesLogosAndGroups]' passed (0.001 seconds).
+Test Case '-[IPTVTests.FeedTests testMovieAndEpisodeURLsEscapeTheLogin]' started.
+Test Case '-[IPTVTests.FeedTests testMovieAndEpisodeURLsEscapeTheLogin]' passed (0.040 seconds).
+Test Case '-[IPTVTests.FeedTests testOnlyWebAddressesAreAccepted]' started.
+Test Case '-[IPTVTests.FeedTests testOnlyWebAddressesAreAccepted]' passed (0.925 seconds).
+Test Case '-[IPTVTests.FeedTests testParseSeriesInfoWithArrayShape]' started.
+Test Case '-[IPTVTests.FeedTests testParseSeriesInfoWithArrayShape]' passed (0.022 seconds).
+Test Case '-[IPTVTests.FeedTests testParseSeriesInfoWithDictionaryShape]' started.
+Test Case '-[IPTVTests.FeedTests testParseSeriesInfoWithDictionaryShape]' passed (0.008 seconds).
+Test Case '-[IPTVTests.FeedTests testParseVodMovies]' started.
+Test Case '-[IPTVTests.FeedTests testParseVodMovies]' passed (0.010 seconds).
+Test Case '-[IPTVTests.FeedTests testParseVodSeriesUsesCover]' started.
+Test Case '-[IPTVTests.FeedTests testParseVodSeriesUsesCover]' passed (0.011 seconds).
+Test Case '-[IPTVTests.FeedTests testSafeExt]' started.
+Test Case '-[IPTVTests.FeedTests testSafeExt]' passed (0.001 seconds).
+Test Case '-[IPTVTests.FeedTests testURLsEscapeTheLogin]' started.
+Test Case '-[IPTVTests.FeedTests testURLsEscapeTheLogin]' passed (0.025 seconds).
+Test Case '-[IPTVTests.FeedTests testWordmarkDropsPrefixAndQualityTags]' started.
+Test Case '-[IPTVTests.FeedTests testWordmarkDropsPrefixAndQualityTags]' passed (0.008 seconds).
+Test Case '-[IPTVTests.FeedTests testXtreamBadJSONGivesNoChannels]' started.
+Test Case '-[IPTVTests.FeedTests testXtreamBadJSONGivesNoChannels]' passed (0.009 seconds).
+Test Case '-[IPTVTests.FeedTests testXtreamDecodesLooseJSON]' started.
+Test Case '-[IPTVTests.FeedTests testXtreamDecodesLooseJSON]' passed (0.007 seconds).
+Test Suite 'FeedTests' passed at 2026-11-29 21:20:40.273.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 1.071 (57.479) seconds
+Test Suite 'FilterTests' started at 2026-11-29 21:20:40.848.
+Test Case '-[IPTVTests.FilterTests testChannelNumbersDoNotChange]' started.
+Test Case '-[IPTVTests.FilterTests testChannelNumbersDoNotChange]' passed (0.038 seconds).
+Test Case '-[IPTVTests.FilterTests testPicksAreKeptByNameAndForgottenWhenTheValueIsGone]' started.
+Test Case '-[IPTVTests.FilterTests testPicksAreKeptByNameAndForgottenWhenTheValueIsGone]' passed (0.008 seconds).
+Test Case '-[IPTVTests.FilterTests testValuesAreSortedAndPicksNarrowEverything]' started.
+Test Case '-[IPTVTests.FilterTests testValuesAreSortedAndPicksNarrowEverything]' passed (0.006 seconds).
+Test Suite 'FilterTests' passed at 2026-11-29 21:20:40.903.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.052 (0.055) seconds
+Test Suite 'GuideFetchTests' started at 2026-11-29 21:20:40.903.
+Test Case '-[IPTVTests.GuideFetchTests testShortGuideFallsBackToTheFullTable]' started.
+Test Case '-[IPTVTests.GuideFetchTests testShortGuideFallsBackToTheFullTable]' passed (1.027 seconds).
+Test Suite 'GuideFetchTests' passed at 2026-11-29 21:20:42.711.
+	 Executed 1 test, with 0 failures (0 unexpected) in 1.027 (1.808) seconds
+Test Suite 'GuideParsingTests' started at 2026-11-29 21:20:42.712.
+Test Case '-[IPTVTests.GuideParsingTests testEpgCleansTitlesAndIgnoresBadDocuments]' started.
+Test Case '-[IPTVTests.GuideParsingTests testEpgCleansTitlesAndIgnoresBadDocuments]' passed (0.001 seconds).
+Test Case '-[IPTVTests.GuideParsingTests testEpgDecodesTitlesTimestampsAndDropsBadRows]' started.
+Test Case '-[IPTVTests.GuideParsingTests testEpgDecodesTitlesTimestampsAndDropsBadRows]' passed (0.001 seconds).
+Test Case '-[IPTVTests.GuideParsingTests testEpgKeepsAtMostTwoThousand]' started.
+Test Case '-[IPTVTests.GuideParsingTests testEpgKeepsAtMostTwoThousand]' passed (2.944 seconds).
+Test Case '-[IPTVTests.GuideParsingTests testGuideCacheLifetimes]' started.
+Test Case '-[IPTVTests.GuideParsingTests testGuideCacheLifetimes]' passed (0.001 seconds).
+Test Case '-[IPTVTests.GuideParsingTests testNowAndNext]' started.
+Test Case '-[IPTVTests.GuideParsingTests testNowAndNext]' passed (0.000 seconds).
+Test Suite 'GuideParsingTests' passed at 2026-11-29 21:20:45.661.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 2.947 (2.949) seconds
+Test Suite 'LibraryTests' started at 2026-11-29 21:20:45.661.
+Test Case '-[IPTVTests.LibraryTests testFavoritesAndRecentsSurviveARestart]' started.
+Test Case '-[IPTVTests.LibraryTests testFavoritesAndRecentsSurviveARestart]' passed (0.006 seconds).
+Test Case '-[IPTVTests.LibraryTests testM3UChannelPlaysItsOwnAddress]' started.
+Test Case '-[IPTVTests.LibraryTests testM3UChannelPlaysItsOwnAddress]' passed (0.612 seconds).
+Test Suite 'LibraryTests' passed at 2026-11-29 21:20:46.279.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.617 (0.619) seconds
+Test Suite 'LogoTests' started at 2026-11-29 21:20:46.280.
+Test Case '-[IPTVTests.LogoTests testALogoSharedByManyBrandsIsCleared]' started.
+Test Case '-[IPTVTests.LogoTests testALogoSharedByManyBrandsIsCleared]' passed (0.004 seconds).
+Test Case '-[IPTVTests.LogoTests testFindsTheNamedLogoOwnCountryFirst]' started.
+Test Case '-[IPTVTests.LogoTests testFindsTheNamedLogoOwnCountryFirst]' passed (0.002 seconds).
+Test Case '-[IPTVTests.LogoTests testFindsTheNearestLogoForALongerName]' started.
+Test Case '-[IPTVTests.LogoTests testFindsTheNearestLogoForALongerName]' passed (0.001 seconds).
+Test Case '-[IPTVTests.LogoTests testPicturePathsAndAddresses]' started.
+Test Case '-[IPTVTests.LogoTests testPicturePathsAndAddresses]' passed (0.001 seconds).
+Test Case '-[IPTVTests.LogoTests testTokensDropPrefixesAndQualityTags]' started.
+Test Case '-[IPTVTests.LogoTests testTokensDropPrefixesAndQualityTags]' passed (0.011 seconds).
+Test Suite 'LogoTests' passed at 2026-11-29 21:20:48.789.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.019 (2.510) seconds
+Test Suite 'OldCacheTests' started at 2026-11-29 21:20:48.789.
+Test Case '-[IPTVTests.OldCacheTests testAnOldLibraryFileGetsCountriesFromItsGroups]' started.
+Test Case '-[IPTVTests.OldCacheTests testAnOldLibraryFileGetsCountriesFromItsGroups]' passed (0.004 seconds).
+Test Case '-[IPTVTests.OldCacheTests testChannelFromAnOldCacheDecodesWithDefaults]' started.
+Test Case '-[IPTVTests.OldCacheTests testChannelFromAnOldCacheDecodesWithDefaults]' passed (0.298 seconds).
+Test Case '-[IPTVTests.OldCacheTests testNewFieldsRoundTrip]' started.
+Test Case '-[IPTVTests.OldCacheTests testNewFieldsRoundTrip]' passed (0.000 seconds).
+Test Suite 'OldCacheTests' passed at 2026-11-29 21:20:49.093.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.302 (0.304) seconds
+Test Suite 'Phase2Tests' started at 2026-11-29 21:20:49.093.
+Test Case '-[IPTVTests.Phase2Tests testAirplayAddressOfALiveChannelIsHls]' started.
+Test Case '-[IPTVTests.Phase2Tests testAirplayAddressOfALiveChannelIsHls]' passed (0.004 seconds).
+Test Case '-[IPTVTests.Phase2Tests testAirplayAddressOfFilmsAndOtherAddressesIsUnchanged]' started.
+Test Case '-[IPTVTests.Phase2Tests testAirplayAddressOfFilmsAndOtherAddressesIsUnchanged]' passed (0.001 seconds).
+Test Case '-[IPTVTests.Phase2Tests testContinueListHoldsTwentyAndSkipsFinishedOnes]' started.
+Test Case '-[IPTVTests.Phase2Tests testContinueListHoldsTwentyAndSkipsFinishedOnes]' passed (0.058 seconds).
+Test Case '-[IPTVTests.Phase2Tests testContinueListIsNewestFirstAndSplitByKind]' started.
+Test Case '-[IPTVTests.Phase2Tests testContinueListIsNewestFirstAndSplitByKind]' passed (0.011 seconds).
+Test Case '-[IPTVTests.Phase2Tests testEpisodeItemKeepsTheSeriesAndPlace]' started.
+Test Case '-[IPTVTests.Phase2Tests testEpisodeItemKeepsTheSeriesAndPlace]' passed (0.007 seconds).
+Test Case '-[IPTVTests.Phase2Tests testNextEpisodeInTheSameSeasonThenTheNextSeason]' started.
+Test Case '-[IPTVTests.Phase2Tests testNextEpisodeInTheSameSeasonThenTheNextSeason]' passed (0.001 seconds).
+Test Case '-[IPTVTests.Phase2Tests testOldResumeEntriesDecodeWithoutTheNewFields]' started.
+Test Case '-[IPTVTests.Phase2Tests testOldResumeEntriesDecodeWithoutTheNewFields]' passed (0.834 seconds).
+Test Case '-[IPTVTests.Phase2Tests testResumeKeepsTheSeriesAndPlaceAfterARestart]' started.
+Test Case '-[IPTVTests.Phase2Tests testResumeKeepsTheSeriesAndPlaceAfterARestart]' passed (0.005 seconds).
+Test Suite 'Phase2Tests' passed at 2026-11-29 21:20:51.627.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.921 (2.534) seconds
+Test Suite 'ReplayTests' started at 2026-11-29 21:20:51.627.
+Test Case '-[IPTVTests.ReplayTests testReplayNeedsAnArchiveAndTheDaysItKeeps]' started.
+Test Case '-[IPTVTests.ReplayTests testReplayNeedsAnArchiveAndTheDaysItKeeps]' passed (0.002 seconds).
+Test Case '-[IPTVTests.ReplayTests testReplayURLRefusesBadInput]' started.
+Test Case '-[IPTVTests.ReplayTests testReplayURLRefusesBadInput]' passed (0.002 seconds).
+Test Case '-[IPTVTests.ReplayTests testReplayURLUsesTheProvidersClockAndLength]' started.
+Test Case '-[IPTVTests.ReplayTests testReplayURLUsesTheProvidersClockAndLength]' passed (0.055 seconds).
+Test Case '-[IPTVTests.ReplayTests testServerOffsetFromTheLoginAnswer]' started.
+Test Case '-[IPTVTests.ReplayTests testServerOffsetFromTheLoginAnswer]' passed (0.041 seconds).
+Test Suite 'ReplayTests' passed at 2026-11-29 21:20:52.296.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.101 (0.669) seconds
+Test Suite 'ResumeTests' started at 2026-11-29 21:20:52.297.
+Test Case '-[IPTVTests.ResumeTests testFilmAndEpisodeAddressesNeedAnXtreamLogin]' started.
+Test Case '-[IPTVTests.ResumeTests testFilmAndEpisodeAddressesNeedAnXtreamLogin]' passed (0.011 seconds).
+Test Case '-[IPTVTests.ResumeTests testLastNinetySecondsClearThePosition]' started.
+Test Case '-[IPTVTests.ResumeTests testLastNinetySecondsClearThePosition]' passed (2.488 seconds).
+Test Case '-[IPTVTests.ResumeTests testPositionsSurviveARestartAndOnlyThreeHundredAreKept]' started.
+Test Case '-[IPTVTests.ResumeTests testPositionsSurviveARestartAndOnlyThreeHundredAreKept]' passed (0.664 seconds).
+Test Case '-[IPTVTests.ResumeTests testRecordGivesProgressAndStartPosition]' started.
+Test Case '-[IPTVTests.ResumeTests testRecordGivesProgressAndStartPosition]' passed (0.009 seconds).
+Test Case '-[IPTVTests.ResumeTests testUnderTenSecondsIsNotKept]' started.
+Test Case '-[IPTVTests.ResumeTests testUnderTenSecondsIsNotKept]' passed (0.005 seconds).
+Test Suite 'ResumeTests' passed at 2026-11-29 21:20:55.483.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 3.177 (3.186) seconds
+Test Suite 'IPTVTests.xctest' passed at 2026-11-29 21:20:56.729.
+	 Executed 57 tests, with 0 failures (0 unexpected) in 10.416 (88.566) seconds
+Test Suite 'All tests' passed at 2026-11-29 21:20:56.730.
+	 Executed 57 tests, with 0 failures (0 unexpected) in 10.416 (88.568) seconds
+2026-11-29 21:21:15.674 xcodebuild[14404:40603] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-29 21:21:16.086 xcodebuild[14404:40603] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-29 21:21:17.636 xcodebuild[14404:40603] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-29 21:21:20.325 xcodebuild[14404:40603] [MT] IDETestOperationsObserverDebug: 341.873 elapsed -- Testing started completed.
+2026-11-29 21:21:20.325 xcodebuild[14404:40603] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-29 21:21:20.325 xcodebuild[14404:40603] [MT] IDETestOperationsObserverDebug: 341.873 sec, +341.873 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-czgtmcnarivprdchtajsnrprdcbs/Logs/Test/Test-IPTV-2026.11.29_21-14-53-+0000.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started
