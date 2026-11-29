@@ -1,0 +1,8 @@
+ios/build/
+ios/Pods/
+ios/*.xcodeproj/
+ios/*.xcworkspace/
+ios/IPTV/Info.plist
+*.ipa
+.DS_Store
+xcuserdata/

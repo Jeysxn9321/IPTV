@@ -1,0 +1,89 @@
+name: ios
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['ios/**', '.github/workflows/ios.yml']
+concurrency:
+  group: iptv-ios-release
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    env:
+      COCOAPODS_DISABLE_STATS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Versions
+        run: |
+          mkdir -p logs
+          { xcodebuild -version; swift --version; sw_vers; xcodebuild -showsdks; } 2>&1 | tee logs/versions.txt
+      - name: Require iOS 27.1 SDK for edge-to-edge iPhone Duo
+        run: |
+          SDK_VERSION="$(xcrun --sdk iphoneos --show-sdk-version)"
+          echo "iPhoneOS SDK: $SDK_VERSION"
+          python3 - "$SDK_VERSION" <<'PY'
+          import sys
+          version = tuple(int(v) for v in sys.argv[1].split('.')[:2])
+          if version < (27, 1):
+              raise SystemExit("iOS 27.1 SDK or later is required for edge-to-edge iPhone Duo layouts")
+          PY
+      - name: Generate the project
+        run: |
+          set -o pipefail
+          brew install xcodegen 2>&1 | tail -3
+          cd ios
+          xcodegen generate 2>&1 | tee ../logs/xcodegen.log
+      - name: Install VLC
+        run: |
+          set -o pipefail
+          cd ios
+          pod install 2>&1 | tee ../logs/pod.log
+      - name: Unit tests (generated data only)
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          cd ios
+          UDID=$(xcrun simctl list devices available | grep -m1 -E "iPhone" | grep -oE '[0-9A-F-]{36}')
+          xcodebuild test -workspace IPTV.xcworkspace -scheme IPTV -destination "id=$UDID" \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../logs/test.log | tail -n 40
+      - name: Build
+        run: |
+          set -o pipefail
+          cd ios
+          xcodebuild -workspace IPTV.xcworkspace -scheme IPTV -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -archivePath build/IPTV.xcarchive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} archive 2>&1 | tee ../logs/build.log
+      - name: Package the app
+        run: |
+          cd ios/build/IPTV.xcarchive/Products/Applications
+          # No real signature: AltStore (or Sideloadly) signs it with your Apple ID.
+          codesign --force --sign - IPTV.app
+          codesign -d --entitlements - IPTV.app 2>&1 | tee -a "$GITHUB_WORKSPACE/logs/ipa.txt"
+          rm -rf Payload && mkdir Payload && cp -R IPTV.app Payload/
+          zip -qry "$GITHUB_WORKSPACE/IPTV.ipa" Payload
+          ls -la "$GITHUB_WORKSPACE/IPTV.ipa" | tee "$GITHUB_WORKSPACE/logs/ipa.txt"
+      - name: Publish the app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ios-latest -y --cleanup-tag || true
+          gh release create ios-latest IPTV.ipa --target ${{ github.sha }} --title "IPTV for iPhone (build ${{ github.run_number }})" \
+            --notes "Unsigned app. Open it with AltStore (or Sideloadly) on your phone; it signs it with your Apple ID."
+      - name: Publish the log
+        if: always()
+        run: |
+          mkdir -p /tmp/out
+          for f in logs/*; do tail -n 400 "$f" > "/tmp/out/$(basename "$f")"; done
+          { grep -E "error:|warning: (unre|cannot)|\*\* ARCHIVE" logs/build.log; grep -E "error:|Test Case .*failed|\*\* TEST|Executed" logs/test.log; } > /tmp/out/build-errors.txt 2>/dev/null || true
+          git config user.name ci; git config user.email ci@example.com
+          git checkout --orphan ci-logs-tmp
+          git rm -rf -q . || true
+          mkdir -p logs && cp /tmp/out/* logs/
+          git add logs
+          git commit -q -m "build log for ${{ github.sha }}"
+          git push -f origin HEAD:ci-logs
