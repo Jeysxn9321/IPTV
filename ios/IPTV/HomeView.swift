@@ -156,7 +156,7 @@ struct LiveRows: View {
                                             Tile(channel: c, number: library.number(of: c, fallback: n + 1), width: tileWidth)
                                         }
                                         .buttonStyle(.plain)
-                                        .contextMenu { FavoriteButton(channel: c) }
+                                        .channelMenu(c, in: group.channels, at: n)
                                     }
                                 }
                                 .padding(.horizontal, Layout.pad)
@@ -177,6 +177,18 @@ struct Hero: View {
     let channel: Channel
     let width: CGFloat
     @Environment(Library.self) private var library
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.isSearching) private var searching
+    @AppStorage("iptv.hero.sound") private var heroSound = false
+    @State private var onScreen = false
+    @State private var playing = false
+    private let state = PlayerState.shared
+
+    /// The banner plays only while its tab shows, the app is in front, no search is open and nothing else plays.
+    private var allowed: Bool {
+        let quiet: Bool = !state.isOpen && state.previews == 0
+        return onScreen && scenePhase == .active && !searching && quiet
+    }
 
     /// The row the channel belongs to, so zapping walks it.
     private var row: (list: [Channel], index: Int) {
@@ -211,15 +223,55 @@ struct Hero: View {
         }
         .padding(.horizontal, Layout.pad)
         .task(id: channel.ref) { await library.prefetchGuide([channel]) }
+        .onAppear {
+            state.previews = 0
+            onScreen = true
+        }
+        .onDisappear { onScreen = false }
+        .task(id: allowed) {
+            guard allowed else {
+                playing = false
+                return
+            }
+            try? await Task.sleep(nanoseconds: 800_000_000)   // on screen for 0.8 s first
+            if !Task.isCancelled { playing = true }
+        }
     }
 
     private func art(_ w: CGFloat) -> some View {
-        Button(action: play) {
-            ChannelArt(channel: channel, wordmarkSize: 40, showLive: false, showStar: false)
-                .frame(width: w, height: w * 9 / 16)
-                .clipShape(RoundedRectangle(cornerRadius: 10))
+        ZStack(alignment: .bottomTrailing) {
+            Button(action: play) {
+                ChannelArt(channel: channel, wordmarkSize: 40, showLive: false, showStar: false)
+                    .frame(width: w, height: w * 9 / 16)
+                    .overlay { picture }
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+            }
+            .buttonStyle(.plain)
+            if playing { soundButton }
+        }
+        .frame(width: w, height: w * 9 / 16)
+    }
+
+    /// The channel live, muted unless the person turned its sound on.
+    @ViewBuilder
+    private var picture: some View {
+        if playing {
+            LivePreview(url: library.url(for: channel), muted: !heroSound)
+                .allowsHitTesting(false)
+        }
+    }
+
+    private var soundButton: some View {
+        Button { heroSound.toggle() } label: {
+            Image(systemName: heroSound ? "speaker.wave.2.fill" : "speaker.slash.fill")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 36, height: 36)
+                .background(Color.black.opacity(0.55), in: Circle())
         }
         .buttonStyle(.plain)
+        .padding(8)
+        .accessibilityLabel(heroSound ? "Sound off" : "Sound on")
     }
 
     private var info: some View {
@@ -308,7 +360,7 @@ struct ChannelGrid: View {
                             Tile(channel: c, number: library.number(of: c, fallback: n + 1), width: nil)
                         }
                         .buttonStyle(.plain)
-                        .contextMenu { FavoriteButton(channel: c) }
+                        .channelMenu(c, in: channels, at: n)
                     }
                 }
                 .padding(Layout.pad)

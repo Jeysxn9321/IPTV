@@ -86,6 +86,12 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
     private let label1 = UILabel()
     private let label2 = UILabel()
     private let closeSecondButton = UIButton(type: .system)
+    private let soundButton1 = UIButton(type: .system)
+    private let soundButton2 = UIButton(type: .system)
+    private let paneTag1 = UILabel()
+    private let paneTag2 = UILabel()
+    private var tagWork1: DispatchWorkItem?
+    private var tagWork2: DispatchWorkItem?
     private let multiButton = UIButton(type: .system)
     private var multiConstraints: [NSLayoutConstraint] = []
     private var multiStacked: Bool?
@@ -1592,6 +1598,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         applySound()
         if live {
             if !soundOnSecond { showBadge(item) }
+            if player2 != nil { showPaneTag(second: false) }
             armStartWatch()
             if tabletopMode { refreshTableGuide() }
         }
@@ -1687,7 +1694,13 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         }
         UIApplication.shared.isIdleTimerDisabled = false
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-        (presentingViewController ?? self).dismiss(animated: true) { self.onClose?() }   // strong: a follow-up (a replay) must run
+        tagWork1?.cancel()
+        tagWork2?.cancel()
+        // strong: a follow-up (a replay) must run
+        (presentingViewController ?? self).dismiss(animated: true) {
+            PlayerState.shared.isOpen = false
+            self.onClose?()
+        }
     }
 }
 
@@ -1718,7 +1731,70 @@ extension PlayerViewController {
         closeSecondButton.layer.cornerRadius = 16
         closeSecondButton.accessibilityLabel = "Close second channel"
         closeSecondButton.addTarget(self, action: #selector(closeSecondTapped), for: .touchUpInside)
+        for b in [soundButton1, soundButton2] {
+            b.translatesAutoresizingMaskIntoConstraints = false
+            b.backgroundColor = UIColor.black.withAlphaComponent(0.55)
+            b.layer.cornerRadius = 20
+            b.accessibilityLabel = "Sound on this channel"
+        }
+        soundButton1.addTarget(self, action: #selector(sound1Tapped), for: .touchUpInside)
+        soundButton2.addTarget(self, action: #selector(sound2Tapped), for: .touchUpInside)
+        for t in [paneTag1, paneTag2] {
+            t.translatesAutoresizingMaskIntoConstraints = false
+            t.textColor = .white
+            t.font = .systemFont(ofSize: 13, weight: .semibold)
+            t.backgroundColor = UIColor.black.withAlphaComponent(0.55)
+            t.layer.cornerRadius = 8
+            t.clipsToBounds = true
+            t.alpha = 0
+            t.isUserInteractionEnabled = false
+        }
     }
+
+    /// Puts a small view in a corner of a pane (top-left or bottom-left), inside the safe area.
+    fileprivate func place(_ v: UIView, in pane: UIView, top: Bool, inset: CGFloat) {
+        let safe = view.safeAreaLayoutGuide
+        let lead = v.leadingAnchor.constraint(equalTo: pane.leadingAnchor, constant: 12)
+        lead.priority = UILayoutPriority(750)
+        let edge: NSLayoutConstraint
+        let limit: NSLayoutConstraint
+        if top {
+            edge = v.topAnchor.constraint(equalTo: pane.topAnchor, constant: inset)
+            limit = v.topAnchor.constraint(greaterThanOrEqualTo: safe.topAnchor, constant: inset)
+        } else {
+            edge = v.bottomAnchor.constraint(equalTo: pane.bottomAnchor, constant: -inset)
+            limit = v.bottomAnchor.constraint(lessThanOrEqualTo: safe.bottomAnchor, constant: -inset)
+        }
+        edge.priority = UILayoutPriority(750)
+        let side = v.leadingAnchor.constraint(greaterThanOrEqualTo: safe.leadingAnchor, constant: 12)
+        NSLayoutConstraint.activate([lead, edge, limit, side])
+    }
+
+    /// The channel name, small, at the top-left of a pane for 4 seconds.
+    fileprivate func showPaneTag(second: Bool) {
+        guard player2 != nil else { return }
+        let tag: UILabel = second ? paneTag2 : paneTag1
+        var item: PlayItem = items[index]
+        if second, items2.indices.contains(index2) { item = items2[index2] }
+        tag.text = "  " + displayTitle(item) + "  "
+        tag.layer.removeAllAnimations()
+        tag.alpha = 1
+        let work = DispatchWorkItem { [weak tag] in
+            guard let tag = tag else { return }
+            UIView.animate(withDuration: 0.4) { tag.alpha = 0 }
+        }
+        if second {
+            tagWork2?.cancel()
+            tagWork2 = work
+        } else {
+            tagWork1?.cancel()
+            tagWork1 = work
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4, execute: work)
+    }
+
+    @objc fileprivate func sound1Tapped() { setSound(onSecond: false) }
+    @objc fileprivate func sound2Tapped() { setSound(onSecond: true) }
 
     /// The Multiview button shows only on a wide view (the Duo's inner screen, an iPad, a phone on its side).
     fileprivate func updateMultiviewButton() {
@@ -1786,6 +1862,8 @@ extension PlayerViewController {
         view.insertSubview(videoView2, aboveSubview: videoView)
         view.addSubview(label2)
         view.addSubview(closeSecondButton)
+        let extras: [UIView] = [soundButton1, soundButton2, paneTag1, paneTag2]
+        for extra in extras { view.addSubview(extra) }
         let edge = closeSecondButton.trailingAnchor.constraint(equalTo: videoView2.trailingAnchor, constant: -8)
         edge.priority = UILayoutPriority(750)
         NSLayoutConstraint.activate([
@@ -1798,7 +1876,19 @@ extension PlayerViewController {
             closeSecondButton.trailingAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -8),
             closeSecondButton.widthAnchor.constraint(equalToConstant: 32),
             closeSecondButton.heightAnchor.constraint(equalToConstant: 32),
+            soundButton1.widthAnchor.constraint(equalToConstant: 40),
+            soundButton1.heightAnchor.constraint(equalToConstant: 40),
+            soundButton2.widthAnchor.constraint(equalToConstant: 40),
+            soundButton2.heightAnchor.constraint(equalToConstant: 40),
+            paneTag1.heightAnchor.constraint(equalToConstant: 24),
+            paneTag2.heightAnchor.constraint(equalToConstant: 24),
+            paneTag1.trailingAnchor.constraint(lessThanOrEqualTo: videoView.trailingAnchor, constant: -12),
+            paneTag2.trailingAnchor.constraint(lessThanOrEqualTo: videoView2.trailingAnchor, constant: -52),
         ])
+        place(soundButton1, in: videoView, top: false, inset: 12)
+        place(soundButton2, in: videoView2, top: false, inset: 12)
+        place(paneTag1, in: videoView, top: true, inset: 60)
+        place(paneTag2, in: videoView2, top: true, inset: 12)
         layoutMultiview()
         view.layoutIfNeeded()
         p2.drawable = videoView2
@@ -1807,7 +1897,8 @@ extension PlayerViewController {
         messageLabel.isHidden = true
         updateMultiviewButton()
         startSecondCurrent()
-        updateBorders()
+        showPaneTag(second: false)
+        updateSoundMarks()
         applyFill(force: true)
         updateFitIcons()
         showControls()
@@ -1827,6 +1918,7 @@ extension PlayerViewController {
         p2.play()
         applySound()
         armWatch2()
+        showPaneTag(second: true)
     }
 
     fileprivate func armWatch2() {
@@ -1898,14 +1990,17 @@ extension PlayerViewController {
         setMuted(player2, !soundOnSecond)
     }
 
-    /// A thin red border (2 pt) marks the pane that has the sound.
-    fileprivate func updateBorders() {
-        let red = UIColor(red: 0.898, green: 0.035, blue: 0.078, alpha: 1).cgColor
-        let two: Bool = player2 != nil
-        videoView.layer.borderColor = red
-        videoView2.layer.borderColor = red
-        videoView.layer.borderWidth = (two && !soundOnSecond) ? 2 : 0
-        videoView2.layer.borderWidth = (two && soundOnSecond) ? 2 : 0
+    /// No frame around a pane. Each pane has a round speaker button: loud on the pane that has the sound, grey slash on the other.
+    fileprivate func updateSoundMarks() {
+        videoView.layer.borderWidth = 0
+        videoView2.layer.borderWidth = 0
+        let loud = UIColor.white
+        let quiet = UIColor.white.withAlphaComponent(0.55)
+        let first: Bool = !soundOnSecond
+        soundButton1.setImage(symbol(first ? "speaker.wave.2.fill" : "speaker.slash.fill", 17), for: .normal)
+        soundButton1.tintColor = first ? loud : quiet
+        soundButton2.setImage(symbol(first ? "speaker.slash.fill" : "speaker.wave.2.fill", 17), for: .normal)
+        soundButton2.tintColor = first ? quiet : loud
     }
 
     /// The sound, the badge and the main controls move to the other pane.
@@ -1913,7 +2008,7 @@ extension PlayerViewController {
         guard player2 != nil, soundOnSecond != onSecond else { return }
         soundOnSecond = onSecond
         applySound()
-        updateBorders()
+        updateSoundMarks()
         let item = current
         titleLabel.text = displayTitle(item)
         tableName.text = displayTitle(item)
@@ -1937,10 +2032,14 @@ extension PlayerViewController {
         pickingSecond = false
         label2.removeFromSuperview()
         closeSecondButton.removeFromSuperview()
+        let extras: [UIView] = [soundButton1, soundButton2, paneTag1, paneTag2]
+        for extra in extras { extra.removeFromSuperview() }
+        tagWork1?.cancel()
+        tagWork2?.cancel()
         videoView2.removeFromSuperview()
         layoutMultiview()
         setMuted(player, false)
-        updateBorders()
+        updateSoundMarks()
         label1.isHidden = true
         messageLabel.isHidden = false
         fitButton.isHidden = false

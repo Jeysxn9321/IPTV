@@ -84,6 +84,7 @@ enum Player {
             vc.nextProvider = nextProvider
         }
         vc.modalPresentationStyle = .fullScreen
+        PlayerState.shared.isOpen = true   // previews stop; reset when the player closes
         top.present(vc, animated: true)
     }
 
