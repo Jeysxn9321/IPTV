@@ -1611,7 +1611,18 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
 
     /// Next (+1) or previous (-1) channel of the row, wrapping round.
     private func zap(_ delta: Int) {
-        guard live, !closing, items.count > 1 else { return }
+        guard live, !closing else { return }
+        // two channels: the buttons, swipes and remote change the one that has the sound
+        if soundOnSecond, player2 != nil {
+            let n: Int = items2.count
+            guard n > 1 else { return }
+            index2 = ((index2 + delta) % n + n) % n
+            startSecondCurrent()
+            showBadge(items2[index2])
+            titleLabel.text = displayTitle(items2[index2])
+            return
+        }
+        guard items.count > 1 else { return }
         index = ((index + delta) % items.count + items.count) % items.count
         startCurrent()
         onZap?(index)
