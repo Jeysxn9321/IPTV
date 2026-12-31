@@ -45,7 +45,7 @@ targets:
           NSAllowsArbitraryLoads: true      # providers serve their lists and streams over plain http
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: app.atrium.iptv
+        PRODUCT_BUNDLE_IDENTIFIER: app.atrium.iptv.6FY8VR5P7D
         PRODUCT_NAME: IPTV
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
