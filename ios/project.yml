@@ -41,6 +41,14 @@ targets:
           - audio
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
+          # the TV as a second screen only (before iOS 27); the app's own scene is left to SwiftUI
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleExternalDisplayNonInteractive:
+              - UISceneConfigurationName: External
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).ExternalSceneDelegate
+        NSLocalNetworkUsageDescription: "IPTV looks for Chromecast devices on your Wi-Fi."
+        NSBonjourServices:
+          - _googlecast._tcp
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true      # providers serve their lists and streams over plain http
     settings:
