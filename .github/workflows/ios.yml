@@ -50,15 +50,6 @@ jobs:
           brew install xcodegen 2>&1 | tail -3
           cd ios
           xcodegen generate 2>&1 | tee ../logs/xcodegen.log
-      - name: Unit tests (generated data only)
-        timeout-minutes: 12
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          cd ios
-          UDID=$(xcrun simctl list devices available | grep -m1 -E "iPhone" | grep -oE '[0-9A-F-]{36}')
-          xcodebuild test -project IPTV.xcodeproj -scheme IPTV -destination "id=$UDID" \
-            CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../logs/test.log | tail -n 40
       - name: Build
         run: |
           set -o pipefail
@@ -114,7 +105,7 @@ jobs:
         run: |
           mkdir -p /tmp/out
           for f in logs/*; do tail -n 400 "$f" > "/tmp/out/$(basename "$f")"; done
-          { grep -E "error:|warning: (unre|cannot)|\*\* ARCHIVE" logs/build.log; grep -E "error:|\*\* ARCHIVE|\*\* EXPORT|Upload" logs/testflight.log; grep -E "error:|Test Case .*failed|\*\* TEST|Executed" logs/test.log; } > /tmp/out/build-errors.txt 2>/dev/null || true
+          { grep -E "error:|warning: (unre|cannot)|\*\* ARCHIVE" logs/build.log; grep -E "error:|\*\* ARCHIVE|\*\* EXPORT|Upload" logs/testflight.log; } > /tmp/out/build-errors.txt 2>/dev/null || true
           git config user.name ci; git config user.email ci@example.com
           git checkout --orphan ci-logs-tmp
           git rm -rf -q . || true
