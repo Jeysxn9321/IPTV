@@ -179,6 +179,20 @@ final class PlaybackTests: XCTestCase {
         XCTAssertFalse(gaveUp?.contains("nothing") ?? true)
     }
 
+    func testAirplayFindsTheRealAddress() async throws {
+        URLProtocol.registerClass(Redirecting.self)
+        defer { URLProtocol.unregisterClass(Redirecting.self) }
+        func real(_ s: String, live: Bool) async -> String? { await AirplayKeeper.realAddress(of: URL(string: s)!, live: live)?.absoluteString }
+        let film = await real("https://redirect.test/film", live: false)
+        XCTAssertEqual(film, "https://redirect.test/real.mp4")
+        let channel = await real("https://redirect.test/live.m3u8", live: true)
+        XCTAssertEqual(channel, "https://redirect.test/node/live.m3u8")
+        let plain = await real("https://redirect.test/real.mp4", live: false)
+        XCTAssertNil(plain, "no redirect: the address stays")
+        let refused = await real("https://redirect.test/refused", live: false)
+        XCTAssertNil(refused)
+    }
+
     func testZappingKeepsTheNewChannel() async throws {
         let a = PlayItem(url: try file("generated2", "ts"), title: "A", number: 0, start: 0, key: "A"), b = PlayItem(url: try file("generated", "mkv"), title: "B", number: 0, start: 0, key: "B")
         let vc = PlayerViewController(items: [a, b], index: 0, live: true)
@@ -230,5 +244,26 @@ final class PlaybackTests: XCTestCase {
                 window.rootViewController = UIViewController()
             }
         }
+    }
+}
+
+/// A pretend server: no network.
+private final class Redirecting: URLProtocol {
+    override class func canInit(with request: URLRequest) -> Bool { request.url?.host == "redirect.test" }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func stopLoading() {}
+    override func startLoading() {
+        let url = request.url!
+        let to = ["/film": "/real.mp4", "/live.m3u8": "/node/live.m3u8"][url.path]
+        if let to {
+            let next = URL(string: "https://redirect.test" + to)!
+            let answer = HTTPURLResponse(url: url, statusCode: 302, httpVersion: "HTTP/1.1", headerFields: ["Location": next.absoluteString])!
+            client?.urlProtocol(self, wasRedirectedTo: URLRequest(url: next), redirectResponse: answer)
+            return
+        }
+        let answer = HTTPURLResponse(url: url, statusCode: url.path == "/refused" ? 403 : 200, httpVersion: "HTTP/1.1", headerFields: nil)!
+        client?.urlProtocol(self, didReceive: answer, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: Data([0, 1]))
+        client?.urlProtocolDidFinishLoading(self)
     }
 }

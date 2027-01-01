@@ -22,6 +22,12 @@ final class AirplayKeeper: NSObject {
     private var playingSince: Date?
     private var waitingSince: Date?
     private var status: NSKeyValueObservation?
+    private var direct: URL?                // where the address really leads, asked again for every opening
+    private var opening = 0
+    private let begun = Date()
+    private var breaks: [String] = []
+    /// What the last AirPlay session went through, for the TV menu (no address in it).
+    private(set) static var lastReport: String?
     private static let delays: [Double] = [0.3, 1.5, 3, 6, 12, 20]
 
     init(player: AVPlayer, url: URL, live: Bool, start: Double) {
@@ -38,12 +44,13 @@ final class AirplayKeeper: NSObject {
         center.addObserver(self, selector: #selector(itemBroke(_:)), name: .AVPlayerItemFailedToPlayToEndTime, object: nil)
         center.addObserver(self, selector: #selector(rateChanged(_:)), name: AVPlayer.rateDidChangeNotification, object: player)
         center.addObserver(self, selector: #selector(interrupted(_:)), name: AVAudioSession.interruptionNotification, object: nil)
+        Self.lastReport = nil
         load()
     }
 
     /// Where the film is; nil while it is being reopened.
     var position: Double? {
-        guard !live, !pending, !seeking else { return nil }
+        guard !live, !pending, !seeking, player.currentItem != nil else { return nil }
         let t = player.currentTime().seconds
         return t.isFinite && t > 1 ? t : nil
     }
@@ -60,12 +67,40 @@ final class AirplayKeeper: NSObject {
         NotificationCenter.default.removeObserver(self)
     }
 
+    /// The TV fetches the stream itself. When the address only redirects to the real one, the TV may follow that redirect
+    /// again and again, and one refusal is a break: the real address is found first and given to it. When that one does not
+    /// play, the next try uses the address as it is.
     private func load() {
-        let item = AVPlayerItem(url: url)
+        opening += 1
+        let mine = opening
+        let wantDirect = tries % 2 == 0
+        Task { @MainActor [weak self, url, live] in
+            let found = wantDirect ? await Self.realAddress(of: url, live: live) : nil
+            guard let self, !self.stopped, mine == self.opening else { return }
+            self.direct = found
+            self.open(found ?? url)
+        }
+    }
+
+    /// Only the answer's head is read.
+    static func realAddress(of url: URL, live: Bool) async -> URL? {
+        guard url.scheme == "http" || url.scheme == "https" else { return nil }
+        var ask = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 6)
+        if !live { ask.setValue("bytes=0-1", forHTTPHeaderField: "Range") }
+        guard let (bytes, answer) = try? await URLSession.shared.bytes(for: ask) else { return nil }
+        bytes.task.cancel()
+        guard let http = answer as? HTTPURLResponse, (200..<300).contains(http.statusCode), let real = http.url, real != url,
+              real.scheme == "http" || real.scheme == "https" else { return nil }
+        if live && real.pathExtension.lowercased() != "m3u8" { return nil }
+        return real
+    }
+
+    private func open(_ address: URL) {
+        let item = AVPlayerItem(url: address)
         status?.invalidate()
         status = item.observe(\.status, options: [.new]) { [weak self] observed, _ in
             guard observed.status == .failed else { return }
-            let why = Self.describe(observed.error)
+            let why = Self.describe(observed.error, observed)
             DispatchQueue.main.async {
                 guard let self, observed === self.player.currentItem else { return }
                 self.recover(why)
@@ -84,6 +119,7 @@ final class AirplayKeeper: NSObject {
         } else {
             seeking = false
         }
+        if wantsPlay { player.play() }
     }
 
     /// Twice a second.
@@ -111,6 +147,10 @@ final class AirplayKeeper: NSObject {
     func recover(_ why: String) {
         guard !stopped, !pending else { return }
         playingSince = nil
+        if everPlayed {
+            breaks.append("\(Int(Date().timeIntervalSince(begun) / 60)) min: \(why)\(direct == nil ? "" : " [direct]")")
+            Self.lastReport = breaks.suffix(4).joined(separator: "\n")
+        }
         // never played at all: one more try, then it is not a stream AirPlay can play
         guard tries < (everPlayed ? Self.delays.count : 1) else {
             stop()
@@ -120,6 +160,7 @@ final class AirplayKeeper: NSObject {
         pending = true
         let delay = Self.delays[tries]
         tries += 1
+        opening += 1     // an opening still on its way is dropped
         NSLog("AirPlay: reconnecting (%d): %@", tries, why)
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
             guard let self, !self.stopped else { return }
@@ -127,7 +168,6 @@ final class AirplayKeeper: NSObject {
             self.reconnections += 1
             try? AVAudioSession.sharedInstance().setActive(true)
             self.load()
-            if self.wantsPlay { self.player.play() }
         }
     }
 
@@ -142,7 +182,7 @@ final class AirplayKeeper: NSObject {
 
     @objc private func itemBroke(_ n: Notification) {
         let item = n.object as? AVPlayerItem
-        let why = Self.describe(n.userInfo?[AVPlayerItemFailedToPlayToEndTimeErrorKey] as? Error)
+        let why = Self.describe(n.userInfo?[AVPlayerItemFailedToPlayToEndTimeErrorKey] as? Error, item)
         DispatchQueue.main.async { [weak self] in
             guard let self, item === self.player.currentItem, item != nil else { return }
             self.recover(why)
@@ -174,9 +214,10 @@ final class AirplayKeeper: NSObject {
     }
 
     /// The error's kind and number only: its text can hold the address.
-    private static func describe(_ error: Error?) -> String {
-        guard let e = error as NSError? else { return "unknown error" }
+    private static func describe(_ error: Error?, _ item: AVPlayerItem?) -> String {
+        let log = item?.errorLog()?.events.last.map { ", log \($0.errorDomain) \($0.errorStatusCode)" } ?? ""
+        guard let e = error as NSError? else { return "unknown error" + log }
         let under = (e.userInfo[NSUnderlyingErrorKey] as? NSError).map { ", \($0.domain) \($0.code)" } ?? ""
-        return "\(e.domain) \(e.code)\(under)"
+        return "\(e.domain) \(e.code)\(under)\(log)"
     }
 }
