@@ -1,6 +1,6 @@
 import SwiftUI
 import UIKit
-import MobileVLCKit
+import VLCKit
 
 // MARK: addresses and the next episode
 
@@ -137,9 +137,9 @@ final class CountdownRing: UIView {
 
 /// The delegate of the second multiview player: it only says "the state changed", on the main queue.
 final class PaneDelegate: NSObject, VLCMediaPlayerDelegate {
-    var onChange: (() -> Void)?
+    var onChange: ((VLCMediaPlayerState) -> Void)?
 
-    func mediaPlayerStateChanged(_ aNotification: Notification) {
-        DispatchQueue.main.async { [weak self] in self?.onChange?() }
+    func mediaPlayerStateChanged(_ newState: VLCMediaPlayerState) {
+        DispatchQueue.main.async { [weak self] in self?.onChange?(newState) }
     }
 }

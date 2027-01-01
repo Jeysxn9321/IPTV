@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 import AVFoundation
 import Observation
-import MobileVLCKit
+import VLCKit
 
 /// Shared flags. IPTV providers often allow only one or two connections: while the full player is open,
 /// or a long-press preview is showing, the banner and the tiles do not play. Addresses are never logged.
@@ -75,10 +75,10 @@ final class PreviewHost: UIView, VLCMediaPlayerDelegate {
     private func begin() {
         guard player == nil, window != nil, let u = url, Feed.isWeb(u.absoluteString) else { return }
         guard !PlayerState.shared.isOpen else { return }
-        let p = VLCMediaPlayer()
+        guard let media = VLCMedia(url: u) else { return }
+        let p = VLCEngine.makePlayer()
         p.delegate = self
         p.drawable = self
-        let media = VLCMedia(url: u)
         media.addOption(":network-caching=1500")
         p.media = media
         player = p
@@ -100,8 +100,7 @@ final class PreviewHost: UIView, VLCMediaPlayerDelegate {
         alpha = 0
         guard let p = player else { return }
         player = nil
-        p.delegate = nil
-        DispatchQueue.global().async { p.stop() }
+        VLCEngine.retire(p)
     }
 
     private func applyMute() {
@@ -129,7 +128,7 @@ final class PreviewHost: UIView, VLCMediaPlayerDelegate {
         }
     }
 
-    func mediaPlayerStateChanged(_ aNotification: Notification) {
+    func mediaPlayerStateChanged(_ newState: VLCMediaPlayerState) {
         DispatchQueue.main.async { [weak self] in self?.check() }
     }
 }

@@ -1,0 +1,131 @@
+import XCTest
+import VLCKit
+@testable import IPTV
+
+/// The real player on generated pictures (test patterns made with ffmpeg; no channel, no network).
+@MainActor
+final class PlaybackTests: XCTestCase {
+    private var window: UIWindow!
+
+    override func setUp() async throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        window = UIWindow(windowScene: scene)
+        window.rootViewController = UIViewController()
+        window.makeKeyAndVisible()
+    }
+    override func tearDown() async throws { window.isHidden = true; window = nil }
+
+    private func file(_ name: String, _ ext: String) throws -> URL {
+        try XCTUnwrap(Bundle(for: PlaybackTests.self).url(forResource: name, withExtension: ext))
+    }
+    private func wait(_ what: String, _ seconds: Double = 15, until ok: () -> Bool) async throws {
+        let end = Date().addingTimeInterval(seconds)
+        while !ok() {
+            if Date() > end { XCTFail("waited for: \(what)"); return }
+            try await Task.sleep(nanoseconds: 100_000_000)
+        }
+    }
+
+    func testEngineTracksSeekAndStop() async throws {
+        let view = PictureView(frame: window.bounds)
+        window.rootViewController!.view.addSubview(view)
+        let p = VLCEngine.makePlayer()
+        view.playerNow = { p }
+        p.drawable = view
+        p.media = try XCTUnwrap(VLCMedia(url: file("generated", "mkv")))
+        p.play()
+        try await wait("time") { p.time.intValue > 1000 && p.isPlaying }
+        XCTAssertTrue(p.hasVideoOut)
+        XCTAssertEqual(p.audioTrackNames.count, 3, "\(p.audioTrackNames)")
+        XCTAssertTrue(p.audioTrackNames[2].lowercased().contains("[en"), "\(p.audioTrackNames)")
+        XCTAssertEqual(p.videoSubTitlesNames.count, 2, "\(p.videoSubTitlesNames)")
+        print("PLAYBACK tracks", p.audioTrackNames, p.videoSubTitlesNames, "pip", PictureView.supported, view.canFloat,
+              "views", view.subviews.map { "\(type(of: $0)) \($0.frame)" }, "size", p.videoSize, "length", p.media?.length.intValue ?? -1)
+        p.currentAudioTrackIndex = 1
+        try await wait("second sound") { p.currentAudioTrackIndex == 1 }
+        p.currentVideoSubTitleIndex = 0
+        try await wait("subtitles on") { p.currentVideoSubTitleIndex == 0 }
+        p.videoFitMode = .larger
+        try await Task.sleep(nanoseconds: 2_000_000_000)
+        p.currentVideoSubTitleIndex = -1
+        try await wait("subtitles off") { p.currentVideoSubTitleIndex == -1 }
+        p.time = VLCTime(int: 9000)
+        try await wait("seek") { p.time.intValue > 8900 }
+        p.pause()
+        try await wait("pause") { !p.isPlaying }
+        p.play()
+        try await wait("resume") { p.isPlaying }
+        view.detach()
+        var gone = false
+        VLCEngine.retire(p) { gone = true }
+        try await wait("stopped", 4) { gone }
+    }
+
+    func testAnUnusedPlayerIsLetGo() async throws {
+        var gone = false
+        VLCEngine.retire(VLCEngine.makePlayer()) { gone = true }
+        try await wait("unused player", 3) { gone }
+    }
+
+    func testFilmStartsWhereAskedAndEnds() async throws {
+        let item = PlayItem(url: try file("generated", "mkv"), title: "Film", number: 0, start: 6, key: "film")
+        let vc = PlayerViewController(items: [item], index: 0, live: false, audioLanguage: "eng")
+        var end: (Double, Double, Bool)?
+        vc.onProgress = { _, pos, len, ended in end = (pos, len, ended) }
+        vc.modalPresentationStyle = .fullScreen
+        window.rootViewController!.present(vc, animated: false)
+        try await wait("the film's own end", 30) { end?.2 == true }
+        print("PLAYBACK end", end as Any)
+        XCTAssertGreaterThan(end?.0 ?? 0, 10)
+        try await wait("the player closes") { self.window.rootViewController!.presentedViewController == nil }
+    }
+
+    func testZappingKeepsTheNewChannel() async throws {
+        let a = PlayItem(url: try file("generated2", "ts"), title: "A", number: 0, start: 0, key: "A"), b = PlayItem(url: try file("generated", "mkv"), title: "B", number: 0, start: 0, key: "B")
+        let vc = PlayerViewController(items: [a, b], index: 0, live: true)
+        vc.modalPresentationStyle = .fullScreen
+        window.rootViewController!.present(vc, animated: false)
+        try await Task.sleep(nanoseconds: 4_000_000_000)
+        func text(_ v: UIView) -> [String] { ((v as? UILabel).flatMap { $0.isHidden ? nil : $0.text }.map { [$0] } ?? []) + v.subviews.flatMap(text) }
+        XCTAssertFalse(text(vc.view).contains("No signal"), "\(text(vc.view))")
+        for _ in 0..<3 {
+            vc.switchTo(items: [a, b], index: 1)
+            try await Task.sleep(nanoseconds: 300_000_000)
+            vc.switchTo(items: [a, b], index: 0)
+            try await Task.sleep(nanoseconds: 300_000_000)
+        }
+        vc.switchTo(items: [a, b], index: 1)
+        try await Task.sleep(nanoseconds: 5_000_000_000)
+        let seen = text(vc.view)
+        print("PLAYBACK zap", seen)
+        XCTAssertFalse(seen.contains("No signal"), "\(seen)")
+        XCTAssertFalse(seen.contains("Loading…"), "\(seen)")
+        vc.closeAndThen {}
+        try await wait("the player closes") { self.window.rootViewController!.presentedViewController == nil }
+    }
+
+    /// Split View: in a narrow window no button of the top row covers another or leaves the window.
+    func testButtonsFitInNarrowWindows() async throws {
+        for live in [false, true] {
+            for width in [320.0, 375, 440, 560, 1000] {
+                let item = PlayItem(url: try file("generated", "mkv"), title: "A long title that takes room", number: 7, start: 0, key: "n")
+                let vc = PlayerViewController(items: [item], index: 0, live: live)
+                vc.channelPanel = { UIViewController() }
+                vc.programmePanel = { _ in UIViewController() }
+                window.rootViewController = vc
+                vc.view.frame = CGRect(x: 0, y: 0, width: width, height: 700)
+                vc.view.setNeedsLayout(); vc.view.layoutIfNeeded()
+                vc.view.setNeedsLayout(); vc.view.layoutIfNeeded()
+                func buttons(_ v: UIView) -> [UIButton] { v.subviews.flatMap { ($0 as? UIButton).map { [$0] } ?? buttons($0) } }
+                let all = buttons(vc.view).filter { !$0.isHidden && $0.superview?.isHidden == false }
+                    .map { ($0.accessibilityLabel ?? "?", $0.convert($0.bounds, to: vc.view)) }.filter { $0.1.minY < 220 }
+                for (i, a) in all.enumerated() {
+                    XCTAssertTrue(a.1.minX >= 0 && a.1.maxX <= width, "\(a) leaves a window of \(width)")
+                    for b in all[(i + 1)...] { XCTAssertFalse(a.1.insetBy(dx: 1, dy: 1).intersects(b.1), "\(width) live \(live): \(a) covers \(b)") }
+                }
+                vc.closeAndThen {}
+                window.rootViewController = UIViewController()
+            }
+        }
+    }
+}

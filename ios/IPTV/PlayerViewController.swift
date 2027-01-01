@@ -2,7 +2,7 @@ import UIKit
 import AVFoundation
 import AVKit
 import MediaPlayer
-import MobileVLCKit
+import VLCKit
 
 /// One thing to play. `key` is the resume key of a film or episode ("m:<id>", "e:<id>"), or the channel's `ref`.
 /// The address carries the login: it is never logged and never shown.
@@ -70,13 +70,14 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
     private var overlayWide: NSLayoutConstraint?
     private var overlayCompact: NSLayoutConstraint?
 
-    private var player = VLCMediaPlayer()   // a fresh one each time the picture moves to or from a TV
+    private var player = VLCEngine.makePlayer()   // a fresh one each time the picture moves to or from a TV
     private let videoView = UIView()
-    private let renderView = UIView()       // what VLC draws into: in videoView, or on the TV's own window
+    private let renderView = PictureView()       // what VLC draws into: in videoView, or on the TV's own window
 
     // Multiview: a second live channel beside the first (or under it when the view is taller than wide).
     private var player2: VLCMediaPlayer?
-    private let videoView2 = UIView()
+    private let videoView2 = PictureView()
+    private var begun2 = false
     private var items2: [PlayItem] = []
     private var index2 = 0
     private var soundOnSecond = false
@@ -214,7 +215,17 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
     private var remoteTargets: [(MPRemoteCommand, Any)] = []
     private var subtitleRel = 16    // VLC's relative subtitle size: 16 is normal, a bigger number is smaller text
     private var nowPlayingAt = Date.distantPast
-    private var lastCropGeometry: String?
+    private var shownFit: VLCMediaPlayer.VideoFitMode?
+    private var begun = false              // VLC opened what it was last given: until then a "stopped" belongs to what played before
+    private var failed = false             // an error is followed by a "stopped", which is not the end
+    private var subtitlesWanted = false    // VLC turns on a file's default subtitles by itself: off unless asked for
+
+    // Picture in Picture and narrow windows (Split View)
+    private let pipButton = UIButton(type: .system)
+    private var pipBeside: [NSLayoutConstraint] = []
+    private var pipBelow: [NSLayoutConstraint] = []
+    private var rowSizes: [NSLayoutConstraint] = []
+    private var heldInBackground = false   // the small window was closed away from the app: nothing plays until it is back
     private var lastPos = 0.0
     private var startedAt = Date.distantPast
     private let playbackRates: [Float] = [0.75, 1, 1.25, 1.5, 2]
@@ -254,6 +265,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         // Recalculate after any fold, window resize, Split View or rotation.
+        layoutTopRow()
         titleLabel.isHidden = view.bounds.width < 540
         if tabletopMode { controls.alpha = 0; controls.isUserInteractionEnabled = false }
         applyFill()
@@ -265,11 +277,30 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         if player2 != nil, multiStacked != stacked { layoutMultiview() }
     }
 
+    /// The app has the whole screen: no Split View and no small window.
+    private var fillsTheScreen: Bool {
+        guard let window = view.window, let screen = window.windowScene?.screen else { return true }
+        let a = window.bounds.size, b = screen.bounds.size
+        return abs(max(a.width, a.height) - max(b.width, b.height)) < 2 && abs(min(a.width, a.height) - min(b.width, b.height)) < 2
+    }
+
+    /// In a narrow window the Picture in Picture button moves under the close button, and the top buttons sit closer.
+    private func layoutTopRow() {
+        guard !rowSizes.isEmpty else { return }
+        let width = view.bounds.width
+        let size: CGFloat = width < 380 ? 36 : 44
+        if rowSizes[0].constant != size { rowSizes.forEach { $0.constant = size } }
+        let below = width < 540
+        if below == pipBelow[0].isActive { return }
+        NSLayoutConstraint.deactivate(below ? pipBeside : pipBelow)
+        NSLayoutConstraint.activate(below ? pipBelow : pipBeside)
+    }
+
     private func requestOuterDisplayLandscapeIfNeeded() {
         // For the compact outer display, landscape is more comfortable for video.
         // The inner display should resize naturally, without a forced orientation.
         guard traitCollection.horizontalSizeClass == .compact,
-              view.bounds.height > view.bounds.width else { return }
+              view.bounds.height > view.bounds.width, fillsTheScreen else { return }   // never in Split View
         if #available(iOS 16.0, *) {
             view.window?.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: .landscape)) { _ in }
         } else {
@@ -339,6 +370,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         startCurrent()
         applyFill(force: true)
         UIApplication.shared.isIdleTimerDisabled = true
+        setupPip()
 
         ticker = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in self?.tick() }
         setupRemoteCommands()
@@ -370,6 +402,13 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
             b.tintColor = .white
             controls.addSubview(b)
         }
+        pipButton.translatesAutoresizingMaskIntoConstraints = false
+        pipButton.tintColor = .white
+        pipButton.setImage(AVPictureInPictureController.pictureInPictureButtonStartImage, for: .normal)
+        pipButton.accessibilityLabel = "Picture in Picture"
+        pipButton.isHidden = true
+        pipButton.addTarget(self, action: #selector(pipTapped), for: .touchUpInside)
+        controls.addSubview(pipButton)
         closeButton.setImage(symbol("xmark"), for: .normal)
         closeButton.addTarget(self, action: #selector(closeTapped), for: .touchUpInside)
         audioButton.setImage(symbol("waveform"), for: .normal)
@@ -491,22 +530,29 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         // Without the speed button the sound and subtitle buttons sit next to Fit.
         let subtitleTrailing = live ? fitButton.leadingAnchor : speedButton.leadingAnchor
         let g = controls.safeAreaLayoutGuide
+        pipBeside = [pipButton.centerYAnchor.constraint(equalTo: closeButton.centerYAnchor),
+                     pipButton.leadingAnchor.constraint(equalTo: closeButton.trailingAnchor, constant: 4)]
+        pipBelow = [pipButton.topAnchor.constraint(equalTo: closeButton.bottomAnchor, constant: 10),
+                    pipButton.centerXAnchor.constraint(equalTo: closeButton.centerXAnchor)]
+        NSLayoutConstraint.activate(pipBeside + [pipButton.widthAnchor.constraint(equalToConstant: 44), pipButton.heightAnchor.constraint(equalToConstant: 44)])
+        rowSizes = [fitButton, speedButton, subtitleButton, audioButton, tvButton, listButton, infoButton, multiButton].map { $0.widthAnchor.constraint(equalToConstant: 44) }
+        NSLayoutConstraint.activate(rowSizes)
         NSLayoutConstraint.activate([
             closeButton.topAnchor.constraint(equalTo: g.topAnchor, constant: 12), closeButton.leadingAnchor.constraint(equalTo: g.leadingAnchor, constant: 16),
             closeButton.widthAnchor.constraint(equalToConstant: 44), closeButton.heightAnchor.constraint(equalToConstant: 44),
             fitButton.centerYAnchor.constraint(equalTo: closeButton.centerYAnchor), fitButton.trailingAnchor.constraint(equalTo: g.trailingAnchor, constant: -16),
-            fitButton.widthAnchor.constraint(equalToConstant: 44), fitButton.heightAnchor.constraint(equalToConstant: 44),
+            fitButton.heightAnchor.constraint(equalToConstant: 44),
             speedButton.centerYAnchor.constraint(equalTo: closeButton.centerYAnchor), speedButton.trailingAnchor.constraint(equalTo: fitButton.leadingAnchor, constant: -4),
-            speedButton.widthAnchor.constraint(equalToConstant: 44), speedButton.heightAnchor.constraint(equalToConstant: 44),
+            speedButton.heightAnchor.constraint(equalToConstant: 44),
             subtitleButton.centerYAnchor.constraint(equalTo: closeButton.centerYAnchor), subtitleButton.trailingAnchor.constraint(equalTo: subtitleTrailing, constant: -4),
-            subtitleButton.widthAnchor.constraint(equalToConstant: 44), subtitleButton.heightAnchor.constraint(equalToConstant: 44),
+            subtitleButton.heightAnchor.constraint(equalToConstant: 44),
             audioButton.centerYAnchor.constraint(equalTo: closeButton.centerYAnchor), audioButton.trailingAnchor.constraint(equalTo: subtitleButton.leadingAnchor, constant: -4),
-            audioButton.widthAnchor.constraint(equalToConstant: 44), audioButton.heightAnchor.constraint(equalToConstant: 44),
-            titleLabel.centerYAnchor.constraint(equalTo: closeButton.centerYAnchor), titleLabel.leadingAnchor.constraint(equalTo: closeButton.trailingAnchor, constant: 8),
+            audioButton.heightAnchor.constraint(equalToConstant: 44),
+            titleLabel.centerYAnchor.constraint(equalTo: closeButton.centerYAnchor), titleLabel.leadingAnchor.constraint(equalTo: closeButton.trailingAnchor, constant: 56),
             listButton.centerYAnchor.constraint(equalTo: closeButton.centerYAnchor), listButton.trailingAnchor.constraint(equalTo: audioButton.leadingAnchor, constant: -4),
-            listButton.widthAnchor.constraint(equalToConstant: 44), listButton.heightAnchor.constraint(equalToConstant: 44),
+            listButton.heightAnchor.constraint(equalToConstant: 44),
             infoButton.centerYAnchor.constraint(equalTo: closeButton.centerYAnchor), infoButton.trailingAnchor.constraint(equalTo: listButton.leadingAnchor, constant: -4),
-            infoButton.widthAnchor.constraint(equalToConstant: 44), infoButton.heightAnchor.constraint(equalToConstant: 44),
+            infoButton.heightAnchor.constraint(equalToConstant: 44),
             titleLabel.trailingAnchor.constraint(equalTo: (live ? multiButton : tvButton).leadingAnchor, constant: -8),
 
             playButton.centerXAnchor.constraint(equalTo: controls.centerXAnchor), playButton.centerYAnchor.constraint(equalTo: controls.centerYAnchor),
@@ -534,10 +580,10 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         NSLayoutConstraint.activate([
             tvButton.centerYAnchor.constraint(equalTo: closeButton.centerYAnchor),
             tvButton.trailingAnchor.constraint(equalTo: tvTrailing, constant: -4),
-            tvButton.widthAnchor.constraint(equalToConstant: 44), tvButton.heightAnchor.constraint(equalToConstant: 44),
+            tvButton.heightAnchor.constraint(equalToConstant: 44),
             multiButton.centerYAnchor.constraint(equalTo: closeButton.centerYAnchor),
             multiButton.trailingAnchor.constraint(equalTo: tvButton.leadingAnchor, constant: -4),
-            multiButton.widthAnchor.constraint(equalToConstant: 44), multiButton.heightAnchor.constraint(equalToConstant: 44),
+            multiButton.heightAnchor.constraint(equalToConstant: 44),
         ])
         buildPaneLabels()
         if !live { buildNextBox() }
@@ -1011,7 +1057,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         tableRemaining.text = duration > 0 ? "-" + clock(duration * (1 - Double(tableProgress.value))) : "--:--"
     }
     @objc private func tableScrubEnded() {
-        if lengthSeconds() > 0 { player.position = tableProgress.value }
+        if lengthSeconds() > 0 { player.position = Double(tableProgress.value); pictureJumped() }
         scrubbing = false
     }
 
@@ -1122,8 +1168,8 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
                 }
             } else if abs(velocity.x) > abs(velocity.y), abs(velocity.x) > 35 {
                 let seconds = Int((velocity.x / width * 90).rounded())
-                if seconds > 0 { player.jumpForward(Int32(seconds)) }
-                if seconds < 0 { player.jumpBackward(Int32(-seconds)) }
+                if seconds > 0 { player.jumpForward(Double(seconds)) }
+                if seconds < 0 { player.jumpBackward(Double(-seconds)) }
             }
             gestureHint.isHidden = true
             showControls()
@@ -1284,28 +1330,15 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         showControls()
     }
 
-    // VLC renders into the whole view. In Fill mode the video is cropped, never stretched.
-    // Use the current drawable size, not UIScreen.main (ambiguous on iPhone Duo).
+    // In Fill the picture covers the whole view and its edges are cut, never stretched; VLC follows the view's size by itself.
     private func applyFill(force: Bool = false) {
         let size = renderView.bounds.size
         guard size.width > 0, size.height > 0 else { return }
         applySubtitleSize()
-        if !cropping {
-            if force || lastCropGeometry != nil {
-                player.videoCropGeometry = nil
-                player.scaleFactor = 0
-                lastCropGeometry = nil
-            }
-            return
-        }
-        let scale = traitCollection.displayScale
-        let width = Int((size.width * scale).rounded())
-        let height = Int((size.height * scale).rounded())
-        guard width > 0, height > 0 else { return }
-        let crop = "\(width):\(height)"
-        guard force || crop != lastCropGeometry else { return }
-        crop.withCString { player.videoCropGeometry = UnsafeMutablePointer(mutating: $0) }
-        lastCropGeometry = crop
+        let fit: VLCMediaPlayer.VideoFitMode = cropping ? .larger : .smaller
+        guard force || fit != shownFit else { return }
+        player.videoFitMode = fit
+        shownFit = fit
     }
 
     // Fill enlarges the picture, and the subtitles drawn on it with it. In Fill the subtitles are made smaller
@@ -1323,8 +1356,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         }
         guard rel != subtitleRel else { return }
         subtitleRel = rel
-        let set = NSSelectorFromString("setTextRendererFontSize:")
-        if player.responds(to: set) { _ = player.perform(set, with: NSNumber(value: rel)) }
+        player.currentSubTitleFontScale = 16 / Float(rel)
     }
 
     override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
@@ -1338,7 +1370,8 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         remainingLabel.text = "-" + clock(max(0, len - Double(slider.value) * len))
     }
     @objc private func scrubEnded() {
-        player.position = slider.value
+        player.position = Double(slider.value)
+        pictureJumped()
         scrubbing = false
         showControls()
     }
@@ -1401,7 +1434,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         remoteChanged()
     }
     private func remoteChanged() {
-        DispatchQueue.main.async { [weak self] in self?.updatePlayIcon(); self?.updateNowPlaying() }
+        DispatchQueue.main.async { [weak self] in self?.updatePlayIcon(); self?.updateNowPlaying(); self?.pictureJumped() }
     }
     private func updateNowPlaying() {
         guard !closing, airplayHost == nil else { return }   // AVPlayer's screen writes its own
@@ -1430,7 +1463,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         let p = activePlayer
         let st = p.state
         // a live stream often reports buffering while its picture moves: only a real pause shows the play icon
-        let playing: Bool = switching || p.isPlaying || st == .buffering || st == .opening || st == .esAdded
+        let playing: Bool = switching || p.isPlaying || st == .opening
         playButton.setImage(symbol(playing ? "pause.fill" : "play.fill", 40), for: .normal)
         tablePlay.setImage(symbol(playing ? "pause.fill" : "play.fill", 30), for: .normal)
     }
@@ -1475,10 +1508,10 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
             tableRemaining.text = len > 0 ? "-" + clock(max(0, len - pos)) : "--:--"
         }
         updatePlayIcon()
+        updatePip()
         if player2 != nil { tickSecond() }
         if tabletopMode && live { tickTableGuide() }
         tickNext(len: len, pos: pos)
-        // VLC can report .buffering even after decoded frames start advancing.
         // Clear the startup overlay as soon as playback makes measurable progress.
         let moving: Bool = pos > 0.15 && pos != lastTickPos
         lastTickPos = pos
@@ -1522,7 +1555,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         let wanted: [String]
         switch language {
         case "fre", "fra", "fr": wanted = ["french", "français", "[fr", " fre", "fra"]
-        case "spa", "es": wanted = ["spanish", "español", "espanol", "castellano", "castilian", "[es", " spa"]
+        case "spa", "es": wanted = ["spanish", "español", "espanol", "castellano", "castilian", "[spa", "[es", " spa"]
         case "jpn", "ja": wanted = ["japanese", "日本語", "[ja", " jpn"]
         default: wanted = ["english", "[en", " eng"]
         }
@@ -1538,7 +1571,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
     private static func words(for code: String) -> [String] {
         switch code {
         case "fre", "fra", "fr": return ["french", "français", "francais", "[fr", " fre", "fra"]
-        case "spa", "es": return ["spanish", "español", "espanol", "castellano", "[es", " spa"]
+        case "spa", "es": return ["spanish", "español", "espanol", "castellano", "[spa", "[es", " spa"]
         default: return ["english", "[en", " eng"]
         }
     }
@@ -1553,6 +1586,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
             let matches = names.indices.filter { i in ids[i].int32Value >= 0 && wanted.contains(where: { names[i].lowercased().contains($0) }) }
             let dialogue = matches.first { i in let n = names[i].lowercased(); return !n.contains("forced") && !n.contains("sign") }
             if let i = dialogue ?? matches.first {
+                subtitlesWanted = true
                 player.currentVideoSubTitleIndex = ids[i].int32Value
                 return
             }
@@ -1579,6 +1613,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
             for (i, n) in names.enumerated() {
                 let id = ids[i].int32Value
                 subs.append(UIAction(title: n, state: id == player.currentVideoSubTitleIndex ? .on : .off) { [weak self] _ in
+                    self?.subtitlesWanted = id >= 0
                     self?.player.currentVideoSubTitleIndex = id
                     self?.rebuildMenus()
                 })
@@ -1595,23 +1630,25 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
 
     // MARK: VLC
 
-    func mediaPlayerStateChanged(_ aNotification: Notification) {
+    func mediaPlayerStateChanged(_ newState: VLCMediaPlayerState) {
         DispatchQueue.main.async { [weak self] in
             guard let self = self, !self.closing, self.airplayHost == nil else { return }
+            if newState == .opening { self.begun = true }
+            guard self.begun else { return }   // the channel we just left still reports its end
             if self.switching {
-                self.switchingStateChanged()
+                self.switchingStateChanged(newState)
             } else {
-                self.playerStateChanged()
+                self.playerStateChanged(newState)
             }
             self.updatePlayIcon()
             self.updateNowPlaying()
+            self.renderView.refresh()
         }
     }
 
-    private func playerStateChanged() {
-        switch player.state {
+    private func playerStateChanged(_ state: VLCMediaPlayerState) {
+        switch state {
         case .playing:
-            if live && settling { break }   // the channel we just left may still report; tick() takes over
             noSignal = false
             if !started {
                 started = true
@@ -1622,21 +1659,21 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
                 lastSent = Date()   // the first report comes 20 s in, after the resume point has landed
                 player.currentVideoSubTitleIndex = -1
                 applySound()
+                holdIfAway()
             }
             refreshMessage()
             loadTracksSoon()
-        case .buffering:
-            if !started && !noSignal { refreshMessage() }
         case .paused:
             send(ended: false)
-        case .ended, .stopped:
+        case .stopped:
             if live {
-                if !settling { showNoSignal() }   // the player stays open: the person zaps or closes
-            } else if started && !settling {
-                if nextAfterEnd { break }   // the offer after the end is on screen: it decides
+                showNoSignal()   // the player stays open: the person zaps or closes
+            } else if failed || nextAfterEnd {
+                break   // the error, or the offer after the end, is on screen: it decides
+            } else if started {
                 let len = lengthSeconds()
                 // on a Chromecast a stop with no known length is a failure, not the end
-                let real = player.state == .ended && ((len <= 0 && renderer == nil) || (len > 0 && lastPos > len - 120))
+                let real = (len <= 0 && renderer == nil) || (len > 0 && lastPos > len - 120)
                 if renderer != nil && !real {
                     castFailed()
                 } else if real, let upcoming = upcomingEpisode() {
@@ -1644,8 +1681,11 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
                 } else {
                     finish(ended: real)
                 }
+            } else {
+                showPlayError()
             }
         case .error:
+            failed = true
             if live {
                 showNoSignal()   // a dead channel: a cast stays on the TV
             } else if renderer != nil {
@@ -1683,7 +1723,9 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         } else if !started {
             messageLabel.text = "Loading…"
         } else {
-            messageLabel.text = externalWindow != nil ? "Playing on the TV" : ""
+            // VLC says "playing" a little before the first picture
+            let waiting = Date().timeIntervalSince(startedAt) < 15 && !player.hasVideoOut
+            messageLabel.text = waiting ? "Loading…" : (externalWindow != nil ? "Playing on the TV" : "")
         }
     }
 
@@ -1756,7 +1798,13 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         }
         switchedAt = Date()
         zapAt = Date()
-        let media = VLCMedia(url: items[index].url)
+        begun = false
+        failed = false
+        subtitlesWanted = false
+        guard let media = VLCMedia(url: items[index].url) else {
+            if live { showNoSignal() } else { showPlayError() }
+            return
+        }
         media.addOption(":network-caching=3000")
         if !live, lastPos > 5 { media.addOption(":start-time=\(Int(lastPos))") }   // the player itself starts there: no seek, no jump back to 0
         if renderer != nil {
@@ -1772,19 +1820,13 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
     /// `done` runs once the players being stopped are gone (providers count connections), or after 5 s.
     private func detachPlayer(_ done: @escaping () -> Void) {
         let old = player
-        old.delegate = nil
-        player = VLCMediaPlayer()
+        renderView.detach()
+        player = VLCEngine.makePlayer()
         subtitleRel = 16
-        lastCropGeometry = nil
+        shownFit = nil
         let group = stopping
         group.enter()
-        DispatchQueue.global().async {
-            old.stop()
-            DispatchQueue.main.async {
-                withExtendedLifetime(old) {}
-                group.leave()
-            }
-        }
+        VLCEngine.retire(old) { group.leave() }
         DispatchQueue.global().async {
             _ = group.wait(timeout: .now() + 5)
             DispatchQueue.main.async(execute: done)
@@ -1899,12 +1941,11 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         updateExternalScreen()   // closing: the picture comes back and the TV is let go
         NotificationCenter.default.removeObserver(self, name: ExternalSceneDelegate.changed, object: nil)
         clearRemoteCommands()
-        player.delegate = nil
-        let p = player
-        DispatchQueue.global().async { p.stop() }   // a stalled stream must not freeze the screen
+        renderView.detach()
+        VLCEngine.retire(player)
         if let p2 = player2 {
-            p2.delegate = nil
-            DispatchQueue.global().async { p2.stop() }
+            videoView2.detach()
+            VLCEngine.retire(p2)
         }
         UIApplication.shared.isIdleTimerDisabled = false
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
@@ -2060,9 +2101,9 @@ extension PlayerViewController {
     fileprivate func startSecond(items list: [PlayItem], index i: Int) {
         guard live, !closing, player2 == nil, renderer == nil, airplayHost == nil, list.indices.contains(i) else { return }
         if tabletopMode { setTabletop(false) }
-        let p2 = VLCMediaPlayer()
+        let p2 = VLCEngine.makePlayer()
         let delegate = PaneDelegate()
-        delegate.onChange = { [weak self] in self?.secondStateChanged() }
+        delegate.onChange = { [weak self] state in self?.secondStateChanged(state) }
         secondDelegate = delegate
         p2.delegate = delegate
         player2 = p2
@@ -2074,6 +2115,9 @@ extension PlayerViewController {
         videoView2.translatesAutoresizingMaskIntoConstraints = false
         videoView2.isUserInteractionEnabled = false
         videoView2.backgroundColor = .black
+        videoView2.live = true
+        videoView2.playerNow = { [weak self] in self?.player2 }
+        videoView2.onChange = { [weak self] open in self?.pipChanged(open) }
         view.insertSubview(videoView2, aboveSubview: videoView)
         view.addSubview(label2)
         view.addSubview(closeSecondButton)
@@ -2128,7 +2172,8 @@ extension PlayerViewController {
         zapAt2 = Date()
         label2.text = "Loading…"
         label2.isHidden = false
-        let media = VLCMedia(url: item.url)
+        begun2 = false
+        guard let media = VLCMedia(url: item.url) else { showNoSignal2(); return }
         media.addOption(":network-caching=3000")
         p2.media = media
         p2.play()
@@ -2163,22 +2208,16 @@ extension PlayerViewController {
         applySound()
     }
 
-    fileprivate func secondStateChanged() {
-        guard !closing, let p2 = player2 else { return }
-        let settlingSecond: Bool = Date().timeIntervalSince(zapAt2) < 1.5
-        switch p2.state {
-        case .playing:
-            if !settlingSecond { markSecondStarted() }
-        case .buffering:
-            if !started2 {
-                label2.text = "Loading…"
-                label2.isHidden = false
-            }
-        case .ended, .stopped, .error:
-            if !settlingSecond { showNoSignal2() }
-        default:
-            break
+    fileprivate func secondStateChanged(_ state: VLCMediaPlayerState) {
+        guard !closing, player2 != nil else { return }
+        if state == .opening { begun2 = true }
+        guard begun2 else { return }
+        switch state {
+        case .playing: markSecondStarted()
+        case .stopped, .error: showNoSignal2()
+        default: break
         }
+        videoView2.refresh()
     }
 
     /// Every half second: the first pane's message shown in its own pane; the second pane's start.
@@ -2225,6 +2264,7 @@ extension PlayerViewController {
         soundOnSecond = onSecond
         applySound()
         updateSoundMarks()
+        updatePip()
         let item = current
         titleLabel.text = displayTitle(item)
         tableName.text = displayTitle(item)
@@ -2237,10 +2277,10 @@ extension PlayerViewController {
     @objc fileprivate func closeSecondTapped() {
         guard let p2 = player2 else { return }
         startWatch2?.cancel()
-        p2.delegate = nil
+        videoView2.detach()
         let group = stopping
         group.enter()
-        DispatchQueue.global().async { p2.stop(); group.leave() }   // a stalled stream must not freeze the screen
+        VLCEngine.retire(p2) { group.leave() }
         let hadSound = soundOnSecond
         player2 = nil
         secondDelegate = nil
@@ -2469,7 +2509,78 @@ extension PlayerViewController {
     }
 }
 
-// MARK: Play on TV
+// MARK: - Picture in Picture
+
+extension PlayerViewController {
+    private func setupPip() {
+        renderView.live = live
+        renderView.playerNow = { [weak self] in self?.player }
+        renderView.onChange = { [weak self] open in self?.pipChanged(open) }
+        let center = NotificationCenter.default
+        center.addObserver(self, selector: #selector(appReturns), name: UIApplication.willEnterForegroundNotification, object: nil)
+        updatePip()
+    }
+
+    /// The button shows while the small window can open; leaving the app opens it without the button.
+    private func updatePip() {
+        let free = !closing && airplayHost == nil && !onTV
+        renderView.allowed = free && !(player2 != nil && soundOnSecond)
+        videoView2.allowed = free && player2 != nil && soundOnSecond
+        let view = (soundOnSecond && player2 != nil ? videoView2 : renderView)
+        pipButton.isHidden = !PictureView.supported || !free
+        pipButton.isEnabled = view.canFloat
+        pipButton.alpha = view.canFloat ? 1 : 0.4
+    }
+
+    @objc private func pipTapped() {
+        (soundOnSecond && player2 != nil ? videoView2 : renderView).toggle()
+        showControls()
+    }
+
+    private func pictureJumped() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in self?.renderView.refresh() }
+    }
+
+    private func pipChanged(_ open: Bool) {
+        guard !closing else { return }
+        pipButton.setImage(open ? AVPictureInPictureController.pictureInPictureButtonStopImage
+                                : AVPictureInPictureController.pictureInPictureButtonStartImage, for: .normal)
+        updatePip()
+        guard !open else { return }
+        // Closed with its X, away from the app: stop playing. (Its other button brings the app back, which is soon in front.)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in
+            guard let self, !self.closing, !self.floating, self.renderer == nil,
+                  UIApplication.shared.applicationState == .background else { return }
+            self.heldInBackground = true
+            self.player.pause()
+            self.player2?.pause()
+            self.updateNowPlaying()
+        }
+    }
+    private var floating: Bool { renderView.isFloating || videoView2.isFloating }
+
+    /// The app is in front again: the picture goes back to its place.
+    @objc private func appReturns() {
+        heldInBackground = false
+        renderView.stopFloating()
+        videoView2.stopFloating()
+    }
+
+    /// Something started while the app was away and its small window closed: it waits.
+    private func holdIfAway() {
+        if heldInBackground && UIApplication.shared.applicationState == .background { player.pause() } else { heldInBackground = false }
+    }
+
+    func mediaPlayerTrackSelected(_ trackType: VLCMedia.TrackType, selectedId: String, unselectedId: String) {
+        guard trackType == .text, !subtitlesWanted, !closing else { return }
+        DispatchQueue.main.async { [weak self] in
+            guard let self, !self.closing, !self.subtitlesWanted, self.player.currentVideoSubTitleIndex >= 0 else { return }
+            self.player.currentVideoSubTitleIndex = -1
+        }
+    }
+}
+
+// MARK: - Play on TV
 
 extension PlayerViewController: VLCRendererDiscovererDelegate {
 
@@ -2514,10 +2625,9 @@ extension PlayerViewController: VLCRendererDiscovererDelegate {
         updateModes()
     }
 
-    private func switchingStateChanged() {
-        let state = player.state
+    private func switchingStateChanged(_ state: VLCMediaPlayerState) {
         if renderer != nil {
-            let gone = (state == .stopped || state == .ended) && Date().timeIntervalSince(switchedAt) > 3
+            let gone = state == .stopped && Date().timeIntervalSince(switchedAt) > 3
             guard state == .error || gone else { return }
             if live {   // a dead channel: the cast stays
                 switching = false
@@ -2526,13 +2636,14 @@ extension PlayerViewController: VLCRendererDiscovererDelegate {
             } else {
                 castFailed()
             }
-        } else if state == .error || state == .ended {   // a film coming back to the phone
+        } else if state == .error || state == .stopped {   // a film coming back to the phone
             let len = lengthSeconds()
-            if state == .ended && len > 0 && lastPos > len - 120 {
+            if state == .stopped && len > 0 && lastPos > len - 120 {
                 switching = false
                 if let upcoming = upcomingEpisode() { offerNext(upcoming, seconds: 10, afterEnd: true) } else { finish(ended: true) }
             } else {
                 switching = false
+                failed = true
                 showPlayError()
             }
         }
