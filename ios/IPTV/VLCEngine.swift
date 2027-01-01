@@ -184,6 +184,10 @@ class PictureView: UIView, AVPictureInPictureControllerDelegate, AVPictureInPict
 
     // MARK: asked by the system window
 
+    func pictureInPictureControllerWillStartPictureInPicture(_ c: AVPictureInPictureController) { c.invalidatePlaybackState() }
+    func pictureInPictureController(_ c: AVPictureInPictureController, failedToStartPictureInPictureWithError error: any Error) {
+        NSLog("Picture in Picture did not open: %@", String(describing: error))
+    }
     func pictureInPictureControllerDidStartPictureInPicture(_ c: AVPictureInPictureController) { if c === own { opened() } }
     func pictureInPictureControllerDidStopPictureInPicture(_ c: AVPictureInPictureController) { if c === own { closed() } }
     func pictureInPictureController(_ c: AVPictureInPictureController, restoreUserInterfaceForPictureInPictureStopWithCompletionHandler done: @escaping (Bool) -> Void) { done(true) }

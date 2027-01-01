@@ -76,10 +76,16 @@ final class PlaybackTests: XCTestCase {
         vc.modalPresentationStyle = .fullScreen
         window.rootViewController!.present(vc, animated: false)
         let opened = Date()
-        try await wait("the film's own end", 30) { end?.2 == true }
+        var shown: [String] = []
+        func clocks(_ v: UIView) -> [String] { ((v as? UILabel)?.text.map { [$0] } ?? []) + v.subviews.flatMap(clocks) }
+        try await wait("the film's own end", 30) {
+            if end == nil, let t = clocks(vc.view).first(where: { $0.hasPrefix("0:") }), shown.last != t { shown.append(t) }
+            return end?.2 == true
+        }
+        print("PLAYBACK clock", shown)
+        XCTAssertFalse(shown.contains { ["0:01", "0:02", "0:03", "0:04"].contains($0) }, "\(shown)")   // it did start at 6 s
         print("PLAYBACK end", end as Any, "after", Date().timeIntervalSince(opened))
         XCTAssertGreaterThan(end?.0 ?? 0, 11)                            // the film's own time, not the time since the resume point
-        XCTAssertLessThan(Date().timeIntervalSince(opened), 12.5)        // it did start at 6 s of 14
         try await wait("the player closes") { self.window.rootViewController!.presentedViewController == nil }
     }
 
