@@ -112,6 +112,12 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
     private var tableGuideTask: Task<Void, Never>?
     private var tableGuideAt = Date.distantPast
 
+    // Live channels start with a short buffer and take the long one when they stall (see LiveBuffer.swift).
+    private var liveBuffer = LiveBuffer()
+    private var shortBuffer = false
+    private var liveBuffer2 = LiveBuffer()     // the second pane's
+    private var shortBuffer2 = false
+
     // Play on TV
     private let tvButton = UIButton(type: .system)
     private let tableTVButton = UIButton(type: .system)
@@ -1516,6 +1522,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         updatePlayIcon()
         updatePip()
         if player2 != nil { tickSecond() }
+        if live && started && shortBuffer && !switching { watchBuffer() }
         if tabletopMode && live { tickTableGuide() }
         tickNext(len: len, pos: pos)
         // Clear the startup overlay as soon as playback makes measurable progress.
@@ -1636,6 +1643,39 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
             subtitleButton.isHidden = true
         }
         updateTabletopMediaMenus()
+    }
+
+    // MARK: the live buffer
+
+    private func shouldPlay(_ p: VLCMediaPlayer) -> Bool {
+        !heldInBackground && (p.state == .playing || p.state == .opening)
+    }
+
+    /// A channel is reopened only on this device's own picture: never on AirPlay or a cast, and away from the app
+    /// only while the small window is open.
+    private var mayReopen: Bool {
+        !closing && airplayHost == nil && !onTV && !switching && !heldInBackground
+            && (UIApplication.shared.applicationState != .background || floating)
+    }
+
+    private func watchBuffer() {
+        let now = Date()
+        if !liveBuffer.isWatching { liveBuffer.start(at: now) }
+        if liveBuffer.tick(time: Int(player.time.intValue), playing: shouldPlay(player), at: now) { takeLongBuffer() }
+    }
+
+    func mediaPlayerBufferingChanged(_ progress: Float) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self, !self.closing, self.airplayHost == nil, self.live, self.started, self.shortBuffer, !self.switching else { return }
+            if self.liveBuffer.buffering(progress, at: Date()) { self.takeLongBuffer() }
+        }
+    }
+
+    /// The channel stalled twice: remembered, and reopened once with the long buffer (in a new player, as a zap does).
+    private func takeLongBuffer() {
+        LongBufferList.add(items[index].key)
+        shortBuffer = false
+        if mayReopen { reload(fresh: false) }
     }
 
     // MARK: VLC
@@ -1821,7 +1861,11 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
             if live { showNoSignal() } else { showPlayError() }
             return
         }
-        media.addOption(":network-caching=3000")
+        // films and a TV keep the long buffer; a channel starts short unless it has shown it needs the long one
+        let long = !live || onTV || LongBufferList.contains(items[index].key)
+        shortBuffer = !long
+        liveBuffer = LiveBuffer()
+        media.addOption(":network-caching=\(long ? LiveBuffer.long : LiveBuffer.short)")
         // not VLC's own start option: VLC 4 would count the time from there and could not go back before it
         resumeAt = !live && lastPos > 5 ? lastPos : 0
         resumeRetried = false
@@ -2129,6 +2173,7 @@ extension PlayerViewController {
         let p2 = VLCEngine.makePlayer()
         let delegate = PaneDelegate()
         delegate.onChange = { [weak self] state in self?.secondStateChanged(state) }
+        delegate.onBuffering = { [weak self] progress in self?.secondBuffering(progress) }
         secondDelegate = delegate
         player2 = p2
         items2 = list
@@ -2195,6 +2240,7 @@ extension PlayerViewController {
         label2.text = "Loading…"
         label2.isHidden = false
         begun2 = false
+        shortBuffer2 = false
         armWatch2()
         showPaneTag(second: true)
         second2 += 1
@@ -2210,7 +2256,10 @@ extension PlayerViewController {
             DispatchQueue.main.async {
                 guard let self, !self.closing, generation == self.second2, let p2 = self.player2 else { return }
                 guard let media = VLCMedia(url: item.url) else { self.showNoSignal2(); return }
-                media.addOption(":network-caching=3000")
+                let long = LongBufferList.contains(item.key)
+                self.shortBuffer2 = !long
+                self.liveBuffer2 = LiveBuffer()
+                media.addOption(":network-caching=\(long ? LiveBuffer.long : LiveBuffer.short)")
                 p2.delegate = self.secondDelegate
                 p2.drawable = self.videoView2
                 p2.media = media
@@ -2265,6 +2314,22 @@ extension PlayerViewController {
         label1.isHidden = text.isEmpty
         guard let p2 = player2 else { return }
         if !started2 && p2.isPlaying && p2.time.intValue > 150 { markSecondStarted() }
+        guard started2, shortBuffer2 else { return }
+        let now = Date()
+        if !liveBuffer2.isWatching { liveBuffer2.start(at: now) }
+        if liveBuffer2.tick(time: Int(p2.time.intValue), playing: shouldPlay(p2), at: now) { takeLongBuffer2() }
+    }
+
+    fileprivate func secondBuffering(_ progress: Float) {
+        guard !closing, player2 != nil, started2, shortBuffer2 else { return }
+        if liveBuffer2.buffering(progress, at: Date()) { takeLongBuffer2() }
+    }
+
+    fileprivate func takeLongBuffer2() {
+        guard items2.indices.contains(index2) else { return }
+        LongBufferList.add(items2[index2].key)
+        shortBuffer2 = false
+        if mayReopen { startSecondCurrent() }
     }
 
     fileprivate func setMuted(_ p: VLCMediaPlayer?, _ muted: Bool) {
