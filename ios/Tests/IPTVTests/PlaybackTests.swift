@@ -28,7 +28,7 @@ final class PlaybackTests: XCTestCase {
     }
 
     func testEngineTracksSeekAndStop() async throws {
-        let view = PictureView(frame: window.bounds)
+        let view = FilmPictureView(frame: window.bounds)
         window.rootViewController!.view.addSubview(view)
         let p = VLCEngine.makePlayer()
         view.playerNow = { p }
@@ -84,11 +84,13 @@ final class PlaybackTests: XCTestCase {
     }
 
     /// Where the simulator has it (iPad): the system's small window opens from the player's view and closes again.
-    func testPictureInPictureOpensAndCloses() async throws {
+    func testPictureInPictureFilm() async throws { try await smallWindow(FilmPictureView(frame: CGRect(x: 0, y: 0, width: 640, height: 360))) }
+    func testPictureInPictureChannel() async throws { try await smallWindow(PictureView(frame: CGRect(x: 0, y: 0, width: 640, height: 360))) }
+
+    private func smallWindow(_ view: PictureView) async throws {
         try XCTSkipUnless(PictureView.supported, "no Picture in Picture on this simulator")
         try AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
         try AVAudioSession.sharedInstance().setActive(true)
-        let view = PictureView(frame: CGRect(x: 0, y: 0, width: 640, height: 360))
         window.rootViewController!.view.addSubview(view)
         let p = VLCEngine.makePlayer()
         view.playerNow = { p }
@@ -97,7 +99,7 @@ final class PlaybackTests: XCTestCase {
         p.drawable = view
         p.media = try XCTUnwrap(VLCMedia(url: file("generated", "mkv")))
         p.play()
-        try await wait("the small window can open") { view.canFloat }
+        try await wait("the small window can open") { view.follow(); return view.canFloat }
         view.toggle()
         try await wait("open") { view.isFloating }
         try await Task.sleep(nanoseconds: 1_500_000_000)
@@ -106,6 +108,14 @@ final class PlaybackTests: XCTestCase {
         try await wait("paused from the window") { !p.isPlaying }
         view.play()
         try await wait("going on") { p.isPlaying }
+        if view.live {   // another channel: the window stays
+            p.media = try XCTUnwrap(VLCMedia(url: file("generated2", "ts")))
+            p.play()
+            let until = Date().addingTimeInterval(3)
+            while Date() < until { view.follow(); try await Task.sleep(nanoseconds: 200_000_000) }
+            XCTAssertTrue(view.isFloating)
+            XCTAssertTrue(p.isPlaying)
+        }
         view.toggle()
         try await wait("closed") { !view.isFloating }
         print("PLAYBACK pip", changes)

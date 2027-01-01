@@ -72,7 +72,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
 
     private var player = VLCEngine.makePlayer()   // a fresh one each time the picture moves to or from a TV
     private let videoView = UIView()
-    private let renderView = PictureView()       // what VLC draws into: in videoView, or on the TV's own window
+    private lazy var renderView: PictureView = live ? PictureView() : FilmPictureView()       // what VLC draws into: in videoView, or on the TV's own window
 
     // Multiview: a second live channel beside the first (or under it when the view is taller than wide).
     private var player2: VLCMediaPlayer?
@@ -1645,7 +1645,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
             guard let self = self, !self.closing, self.airplayHost == nil else { return }
             if newState == .opening { self.begun = true }
             guard self.begun else { return }   // the channel we just left still reports its end
-            if newState == .stopping || newState == .stopped { self.renderView.detach() }
+            if newState == .stopping || newState == .stopped { self.renderView.mediaWillChange() }
             if newState == .playing { self.goToResumePoint() }   // before the first picture
             if self.switching {
                 self.switchingStateChanged(newState)
@@ -1831,7 +1831,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         if renderer != nil {
             media.addOption(":sout-chromecast-show-perf-warning=0")   // there is no dialog here to answer VLC's question
         }
-        renderView.detach()   // before VLC takes its picture down: iOS must not ask a small window that is gone
+        renderView.mediaWillChange()
         player.media = media
         player.play()
         applySound()
@@ -2137,7 +2137,6 @@ extension PlayerViewController {
         videoView2.translatesAutoresizingMaskIntoConstraints = false
         videoView2.isUserInteractionEnabled = false
         videoView2.backgroundColor = .black
-        videoView2.live = true
         videoView2.playerNow = { [weak self] in self?.player2 }
         videoView2.onChange = { [weak self] open in self?.pipChanged(open) }
         view.insertSubview(videoView2, aboveSubview: videoView)
@@ -2197,7 +2196,6 @@ extension PlayerViewController {
         begun2 = false
         guard let media = VLCMedia(url: item.url) else { showNoSignal2(); return }
         media.addOption(":network-caching=3000")
-        videoView2.detach()
         p2.media = media
         p2.play()
         applySound()
@@ -2237,7 +2235,6 @@ extension PlayerViewController {
         guard begun2 else { return }
         switch state {
         case .playing: markSecondStarted()
-        case .stopping: videoView2.detach()
         case .stopped, .error: showNoSignal2()
         default: break
         }
@@ -2537,7 +2534,6 @@ extension PlayerViewController {
 
 extension PlayerViewController {
     private func setupPip() {
-        renderView.live = live
         renderView.playerNow = { [weak self] in self?.player }
         renderView.onChange = { [weak self] open in self?.pipChanged(open) }
         let center = NotificationCenter.default
@@ -2548,6 +2544,8 @@ extension PlayerViewController {
     /// The button shows while the small window can open; leaving the app opens it without the button.
     private func updatePip() {
         let free = !closing && airplayHost == nil && !onTV
+        renderView.follow()
+        if player2 != nil { videoView2.follow() }
         renderView.allowed = free && !(player2 != nil && soundOnSecond)
         videoView2.allowed = free && player2 != nil && soundOnSecond
         let view = (soundOnSecond && player2 != nil ? videoView2 : renderView)
