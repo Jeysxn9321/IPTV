@@ -67,6 +67,11 @@ jobs:
           rm -rf Payload && mkdir Payload && cp -R IPTV.app Payload/
           zip -qry "$GITHUB_WORKSPACE/IPTV.ipa" Payload
           ls -la "$GITHUB_WORKSPACE/IPTV.ipa" | tee "$GITHUB_WORKSPACE/logs/ipa.txt"
+          # For TestFlight only, after the AltStore app is zipped (a free Apple ID has no iCloud): the export takes
+          # the entitlements from this ad hoc signature, so the team prefix is written out here.
+          sed "s/\$(TeamIdentifierPrefix)/$TEAM_ID./" "$GITHUB_WORKSPACE/ios/IPTV/IPTV.entitlements" > "$RUNNER_TEMP/app.entitlements"
+          codesign --force --sign - --entitlements "$RUNNER_TEMP/app.entitlements" IPTV.app
+          codesign -d --entitlements - IPTV.app 2>&1 | tee -a "$GITHUB_WORKSPACE/logs/ipa.txt"
       - name: Publish the app
         env:
           GH_TOKEN: ${{ github.token }}
@@ -113,3 +118,12 @@ jobs:
           git add logs
           git commit -q -m "build log for ${{ github.sha }}"
           git push -f origin HEAD:ci-logs
+      # What turns the addresses of a crash report into function names. Kept 90 days.
+      - name: Keep the crash report symbols
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: symbols-${{ github.run_number }}
+          path: ios/build/IPTV.xcarchive/dSYMs/IPTV*.dSYM
+          if-no-files-found: ignore

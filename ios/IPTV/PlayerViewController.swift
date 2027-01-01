@@ -112,6 +112,12 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
     private var tableGuideTask: Task<Void, Never>?
     private var tableGuideAt = Date.distantPast
 
+    // Live channels start with a short buffer and take the long one when they stall (see LiveBuffer.swift).
+    private var liveBuffer = LiveBuffer()
+    private var shortBuffer = false
+    private var liveBuffer2 = LiveBuffer()     // the second pane's
+    private var shortBuffer2 = false
+
     // Play on TV
     private let tvButton = UIButton(type: .system)
     private let tableTVButton = UIButton(type: .system)
@@ -407,51 +413,51 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         pipButton.translatesAutoresizingMaskIntoConstraints = false
         pipButton.tintColor = .white
         pipButton.setImage(AVPictureInPictureController.pictureInPictureButtonStartImage, for: .normal)
-        pipButton.accessibilityLabel = "Picture in Picture"
+        pipButton.accessibilityLabel = String(localized: "Picture in Picture")
         pipButton.isHidden = true
         pipButton.addTarget(self, action: #selector(pipTapped), for: .touchUpInside)
         controls.addSubview(pipButton)
         closeButton.setImage(symbol("xmark"), for: .normal)
-        closeButton.accessibilityLabel = "Close"
+        closeButton.accessibilityLabel = String(localized: "Close")
         closeButton.addTarget(self, action: #selector(closeTapped), for: .touchUpInside)
         audioButton.setImage(symbol("waveform"), for: .normal)
         audioButton.showsMenuAsPrimaryAction = true
         subtitleButton.setImage(symbol("captions.bubble"), for: .normal)
         subtitleButton.showsMenuAsPrimaryAction = true
         fitButton.setImage(symbol("arrow.up.left.and.arrow.down.right"), for: .normal)
-        fitButton.accessibilityLabel = "Toggle full screen video crop"
-        fitButton.accessibilityHint = "Switch between filling the screen and showing the whole picture"
+        fitButton.accessibilityLabel = String(localized: "Toggle full screen video crop")
+        fitButton.accessibilityHint = String(localized: "Switch between filling the screen and showing the whole picture")
         fitButton.addTarget(self, action: #selector(fitTapped), for: .touchUpInside)
         speedButton.setTitle("1×", for: .normal)
         speedButton.isHidden = live
         speedButton.titleLabel?.font = .systemFont(ofSize: 15, weight: .bold)
-        speedButton.accessibilityLabel = "Playback speed"
+        speedButton.accessibilityLabel = String(localized: "Playback speed")
         speedButton.addTarget(self, action: #selector(speedTapped), for: .touchUpInside)
         tableModeButton.setImage(symbol("rectangle.split.1x2"), for: .normal)
-        tableModeButton.accessibilityLabel = "Tabletop mode"
+        tableModeButton.accessibilityLabel = String(localized: "Tabletop mode")
         tableModeButton.addTarget(self, action: #selector(toggleTabletop), for: .touchUpInside)
         tvButton.setImage(symbol("tv"), for: .normal)
-        tvButton.accessibilityLabel = "Play on TV"
+        tvButton.accessibilityLabel = String(localized: "Play on TV")
         tvButton.addTarget(self, action: #selector(tvTapped(_:)), for: .touchUpInside)
         multiButton.setImage(symbol("rectangle.split.2x1"), for: .normal)
-        multiButton.accessibilityLabel = "Multiview"
+        multiButton.accessibilityLabel = String(localized: "Multiview")
         multiButton.isHidden = true
         multiButton.addTarget(self, action: #selector(multiTapped), for: .touchUpInside)
         listButton.setImage(symbol("list.bullet"), for: .normal)
-        listButton.accessibilityLabel = "Channels"
+        listButton.accessibilityLabel = String(localized: "Channels")
         listButton.addTarget(self, action: #selector(listTapped), for: .touchUpInside)
         listButton.isHidden = !live || channelPanel == nil
         infoButton.setImage(symbol("info.circle"), for: .normal)
-        infoButton.accessibilityLabel = "Programme"
+        infoButton.accessibilityLabel = String(localized: "Programme")
         infoButton.addTarget(self, action: #selector(infoTapped), for: .touchUpInside)
         infoButton.isHidden = !live || programmePanel == nil
         playButton.setImage(symbol("pause.fill", 40), for: .normal)
         playButton.addTarget(self, action: #selector(playTapped), for: .touchUpInside)
         backButton.setImage(symbol(live ? "backward.end.fill" : "gobackward.10", 30), for: .normal)
-        backButton.accessibilityLabel = live ? "Previous channel" : "Back 10 seconds"
+        backButton.accessibilityLabel = live ? String(localized: "Previous channel") : String(localized: "Back 10 seconds")
         backButton.addTarget(self, action: #selector(backTapped), for: .touchUpInside)
         forwardButton.setImage(symbol(live ? "forward.end.fill" : "goforward.10", 30), for: .normal)
-        forwardButton.accessibilityLabel = live ? "Next channel" : "Forward 10 seconds"
+        forwardButton.accessibilityLabel = live ? String(localized: "Next channel") : String(localized: "Forward 10 seconds")
         forwardButton.addTarget(self, action: #selector(forwardTapped), for: .touchUpInside)
 
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
@@ -466,7 +472,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         messageLabel.font = .systemFont(ofSize: 18, weight: .semibold)
         messageLabel.textAlignment = .center
         messageLabel.numberOfLines = 0
-        messageLabel.text = "Loading…"
+        messageLabel.text = String(localized: "Loading…")
         view.addSubview(messageLabel)
         gestureHint.translatesAutoresizingMaskIntoConstraints = false
         gestureHint.textColor = .white
@@ -606,7 +612,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         tableModeButton.layer.cornerRadius = 22
         tableModeButton.layer.borderColor = UIColor.white.withAlphaComponent(0.28).cgColor
         tableModeButton.layer.borderWidth = 1
-        tableModeButton.accessibilityLabel = "Tabletop mode"
+        tableModeButton.accessibilityLabel = String(localized: "Tabletop mode")
         let safe = view.safeAreaLayoutGuide
         NSLayoutConstraint.activate([
             tableModeButton.topAnchor.constraint(equalTo: safe.topAnchor, constant: 66),
@@ -742,37 +748,37 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
             return stack
         }
 
-        let close = tile("xmark", "Close video", #selector(closeTapped))
-        let back = live ? tile("backward.end.fill", "Previous channel", #selector(backTapped))
-                        : tile("gobackward.10", "Back 10 seconds", #selector(backTapped))
-        let forward = live ? tile("forward.end.fill", "Next channel", #selector(forwardTapped))
-                           : tile("goforward.10", "Forward 10 seconds", #selector(forwardTapped))
-        configureTile(tablePlay, "Play or pause")
+        let close = tile("xmark", String(localized: "Close video"), #selector(closeTapped))
+        let back = live ? tile("backward.end.fill", String(localized: "Previous channel"), #selector(backTapped))
+                        : tile("gobackward.10", String(localized: "Back 10 seconds"), #selector(backTapped))
+        let forward = live ? tile("forward.end.fill", String(localized: "Next channel"), #selector(forwardTapped))
+                           : tile("goforward.10", String(localized: "Forward 10 seconds"), #selector(forwardTapped))
+        configureTile(tablePlay, String(localized: "Play or pause"))
         tablePlay.backgroundColor = UIColor(red: 0.21, green: 0.24, blue: 0.31, alpha: 1)
         tablePlay.setImage(symbol("pause.fill", 29), for: .normal)
         tablePlay.addTarget(self, action: #selector(playTapped), for: .touchUpInside)
-        configureTile(tableAudioButton, "Audio tracks")
+        configureTile(tableAudioButton, String(localized: "Audio tracks"))
         tableAudioButton.setImage(symbol("waveform", 20), for: .normal)
         tableAudioButton.showsMenuAsPrimaryAction = true
-        configureTile(tableSubtitleButton, "Subtitles")
+        configureTile(tableSubtitleButton, String(localized: "Subtitles"))
         tableSubtitleButton.setImage(symbol("captions.bubble", 20), for: .normal)
         tableSubtitleButton.showsMenuAsPrimaryAction = true
-        configureTile(tableSpeedButton, "Playback speed")
+        configureTile(tableSpeedButton, String(localized: "Playback speed"))
         tableSpeedButton.setTitle("1×", for: .normal)
         tableSpeedButton.setTitleColor(.white, for: .normal)
         tableSpeedButton.titleLabel?.font = .systemFont(ofSize: 15, weight: .semibold)
         tableSpeedButton.addTarget(self, action: #selector(speedTapped), for: .touchUpInside)
-        configureTile(tableFitButton, "Fit or fill video")
+        configureTile(tableFitButton, String(localized: "Fit or fill video"))
         tableFitButton.setImage(symbol("arrow.up.left.and.arrow.down.right", 20), for: .normal)
         tableFitButton.addTarget(self, action: #selector(fitTapped), for: .touchUpInside)
-        configureTile(tableTVButton, "Play on TV")
+        configureTile(tableTVButton, String(localized: "Play on TV"))
         tableTVButton.setImage(symbol("tv", 20), for: .normal)
         tableTVButton.addTarget(self, action: #selector(tvTapped(_:)), for: .touchUpInside)
-        configureTile(tableListButton, "Channels")
+        configureTile(tableListButton, String(localized: "Channels"))
         tableListButton.setImage(symbol("list.bullet", 20), for: .normal)
         tableListButton.addTarget(self, action: #selector(listTapped), for: .touchUpInside)
         tableListButton.isHidden = channelPanel == nil
-        configureTile(tableInfoButton, "Programme")
+        configureTile(tableInfoButton, String(localized: "Programme"))
         tableInfoButton.setImage(symbol("info.circle", 20), for: .normal)
         tableInfoButton.addTarget(self, action: #selector(infoTapped), for: .touchUpInside)
         tableInfoButton.isHidden = programmePanel == nil
@@ -821,7 +827,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         tableProgress.minimumTrackTintColor = UIColor(red: 0.94, green: 0.15, blue: 0.20, alpha: 1)
         tableProgress.maximumTrackTintColor = UIColor.white.withAlphaComponent(0.22)
         tableProgress.transform = CGAffineTransform(scaleX: 1, y: 0.72)
-        tableProgress.accessibilityLabel = "Playback progress"
+        tableProgress.accessibilityLabel = String(localized: "Playback progress")
         tableProgress.addTarget(self, action: #selector(tableScrubStarted), for: .touchDown)
         tableProgress.addTarget(self, action: #selector(tableScrubMoved), for: .valueChanged)
         tableProgress.addTarget(self, action: #selector(tableScrubEnded), for: [.touchUpInside, .touchUpOutside, .touchCancel])
@@ -845,12 +851,12 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         tableBrightness.minimumTrackTintColor = .white
         tableBrightness.maximumTrackTintColor = UIColor.white.withAlphaComponent(0.25)
         tableBrightness.transform = CGAffineTransform(scaleX: 1, y: 0.80)
-        tableBrightness.accessibilityLabel = "Screen brightness"
+        tableBrightness.accessibilityLabel = String(localized: "Screen brightness")
         tableBrightness.addTarget(self, action: #selector(tableBrightnessChanged), for: .valueChanged)
         tableVolume.showsVolumeSlider = true
         tableVolume.showsRouteButton = false
         tableVolume.tintColor = .white
-        tableVolume.accessibilityLabel = "System volume"
+        tableVolume.accessibilityLabel = String(localized: "System volume")
         // MPVolumeView uses a private system slider: match its track/thumb appearance
         // only where UIKit exposes the underlying UISlider, without replacing volume APIs.
         for child in tableVolume.subviews {
@@ -1068,12 +1074,12 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
     }
 
     @objc private func showSystemVolume() {
-        showGestureHint("Use iPhone volume buttons")
+        showGestureHint(String(localized: "Use iPhone volume buttons"))
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { [weak self] in self?.gestureHint.isHidden = true }
     }
 
     @objc private func showBrightnessHint() {
-        showGestureHint("Swipe up/down on video left side")
+        showGestureHint(String(localized: "Swipe up/down on video left side"))
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { [weak self] in self?.gestureHint.isHidden = true }
     }
 
@@ -1160,7 +1166,8 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
             if abs(velocity.y) > abs(velocity.x), point.x < width * 0.5 {
                 let newValue = max(0.05, min(1, brightnessAtPanStart - velocity.y / height))
                 (view.window?.screen ?? UIScreen.main).brightness = newValue
-                showGestureHint("Brightness \(Int(newValue * 100))%")
+                let percent = Double(newValue).formatted(.percent.precision(.fractionLength(0)))
+                showGestureHint(String(localized: "Brightness \(percent)"))
             } else if !live, abs(velocity.x) > abs(velocity.y), abs(velocity.x) > 20 {
                 let seconds = Int((velocity.x / width * 90).rounded())
                 showGestureHint(seconds >= 0 ? "+\(seconds)s" : "\(seconds)s")
@@ -1197,7 +1204,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         let speedLabel = rate == 1 ? "1×" : String(format: "%.2g×", rate)
         speedButton.setTitle(speedLabel, for: .normal)
         tableSpeedButton.setTitle(speedLabel, for: .normal)
-        speedButton.accessibilityValue = "\(rate) times"
+        speedButton.accessibilityValue = String(localized: "\(Double(rate).formatted()) times")
         showControls()
     }
 
@@ -1386,9 +1393,9 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         let f = fill
         shownFill = f
         fitButton.setImage(symbol(f ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right"), for: .normal)
-        fitButton.accessibilityValue = f ? "Fill screen" : "Fit full image"
+        fitButton.accessibilityValue = f ? String(localized: "Fill screen") : String(localized: "Fit full image")
         tableFitButton.setImage(symbol(f ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right", 20), for: .normal)
-        tableFitButton.accessibilityValue = f ? "Fill screen" : "Fit full image"
+        tableFitButton.accessibilityValue = f ? String(localized: "Fill screen") : String(localized: "Fit full image")
     }
 
     // MARK: Control Center, lock screen, headphones and CarPlay buttons
@@ -1516,6 +1523,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         updatePlayIcon()
         updatePip()
         if player2 != nil { tickSecond() }
+        if live && started && shortBuffer && !switching { watchBuffer() }
         if tabletopMode && live { tickTableGuide() }
         tickNext(len: len, pos: pos)
         // Clear the startup overlay as soon as playback makes measurable progress.
@@ -1615,7 +1623,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
                 })
             }
         }
-        audioButton.menu = UIMenu(title: "Sound", children: audio)
+        audioButton.menu = UIMenu(title: String(localized: "Sound"), children: audio)
         audioButton.isHidden = audio.count < 2
 
         var subs: [UIAction] = []
@@ -1629,13 +1637,46 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
                 })
             }
         }
-        subtitleButton.menu = UIMenu(title: "Subtitles", children: subs)
+        subtitleButton.menu = UIMenu(title: String(localized: "Subtitles"), children: subs)
         subtitleButton.isHidden = subs.count < 2
         if soundOnSecond {   // the second pane has no sound or subtitle choice
             audioButton.isHidden = true
             subtitleButton.isHidden = true
         }
         updateTabletopMediaMenus()
+    }
+
+    // MARK: the live buffer
+
+    private func shouldPlay(_ p: VLCMediaPlayer) -> Bool {
+        !heldInBackground && (p.state == .playing || p.state == .opening)
+    }
+
+    /// A channel is reopened only on this device's own picture: never on AirPlay or a cast, and away from the app
+    /// only while the small window is open.
+    private var mayReopen: Bool {
+        !closing && airplayHost == nil && !onTV && !switching && !heldInBackground
+            && (UIApplication.shared.applicationState != .background || floating)
+    }
+
+    private func watchBuffer() {
+        let now = Date()
+        if !liveBuffer.isWatching { liveBuffer.start(at: now) }
+        if liveBuffer.tick(time: Int(player.time.intValue), playing: shouldPlay(player), at: now) { takeLongBuffer() }
+    }
+
+    func mediaPlayerBufferingChanged(_ progress: Float) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self, !self.closing, self.airplayHost == nil, self.live, self.started, self.shortBuffer, !self.switching else { return }
+            if self.liveBuffer.buffering(progress, at: Date()) { self.takeLongBuffer() }
+        }
+    }
+
+    /// The channel stalled twice: remembered, and reopened once with the long buffer (in a new player, as a zap does).
+    private func takeLongBuffer() {
+        LongBufferList.add(items[index].key)
+        shortBuffer = false
+        if mayReopen { reload(fresh: false) }
     }
 
     // MARK: VLC
@@ -1727,7 +1768,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
     }
 
     private func showPlayError() {
-        messageLabel.text = "This video could not be played."
+        messageLabel.text = String(localized: "This video could not be played.")
         showControls()
     }
 
@@ -1735,15 +1776,15 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         if Date() < noticeUntil {
             messageLabel.text = notice
         } else if noSignal {
-            messageLabel.text = "No signal"
+            messageLabel.text = String(localized: "No signal")
         } else if let item = renderer {
-            messageLabel.text = switching ? "Connecting to \(item.name)…" : "Playing on \(item.name)"
+            messageLabel.text = switching ? String(localized: "Connecting to \(item.name)…") : String(localized: "Playing on \(item.name)")
         } else if !started {
-            messageLabel.text = "Loading…"
+            messageLabel.text = String(localized: "Loading…")
         } else {
             // VLC says "playing" a little before the first picture
             let waiting = Date().timeIntervalSince(startedAt) < 15 && !player.hasVideoOut
-            messageLabel.text = waiting ? "Loading…" : (externalWindow != nil ? "Playing on the TV" : "")
+            messageLabel.text = waiting ? String(localized: "Loading…") : (externalWindow != nil ? String(localized: "Playing on the TV") : "")
         }
     }
 
@@ -1821,7 +1862,11 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
             if live { showNoSignal() } else { showPlayError() }
             return
         }
-        media.addOption(":network-caching=3000")
+        // films and a TV keep the long buffer; a channel starts short unless it has shown it needs the long one
+        let long = !live || onTV || LongBufferList.contains(items[index].key)
+        shortBuffer = !long
+        liveBuffer = LiveBuffer()
+        media.addOption(":network-caching=\(long ? LiveBuffer.long : LiveBuffer.short)")
         // not VLC's own start option: VLC 4 would count the time from there and could not go back before it
         resumeAt = !live && lastPos > 5 ? lastPos : 0
         resumeRetried = false
@@ -1904,7 +1949,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         guard !closing else { return }
         started = false
         noSignal = true
-        messageLabel.text = "No signal"
+        messageLabel.text = String(localized: "No signal")
         showControls()
     }
 
@@ -2009,13 +2054,13 @@ extension PlayerViewController {
         closeSecondButton.tintColor = .white
         closeSecondButton.backgroundColor = UIColor.black.withAlphaComponent(0.6)
         closeSecondButton.layer.cornerRadius = 16
-        closeSecondButton.accessibilityLabel = "Close second channel"
+        closeSecondButton.accessibilityLabel = String(localized: "Close second channel")
         closeSecondButton.addTarget(self, action: #selector(closeSecondTapped), for: .touchUpInside)
         for b in [soundButton1, soundButton2] {
             b.translatesAutoresizingMaskIntoConstraints = false
             b.backgroundColor = UIColor.black.withAlphaComponent(0.55)
             b.layer.cornerRadius = 20
-            b.accessibilityLabel = "Sound on this channel"
+            b.accessibilityLabel = String(localized: "Sound on this channel")
         }
         soundButton1.addTarget(self, action: #selector(sound1Tapped), for: .touchUpInside)
         soundButton2.addTarget(self, action: #selector(sound2Tapped), for: .touchUpInside)
@@ -2129,6 +2174,7 @@ extension PlayerViewController {
         let p2 = VLCEngine.makePlayer()
         let delegate = PaneDelegate()
         delegate.onChange = { [weak self] state in self?.secondStateChanged(state) }
+        delegate.onBuffering = { [weak self] progress in self?.secondBuffering(progress) }
         secondDelegate = delegate
         player2 = p2
         items2 = list
@@ -2192,9 +2238,10 @@ extension PlayerViewController {
         let item = items2[index2]
         started2 = false
         zapAt2 = Date()
-        label2.text = "Loading…"
+        label2.text = String(localized: "Loading…")
         label2.isHidden = false
         begun2 = false
+        shortBuffer2 = false
         armWatch2()
         showPaneTag(second: true)
         second2 += 1
@@ -2210,7 +2257,10 @@ extension PlayerViewController {
             DispatchQueue.main.async {
                 guard let self, !self.closing, generation == self.second2, let p2 = self.player2 else { return }
                 guard let media = VLCMedia(url: item.url) else { self.showNoSignal2(); return }
-                media.addOption(":network-caching=3000")
+                let long = LongBufferList.contains(item.key)
+                self.shortBuffer2 = !long
+                self.liveBuffer2 = LiveBuffer()
+                media.addOption(":network-caching=\(long ? LiveBuffer.long : LiveBuffer.short)")
                 p2.delegate = self.secondDelegate
                 p2.drawable = self.videoView2
                 p2.media = media
@@ -2233,7 +2283,7 @@ extension PlayerViewController {
     fileprivate func showNoSignal2() {
         guard !closing, player2 != nil else { return }
         started2 = false
-        label2.text = "No signal"
+        label2.text = String(localized: "No signal")
         label2.isHidden = false
     }
 
@@ -2265,6 +2315,22 @@ extension PlayerViewController {
         label1.isHidden = text.isEmpty
         guard let p2 = player2 else { return }
         if !started2 && p2.isPlaying && p2.time.intValue > 150 { markSecondStarted() }
+        guard started2, shortBuffer2 else { return }
+        let now = Date()
+        if !liveBuffer2.isWatching { liveBuffer2.start(at: now) }
+        if liveBuffer2.tick(time: Int(p2.time.intValue), playing: shouldPlay(p2), at: now) { takeLongBuffer2() }
+    }
+
+    fileprivate func secondBuffering(_ progress: Float) {
+        guard !closing, player2 != nil, started2, shortBuffer2 else { return }
+        if liveBuffer2.buffering(progress, at: Date()) { takeLongBuffer2() }
+    }
+
+    fileprivate func takeLongBuffer2() {
+        guard items2.indices.contains(index2) else { return }
+        LongBufferList.add(items2[index2].key)
+        shortBuffer2 = false
+        if mayReopen { startSecondCurrent() }
     }
 
     fileprivate func setMuted(_ p: VLCMediaPlayer?, _ muted: Bool) {
@@ -2440,14 +2506,14 @@ extension PlayerViewController {
         nextRing.addSubview(nextCount)
 
         var go = UIButton.Configuration.filled()
-        go.title = "Next episode"
+        go.title = String(localized: "Next episode")
         go.baseBackgroundColor = UIColor(red: 0.898, green: 0.035, blue: 0.078, alpha: 1)
         go.baseForegroundColor = .white
         go.cornerStyle = .small
         nextButton.configuration = go
         nextButton.addTarget(self, action: #selector(nextTapped), for: .touchUpInside)
         var cancel = UIButton.Configuration.plain()
-        cancel.title = "Cancel"
+        cancel.title = String(localized: "Cancel")
         cancel.baseForegroundColor = .white
         nextCancel.configuration = cancel
         nextCancel.addTarget(self, action: #selector(nextCancelTapped), for: .touchUpInside)
@@ -2690,7 +2756,7 @@ extension PlayerViewController: VLCRendererDiscovererDelegate {
 
     private func castFailed() {
         guard !closing, let item = renderer else { return }
-        notice = "Could not play on \(item.name)."
+        notice = String(localized: "Could not play on \(item.name).")
         noticeUntil = Date().addingTimeInterval(6)
         switchPlayback(to: nil)
     }
@@ -2776,10 +2842,10 @@ extension PlayerViewController: VLCRendererDiscovererDelegate {
         guard !closing, presentedViewController == nil else { return }
         let searching = renderers.isEmpty && renderer == nil
         // what interrupted the last AirPlay, if anything did: a screenshot of it tells what to repair
-        let report = AirplayKeeper.lastReport.map { "Last AirPlay, interrupted after\n" + $0 }
-        let sheet = UIAlertController(title: "Play on TV", message: searching && report == nil ? "Looking for devices…" : report, preferredStyle: .actionSheet)
+        let report = AirplayKeeper.lastReport.map { String(localized: "Last AirPlay, interrupted after\n\($0)") }
+        let sheet = UIAlertController(title: String(localized: "Play on TV"), message: searching && report == nil ? String(localized: "Looking for devices…") : report, preferredStyle: .actionSheet)
         if let current = renderer {
-            sheet.addAction(UIAlertAction(title: "Stop casting to \(current.name)", style: .destructive) { [weak self] _ in
+            sheet.addAction(UIAlertAction(title: String(localized: "Stop casting to \(current.name)"), style: .destructive) { [weak self] _ in
                 self?.tvSheet = nil
                 self?.noticeUntil = Date.distantPast
                 self?.switchPlayback(to: nil)
@@ -2797,7 +2863,7 @@ extension PlayerViewController: VLCRendererDiscovererDelegate {
             self?.tvSheet = nil
             self?.airplayTapped()
         })
-        sheet.addAction(UIAlertAction(title: "Cancel", style: .cancel) { [weak self] _ in
+        sheet.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel) { [weak self] _ in
             self?.tvSheet = nil
             self?.showControls()
         })
@@ -2855,11 +2921,14 @@ extension PlayerViewController: VLCRendererDiscovererDelegate {
 
     private func showMirroringHelp() {
         guard !closing else { return }
-        let what = live ? "channel" : "video"
-        let alert = UIAlertController(title: "Use Screen Mirroring",
-                                      message: "This \(what) can't be sent by AirPlay directly. Open Control Center, tap Screen Mirroring and pick your TV. The picture fills the TV and the controls stay here.",
+        // two whole sentences: "channel" and "video" do not take the same words in every language
+        let message = live
+            ? String(localized: "This channel can't be sent by AirPlay directly. Open Control Center, tap Screen Mirroring and pick your TV. The picture fills the TV and the controls stay here.")
+            : String(localized: "This video can't be sent by AirPlay directly. Open Control Center, tap Screen Mirroring and pick your TV. The picture fills the TV and the controls stay here.")
+        let alert = UIAlertController(title: String(localized: "Use Screen Mirroring"),
+                                      message: message,
                                       preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        alert.addAction(UIAlertAction(title: String(localized: "OK"), style: .default))
         present(alert, animated: true)
     }
 
@@ -2965,8 +3034,8 @@ extension PlayerViewController: VLCRendererDiscovererDelegate {
             let played = self.airplayKeeper?.everPlayed ?? false
             self.endAirplay()
             if !played { self.showMirroringHelp(); return }
-            let alert = UIAlertController(title: "AirPlay stopped", message: "The stream could not be reopened after several tries.\n(\(why))", preferredStyle: .alert)
-            alert.addAction(UIAlertAction(title: "OK", style: .default))
+            let alert = UIAlertController(title: String(localized: "AirPlay stopped"), message: String(localized: "The stream could not be reopened after several tries.\n(\(why))"), preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: String(localized: "OK"), style: .default))
             self.present(alert, animated: true)
         }
     }

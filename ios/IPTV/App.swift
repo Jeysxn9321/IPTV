@@ -11,6 +11,7 @@ struct IPTVApp: App {
     @State private var library = Library()
 
     init() {
+        CrashReports.start()
         // pictures (logos, posters) are kept: 50 MB in memory, 300 MB on disk
         URLCache.shared = URLCache(memoryCapacity: 50 * 1024 * 1024, diskCapacity: 300 * 1024 * 1024)
     }
@@ -26,6 +27,7 @@ struct IPTVApp: App {
 
 struct Root: View {
     @Environment(Library.self) private var library
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         ZStack {
@@ -37,6 +39,10 @@ struct Root: View {
             }
         }
         .task { await library.logos.start() }   // the open logo set's file list: read from the disk, downloaded once
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { library.cloud.refresh() }
+            if phase == .background { library.syncNow() }
+        }
     }
 }
 
@@ -128,7 +134,7 @@ enum Player {
     /// The item of an episode, titled "<series> · S2 E5", with the series and place kept for the "Continue" row.
     static func episodeItem(_ episode: Episode, of series: VodItem, start: Double, library: Library) -> PlayItem? {
         guard let url = library.url(forEpisode: episode) else { return nil }
-        let title = "\(series.name) · S\(episode.season) E\(episode.number)"
+        let title = String(localized: "\(series.name) · S\(episode.season) E\(episode.number)")
         return PlayItem(url: url, title: title, number: 0, start: start, key: "e:" + episode.id,
                         seriesID: series.id, seriesTitle: series.name, season: episode.season, episode: episode.number)
     }
@@ -163,7 +169,7 @@ enum Player {
         }
     }
 
-    private static func topViewController() -> UIViewController? {
+    static func topViewController() -> UIViewController? {
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
         let scene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first
         let window = scene?.windows.first(where: { $0.isKeyWindow }) ?? scene?.windows.first

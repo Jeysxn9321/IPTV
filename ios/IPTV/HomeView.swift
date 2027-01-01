@@ -64,6 +64,7 @@ struct HomeView: View {
     @Environment(Library.self) private var library
     @Environment(\.horizontalSizeClass) private var size
     @State private var query = ""
+    @State private var settings = false
 
     var body: some View {
         TabView {
@@ -87,9 +88,10 @@ struct HomeView: View {
         }
         .tint(.brand)
         .modifier(AdaptiveTabs())
+        .sheet(isPresented: $settings) { SettingsView().environment(library) }
     }
 
-    private func tab<C: View>(_ title: String, _ icon: String, filters: Bool, @ViewBuilder _ content: () -> C) -> some View {
+    private func tab<C: View>(_ title: LocalizedStringKey, _ icon: String, filters: Bool, @ViewBuilder _ content: () -> C) -> some View {
         NavigationStack {
             content()
                 .background(Color.page)
@@ -102,6 +104,7 @@ struct HomeView: View {
                         if filters { FilterMenus() }
                         Menu {
                             Button("Reload") { Task { await library.reload() } }
+                            Button("Settings") { settings = true }
                             Button("Log out", role: .destructive) { library.logOut() }
                         } label: { Image(systemName: library.loading ? "arrow.triangle.2.circlepath" : "ellipsis.circle") }
                     }

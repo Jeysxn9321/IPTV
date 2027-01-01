@@ -135,9 +135,14 @@ final class CountdownRing: UIView {
     }
 }
 
-/// The delegate of the second multiview player: it only says "the state changed", on the main queue.
+/// The delegate of the second multiview player: it only says "the state changed" and "buffering", on the main queue.
 final class PaneDelegate: NSObject, VLCMediaPlayerDelegate {
     var onChange: ((VLCMediaPlayerState) -> Void)?
+    var onBuffering: ((Float) -> Void)?
+
+    func mediaPlayerBufferingChanged(_ progress: Float) {
+        DispatchQueue.main.async { [weak self] in self?.onBuffering?(progress) }
+    }
 
     func mediaPlayerStateChanged(_ newState: VLCMediaPlayerState) {
         DispatchQueue.main.async { [weak self] in self?.onChange?(newState) }
