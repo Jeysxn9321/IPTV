@@ -24,6 +24,7 @@ final class AirplayKeeper: NSObject {
     private var status: NSKeyValueObservation?
     private var direct: URL?                // where the address really leads, asked again for every opening
     private var opening = 0
+    private var finding = false             // the real address is being looked for
     private let begun = Date()
     private var breaks: [String] = []
     /// What the last AirPlay session went through, for the TV menu (no address in it).
@@ -50,7 +51,7 @@ final class AirplayKeeper: NSObject {
 
     /// Where the film is; nil while it is being reopened.
     var position: Double? {
-        guard !live, !pending, !seeking, player.currentItem != nil else { return nil }
+        guard !live, !pending, !finding, !seeking, player.currentItem != nil else { return nil }
         let t = player.currentTime().seconds
         return t.isFinite && t > 1 ? t : nil
     }
@@ -73,10 +74,12 @@ final class AirplayKeeper: NSObject {
     private func load() {
         opening += 1
         let mine = opening
+        finding = true
         let wantDirect = tries % 2 == 0
         Task { @MainActor [weak self, url, live] in
             let found = wantDirect ? await Self.realAddress(of: url, live: live) : nil
             guard let self, !self.stopped, mine == self.opening else { return }
+            self.finding = false
             self.direct = found
             self.open(found ?? url)
         }
@@ -124,7 +127,7 @@ final class AirplayKeeper: NSObject {
 
     /// Twice a second.
     func tick() {
-        guard !stopped, !pending else { return }
+        guard !stopped, !pending, !finding else { return }
         if let p = position { place = p }
         switch player.timeControlStatus {
         case .playing:
@@ -191,10 +194,12 @@ final class AirplayKeeper: NSObject {
 
     @objc private func rateChanged(_ n: Notification) {
         let reason = n.userInfo?[AVPlayer.rateDidChangeReasonKey] as? AVPlayer.RateDidChangeReason
+        let rate = player.rate      // as it is now: a reopening may start the player again before the lines below run
         DispatchQueue.main.async { [weak self] in
-            guard let self, !self.stopped, !self.pending else { return }
+            guard let self, !self.stopped else { return }
             if reason == .setRateCalled {
-                self.wantsPlay = self.player.rate > 0
+                self.wantsPlay = rate > 0
+                if rate == 0 && self.player.rate > 0 { self.player.pause() }
             } else if reason == .appBackgrounded, self.wantsPlay, self.player.isExternalPlaybackActive {
                 self.player.play()      // the picture is on the TV: leaving the app or locking the phone must not pause it
             }
