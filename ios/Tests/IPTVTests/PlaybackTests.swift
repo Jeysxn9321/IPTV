@@ -10,6 +10,8 @@ final class PlaybackTests: XCTestCase {
 
     override func setUp() async throws {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        for _ in 0..<300 where scene.activationState != .foregroundActive { try await Task.sleep(nanoseconds: 100_000_000) }
+        print("PLAYBACK scene", scene.activationState.rawValue)
         window = UIWindow(windowScene: scene)
         window.rootViewController = UIViewController()
         window.makeKeyAndVisible()

@@ -10,22 +10,24 @@ if [ -z "$UDID" ]; then
 fi
 xcrun simctl boot "$UDID" || true
 limit 600 xcrun simctl bootstatus "$UDID" | tail -1
-for T in "$@"; do
+for T in "$@"; do     # T: one test, or several joined with + (run in the same app, in alphabetical order)
   L=$OUT/test-$T.txt
+  ONLY=(); for N in ${T//+/ }; do ONLY+=("-only-testing:IPTVTests/PlaybackTests/$N"); done
   xcodebuild test-without-building -project IPTV.xcodeproj -scheme IPTV -derivedDataPath /tmp/dd -destination "id=$UDID" \
-    -parallel-testing-enabled NO -collect-test-diagnostics never -only-testing:IPTVTests/PlaybackTests/$T > "$L" 2>&1 & X=$!
-  Z=0
-  for i in $(seq 70); do
-    sleep 5; kill -0 $X 2>/dev/null || break
-    grep -q "$T.*started" "$L" && Z=$((Z+1))
-    grep -qE "$T.*(passed|failed)" "$L" && break
-    if [ $Z = 15 ]; then
-      P=$(pgrep -f "IPTV.app/IPTV" | head -1); echo "STUCK $T pid $P"
+    -parallel-testing-enabled NO -collect-test-diagnostics never "${ONLY[@]}" > "$L" 2>&1 & X=$!
+  LAST=""; Z=0
+  for i in $(seq 100); do
+    sleep 4; kill -0 $X 2>/dev/null || break
+    grep -q "Executed .* test" "$L" && break
+    NOW=$(grep -E "Test Case.*(started|passed|failed)" "$L" | tail -1)
+    if [ -n "$NOW" ] && [ "$NOW" = "$LAST" ]; then Z=$((Z+1)); else Z=0; LAST=$NOW; fi
+    if [ $Z = 24 ]; then
+      P=$(pgrep -f "IPTV.app/IPTV" | head -1); echo "STUCK $NOW pid $P"
       limit 90 lldb -p "$P" --batch -o "thread backtrace all" > "$OUT/stack-$T.txt" 2>&1 || true
       break
     fi
   done
-  sleep 3; kill -9 $X 2>/dev/null; pkill -9 xcodebuild; pkill -9 -f "IPTV.app/IPTV"
-  grep -E "error:|PLAYBACK|$T.*(passed|failed)|did not open" "$L" | grep -v libvlc | awk '!x[$0]++' | cut -c1-500
+  sleep 2; kill -9 $X 2>/dev/null; pkill -9 xcodebuild; pkill -9 -f "IPTV.app/IPTV"
+  grep -E "error:|PLAYBACK|Playback.*(passed|failed)|did not open" "$L" | grep -v libvlc | awk '!x[$0]++' | cut -c1-500
 done
 exit 0
