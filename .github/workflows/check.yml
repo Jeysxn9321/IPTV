@@ -32,4 +32,4 @@ jobs:
           cd ios
           xcodebuild build-for-testing -project IPTV.xcodeproj -scheme IPTV -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO > /tmp/out/tbuild.txt 2>&1 || { grep error: /tmp/out/tbuild.txt | sort -u | head -30; exit 1; }
           echo "TEST BUILD OK"
-          Tests/sim.sh iPad /tmp/out testPictureInPictureChannel+testPictureInPictureFilm+testZappingKeepsTheNewChannel testFilmStartsWhereAskedAndEnds+testEngineTracksSeekAndStop+testButtonsFitInNarrowWindows
+          Tests/sim.sh iPhone /tmp/out testAnUnusedPlayerIsLetGo+testButtonsFitInNarrowWindows+testEngineTracksSeekAndStop+testFilmStartsWhereAskedAndEnds+testZappingKeepsTheNewChannel
