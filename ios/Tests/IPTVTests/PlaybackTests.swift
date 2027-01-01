@@ -126,11 +126,12 @@ final class PlaybackTests: XCTestCase {
         try await Task.sleep(nanoseconds: 4_000_000_000)
         func text(_ v: UIView) -> [String] { ((v as? UILabel).flatMap { $0.isHidden ? nil : $0.text }.map { [$0] } ?? []) + v.subviews.flatMap(text) }
         XCTAssertFalse(text(vc.view).contains("No signal"), "\(text(vc.view))")
-        for _ in 0..<3 {
+        // at every pace: before the picture, as it appears, and once it plays
+        for pause in [300, 300, 50, 50, 700, 150, 1200, 400, 20, 900, 250, 500, 1500, 100, 600, 800] as [UInt64] {
             vc.switchTo(items: [a, b], index: 1)
-            try await Task.sleep(nanoseconds: 300_000_000)
+            try await Task.sleep(nanoseconds: pause * 1_000_000)
             vc.switchTo(items: [a, b], index: 0)
-            try await Task.sleep(nanoseconds: 300_000_000)
+            try await Task.sleep(nanoseconds: pause * 1_000_000)
         }
         vc.switchTo(items: [a, b], index: 1)
         try await Task.sleep(nanoseconds: 5_000_000_000)

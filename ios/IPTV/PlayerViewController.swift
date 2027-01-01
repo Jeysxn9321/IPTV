@@ -1645,6 +1645,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
             guard let self = self, !self.closing, self.airplayHost == nil else { return }
             if newState == .opening { self.begun = true }
             guard self.begun else { return }   // the channel we just left still reports its end
+            if newState == .stopping || newState == .stopped { self.renderView.detach() }
             if newState == .playing { self.goToResumePoint() }   // before the first picture
             if self.switching {
                 self.switchingStateChanged(newState)
@@ -1830,6 +1831,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         if renderer != nil {
             media.addOption(":sout-chromecast-show-perf-warning=0")   // there is no dialog here to answer VLC's question
         }
+        renderView.detach()   // before VLC takes its picture down: iOS must not ask a small window that is gone
         player.media = media
         player.play()
         applySound()
@@ -2195,6 +2197,7 @@ extension PlayerViewController {
         begun2 = false
         guard let media = VLCMedia(url: item.url) else { showNoSignal2(); return }
         media.addOption(":network-caching=3000")
+        videoView2.detach()
         p2.media = media
         p2.play()
         applySound()
@@ -2234,6 +2237,7 @@ extension PlayerViewController {
         guard begun2 else { return }
         switch state {
         case .playing: markSecondStarted()
+        case .stopping: videoView2.detach()
         case .stopped, .error: showNoSignal2()
         default: break
         }
