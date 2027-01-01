@@ -146,6 +146,39 @@ final class PlaybackTests: XCTestCase {
         print("PLAYBACK", type(of: view), changes)
     }
 
+    /// AirPlay's player: a break in the stream goes on at the same place; an address that never plays is given up.
+    func testAirplayGoesOnAfterABreak() async throws {
+        let player = AVPlayer()
+        player.isMuted = true
+        let keeper = try AirplayKeeper(player: player, url: file("generated3", "mp4"), live: false, start: 5)
+        var gaveUp: String?, ended = false
+        keeper.gaveUp = { gaveUp = $0 }
+        keeper.ended = { ended = true }
+        keeper.play()
+        try await wait("playing from 5 s") { keeper.tick(); return (keeper.position ?? 0) > 6.5 }
+        keeper.recover("test")
+        try await wait("reopened at the same place") { keeper.tick(); return keeper.reconnections == 1 && player.timeControlStatus == .playing && keeper.position != nil }
+        XCTAssertGreaterThan(keeper.position ?? 0, 5.5)
+        XCTAssertLessThan(keeper.position ?? 99, 12)
+        player.pause()
+        try await Task.sleep(nanoseconds: 500_000_000)
+        keeper.recover("test, paused")
+        try await wait("reopened again") { keeper.reconnections == 2 }
+        try await Task.sleep(nanoseconds: 1_000_000_000)
+        XCTAssertEqual(player.rate, 0, "a paused film stays paused")
+        keeper.play()
+        try await wait("the end", 25) { keeper.tick(); return ended }
+        XCTAssertNil(gaveUp)
+        keeper.stop()
+
+        let bad = AirplayKeeper(player: AVPlayer(), url: URL(fileURLWithPath: "/nothing/here.mp4"), live: false, start: 0)
+        bad.gaveUp = { gaveUp = $0 }
+        bad.play()
+        try await wait("given up") { bad.tick(); return gaveUp != nil }
+        print("PLAYBACK airplay", gaveUp ?? "")
+        XCTAssertFalse(gaveUp?.contains("nothing") ?? true)
+    }
+
     func testZappingKeepsTheNewChannel() async throws {
         let a = PlayItem(url: try file("generated2", "ts"), title: "A", number: 0, start: 0, key: "A"), b = PlayItem(url: try file("generated", "mkv"), title: "B", number: 0, start: 0, key: "B")
         let vc = PlayerViewController(items: [a, b], index: 0, live: true)
