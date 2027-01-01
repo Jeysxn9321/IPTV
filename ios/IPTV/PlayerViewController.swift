@@ -410,6 +410,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         pipButton.addTarget(self, action: #selector(pipTapped), for: .touchUpInside)
         controls.addSubview(pipButton)
         closeButton.setImage(symbol("xmark"), for: .normal)
+        closeButton.accessibilityLabel = "Close"
         closeButton.addTarget(self, action: #selector(closeTapped), for: .touchUpInside)
         audioButton.setImage(symbol("waveform"), for: .normal)
         audioButton.showsMenuAsPrimaryAction = true
@@ -530,6 +531,9 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         // Without the speed button the sound and subtitle buttons sit next to Fit.
         let subtitleTrailing = live ? fitButton.leadingAnchor : speedButton.leadingAnchor
         let g = controls.safeAreaLayoutGuide
+        // gives way first: in a narrow window the (hidden) title must not squeeze the buttons
+        let titleLead = titleLabel.leadingAnchor.constraint(equalTo: closeButton.trailingAnchor, constant: 56)
+        titleLead.priority = .defaultLow
         pipBeside = [pipButton.centerYAnchor.constraint(equalTo: closeButton.centerYAnchor),
                      pipButton.leadingAnchor.constraint(equalTo: closeButton.trailingAnchor, constant: 4)]
         pipBelow = [pipButton.topAnchor.constraint(equalTo: closeButton.bottomAnchor, constant: 10),
@@ -548,7 +552,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
             subtitleButton.heightAnchor.constraint(equalToConstant: 44),
             audioButton.centerYAnchor.constraint(equalTo: closeButton.centerYAnchor), audioButton.trailingAnchor.constraint(equalTo: subtitleButton.leadingAnchor, constant: -4),
             audioButton.heightAnchor.constraint(equalToConstant: 44),
-            titleLabel.centerYAnchor.constraint(equalTo: closeButton.centerYAnchor), titleLabel.leadingAnchor.constraint(equalTo: closeButton.trailingAnchor, constant: 56),
+            titleLabel.centerYAnchor.constraint(equalTo: closeButton.centerYAnchor), titleLead,
             listButton.centerYAnchor.constraint(equalTo: closeButton.centerYAnchor), listButton.trailingAnchor.constraint(equalTo: audioButton.leadingAnchor, constant: -4),
             listButton.heightAnchor.constraint(equalToConstant: 44),
             infoButton.centerYAnchor.constraint(equalTo: closeButton.centerYAnchor), infoButton.trailingAnchor.constraint(equalTo: listButton.leadingAnchor, constant: -4),

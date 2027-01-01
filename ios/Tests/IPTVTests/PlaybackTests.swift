@@ -104,6 +104,8 @@ final class PlaybackTests: XCTestCase {
         try await wait("the player closes") { self.window.rootViewController!.presentedViewController == nil }
     }
 
+    private func buttonsAll(_ v: UIView) -> [UIButton] { v.subviews.flatMap { ($0 as? UIButton).map { [$0] } ?? buttonsAll($0) } }
+
     /// Split View: in a narrow window no button of the top row covers another or leaves the window.
     func testButtonsFitInNarrowWindows() async throws {
         for live in [false, true] {
@@ -114,10 +116,11 @@ final class PlaybackTests: XCTestCase {
                 vc.programmePanel = { _ in UIViewController() }
                 window.rootViewController = vc
                 vc.view.frame = CGRect(x: 0, y: 0, width: width, height: 700)
+                buttonsAll(vc.view).first { $0.accessibilityLabel == "Picture in Picture" }?.isHidden = false
                 vc.view.setNeedsLayout(); vc.view.layoutIfNeeded()
                 vc.view.setNeedsLayout(); vc.view.layoutIfNeeded()
-                func buttons(_ v: UIView) -> [UIButton] { v.subviews.flatMap { ($0 as? UIButton).map { [$0] } ?? buttons($0) } }
-                let all = buttons(vc.view).filter { !$0.isHidden && $0.superview?.isHidden == false }
+                func shown(_ v: UIView) -> Bool { !v.isHidden && v.alpha > 0.1 && (v === vc.view || v.superview.map(shown) == true) }
+                let all = buttonsAll(vc.view).filter(shown)
                     .map { ($0.accessibilityLabel ?? "?", $0.convert($0.bounds, to: vc.view)) }.filter { $0.1.minY < 220 }
                 for (i, a) in all.enumerated() {
                     XCTAssertTrue(a.1.minX >= 0 && a.1.maxX <= width, "\(a) leaves a window of \(width)")
