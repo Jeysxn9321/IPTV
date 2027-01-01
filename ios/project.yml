@@ -54,6 +54,11 @@ targets:
           - _googlecast._tcp
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true      # providers serve their lists and streams over plain http
+    entitlements:
+      path: IPTV/IPTV.entitlements
+      properties:
+        # iCloud's key-value store: favorites, recent channels and watch positions (see CloudSync.swift)
+        com.apple.developer.ubiquity-kvstore-identifier: "$(TeamIdentifierPrefix)app.atrium.iptv.6FY8VR5P7D"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.atrium.iptv.6FY8VR5P7D
