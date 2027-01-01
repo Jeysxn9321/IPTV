@@ -32,4 +32,4 @@ for T in "$@"; do     # T: one test, or several joined with + (run in the same a
   sleep 2; kill -9 $X 2>/dev/null; pkill -9 xcodebuild; pkill -9 -f "IPTV.app/IPTV"
   grep -E "error:|PLAYBACK|Playback.*(passed|failed)|did not open" "$L" | grep -v libvlc | awk '!x[$0]++' | cut -c1-500
 done
-limit 60 xcrun simctl shutdown "$UDID"; date; exit 0
+limit 30 xcrun simctl shutdown "$UDID" > /dev/null 2>&1; pkill -9 -f CoreSimulator; date; exit 0

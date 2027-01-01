@@ -7,10 +7,10 @@ permissions:
 jobs:
   check:
     runs-on: xcode-27
-    timeout-minutes: 25
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
         with:
           path: ios/Vendor
           key: vlckit-${{ hashFiles('ios/fetch-vlc.sh') }}
