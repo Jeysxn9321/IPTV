@@ -134,7 +134,7 @@ enum Player {
     /// The item of an episode, titled "<series> · S2 E5", with the series and place kept for the "Continue" row.
     static func episodeItem(_ episode: Episode, of series: VodItem, start: Double, library: Library) -> PlayItem? {
         guard let url = library.url(forEpisode: episode) else { return nil }
-        let title = "\(series.name) · S\(episode.season) E\(episode.number)"
+        let title = String(localized: "\(series.name) · S\(episode.season) E\(episode.number)")
         return PlayItem(url: url, title: title, number: 0, start: start, key: "e:" + episode.id,
                         seriesID: series.id, seriesTitle: series.name, season: episode.season, episode: episode.number)
     }

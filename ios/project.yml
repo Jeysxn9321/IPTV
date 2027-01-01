@@ -4,6 +4,7 @@ options:
   deploymentTarget:
     iOS: "17.0"
   createIntermediateGroups: true
+  developmentLanguage: en
 settings:
   base:
     SWIFT_VERSION: "5.0"
@@ -21,6 +22,8 @@ targets:
       path: IPTV/Info.plist
       properties:
         CFBundleDisplayName: IPTV
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, fr]   # the texts are in Localizable.xcstrings
         CFBundleShortVersionString: "1.0"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         ITSAppUsesNonExemptEncryption: false

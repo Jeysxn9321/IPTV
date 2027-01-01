@@ -91,7 +91,7 @@ struct HomeView: View {
         .sheet(isPresented: $settings) { SettingsView().environment(library) }
     }
 
-    private func tab<C: View>(_ title: String, _ icon: String, filters: Bool, @ViewBuilder _ content: () -> C) -> some View {
+    private func tab<C: View>(_ title: LocalizedStringKey, _ icon: String, filters: Bool, @ViewBuilder _ content: () -> C) -> some View {
         NavigationStack {
             content()
                 .background(Color.page)

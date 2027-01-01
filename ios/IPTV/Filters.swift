@@ -118,9 +118,9 @@ enum FilterKind: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .country: return "Country"
-        case .language: return "Language"
-        case .category: return "Category"
+        case .country: return String(localized: "Country")
+        case .language: return String(localized: "Language")
+        case .category: return String(localized: "Category")
         }
     }
 }
@@ -257,7 +257,7 @@ struct FilterMenus: View {
     @ViewBuilder
     private func items(_ kind: FilterKind) -> some View {
         let current = library.picked(kind)
-        Button { library.pick(kind, "") } label: { check("All", on: current.isEmpty) }
+        Button { library.pick(kind, "") } label: { check(String(localized: "All"), on: current.isEmpty) }
         ForEach(library.values(kind), id: \.self) { v in
             Button { library.pick(kind, v) } label: { check(v, on: v.caseInsensitiveCompare(current) == .orderedSame) }
         }
