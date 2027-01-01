@@ -1,0 +1,34 @@
+name: check
+on:
+  push:
+    branches: [next]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: xcode-27
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: ios/Vendor
+          key: vlckit-${{ hashFiles('ios/fetch-vlc.sh') }}
+      - name: Check
+        timeout-minutes: 30
+        run: |
+          brew install xcodegen 2>&1 | tail -1
+          cd ios
+          ./fetch-vlc.sh | tail -2
+          xcodegen generate | tail -1
+          C="CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="
+          for EXTRA in normal; do
+            FLAGS=""; [ "$EXTRA" = normal ] || FLAGS="SWIFT_ACTIVE_COMPILATION_CONDITIONS=$EXTRA"
+            xcodebuild -project IPTV.xcodeproj -scheme IPTV -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath /tmp/dd $C $FLAGS build > /tmp/b.txt 2>&1 \
+              && echo "BUILD OK $EXTRA" || { echo "BUILD FAILED $EXTRA"; grep -E "error:" /tmp/b.txt | sort -u | head -60; }
+          done
+          grep "warning:" /tmp/b.txt | grep -v VLCKit | sort -u | head -15
+          find /tmp/dd/Build/Products/Release-iphoneos -maxdepth 4 \( -name "fr.lproj" -o -name "index.html" -o -name "*.xcprivacy" \) | grep -v VLCKit
+          UDID=$(xcrun simctl list devices available | grep -m1 -E "iPhone" | grep -oE '[0-9A-F-]{36}')
+          xcodebuild test -project IPTV.xcodeproj -scheme IPTV -destination "id=$UDID" -parallel-testing-enabled NO -collect-test-diagnostics never CODE_SIGNING_ALLOWED=NO > /tmp/t.txt 2>&1 || true
+          grep -E "error:|Test Case .*failed|Executed|TEST (SUCC|FAIL)" /tmp/t.txt | grep -v libvlc | sort -u | head -60
