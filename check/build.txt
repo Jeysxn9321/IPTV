@@ -1,0 +1,505 @@
+Command line invocation:
+    /Applications/Xcode_27.1.app/Contents/Developer/usr/bin/xcodebuild -project IPTV.xcodeproj -scheme IPTV -configuration Release -sdk iphoneos -destination generic/platform=iOS CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= build
+
+Build settings from command line:
+    CODE_SIGN_IDENTITY = 
+    CODE_SIGNING_ALLOWED = NO
+    CODE_SIGNING_REQUIRED = NO
+    SDKROOT = iphoneos27.1
+
+note: Using codesigning identity override: 
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+    Target 'IPTV' in project 'IPTV' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_27.1.app/Contents/Developer/usr/bin/actool --print-asset-tag-combinations --output-format xml1 /Users/runner/work/IPTV/IPTV/ios/IPTV/Assets.xcassets
+
+ExecuteExternalTool /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.1.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_27.1.app/Contents/Developer/usr/bin/actool --version --output-format xml1
+
+ExecuteExternalTool /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 8a0642b385ad002cd19f8da43c774621
+Build description path: /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/XCBuildData/8a0642b385ad002cd19f8da43c774621.xcbuilddata
+CreateBuildDirectory /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules
+    cd /Users/runner/work/IPTV/IPTV/ios/IPTV.xcodeproj
+    builtin-create-build-directory /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex
+    cd /Users/runner/work/IPTV/IPTV/ios/IPTV.xcodeproj
+    builtin-create-build-directory /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex
+
+CreateBuildDirectory /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products
+    cd /Users/runner/work/IPTV/IPTV/ios/IPTV.xcodeproj
+    builtin-create-build-directory /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products
+
+CreateBuildDirectory /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex
+    cd /Users/runner/work/IPTV/IPTV/ios/IPTV.xcodeproj
+    builtin-create-build-directory /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex
+
+CreateBuildDirectory /Users/runner/Library/Developer/Xcode/DerivedData/CompilationCache.noindex
+    cd /Users/runner/work/IPTV/IPTV/ios/IPTV.xcodeproj
+    builtin-create-build-directory /Users/runner/Library/Developer/Xcode/DerivedData/CompilationCache.noindex
+
+ClangStatCache /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.1.sdk /Users/runner/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphoneos27.1-24A94232-e829b21a6f8c9b70876ba0858053c0442866d66f27be705873c55a4609c58824.sdkstatcache
+    cd /Users/runner/work/IPTV/IPTV/ios/IPTV.xcodeproj
+    /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.1.sdk -o /Users/runner/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphoneos27.1-24A94232-e829b21a6f8c9b70876ba0858053c0442866d66f27be705873c55a4609c58824.sdkstatcache
+
+CreateBuildDirectory /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos
+    cd /Users/runner/work/IPTV/IPTV/ios/IPTV.xcodeproj
+    builtin-create-build-directory /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos
+
+CreateBuildDirectory /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+    cd /Users/runner/work/IPTV/IPTV/ios/IPTV.xcodeproj
+    builtin-create-build-directory /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV-1e1fb298ce6bf24a3074ca23e52cd4dc-VFS-iphoneos/all-product-headers.yaml
+    cd /Users/runner/work/IPTV/IPTV/ios/IPTV.xcodeproj
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV-1e1fb298ce6bf24a3074ca23e52cd4dc-VFS-iphoneos/all-product-headers.yaml
+
+CreateBuildDirectory /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/PrecompiledHeaders
+    cd /Users/runner/work/IPTV/IPTV/ios/IPTV.xcodeproj
+    builtin-create-build-directory /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/PrecompiledHeaders
+
+ProcessXCFramework /Users/runner/work/IPTV/IPTV/ios/Vendor/VLCKit.xcframework /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/VLCKit.framework ios
+    cd /Users/runner/work/IPTV/IPTV/ios/IPTV.xcodeproj
+    builtin-process-xcframework --xcframework /Users/runner/work/IPTV/IPTV/ios/Vendor/VLCKit.xcframework --platform ios --target-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos
+
+CreateBuildDirectory /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/ExplicitPrecompiledModules
+    cd /Users/runner/work/IPTV/IPTV/ios/IPTV.xcodeproj
+    builtin-create-build-directory /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos
+    cd /Users/runner/work/IPTV/IPTV/ios/IPTV.xcodeproj
+    builtin-create-build-directory /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV.SwiftFileList (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV_const_extract_protocols.json (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV.SwiftConstValuesFileList (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV.LinkFileList (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV-OutputFileMap.json (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/IPTV.hmap (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/IPTV.hmap
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/IPTV.DependencyStaticMetadataFileList (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/IPTV.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/IPTV.DependencyMetadataFileList (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/IPTV.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/IPTV-project-headers.hmap (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/IPTV-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/IPTV-own-target-headers.hmap (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/IPTV-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/IPTV-generated-files.hmap (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/IPTV-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/IPTV-all-target-headers.hmap (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/IPTV-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/IPTV-all-non-framework-target-headers.hmap (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    write-file /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/IPTV-all-non-framework-target-headers.hmap
+
+MkDir /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app/Frameworks (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    /bin/mkdir -p /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app/Frameworks
+
+MkDir /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    /bin/mkdir -p /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app
+
+MkDir /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/assetcatalog_output/unthinned (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    /bin/mkdir -p /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/assetcatalog_output/unthinned
+
+MkDir /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/assetcatalog_output/thinned (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    /bin/mkdir -p /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/assetcatalog_output/thinned
+
+GenerateAssetSymbols /Users/runner/work/IPTV/IPTV/ios/IPTV/Assets.xcassets (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    /Applications/Xcode_27.1.app/Contents/Developer/usr/bin/actool /Users/runner/work/IPTV/IPTV/ios/IPTV/Assets.xcassets --compile /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/assetcatalog_dependencies --output-partial-info-plist /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/assetcatalog_generated_info.plist --app-icon AppIcon --compress-pngs --enable-on-demand-resources YES --development-region en --target-device iphone --target-device ipad --minimum-deployment-target 17.0 --platform iphoneos --bundle-identifier app.atrium.iptv.6FY8VR5P7D --generate-swift-asset-symbol-extensions NO --generate-swift-asset-symbols /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/DerivedSources/GeneratedAssetSymbols.swift --generate-objc-asset-symbols /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/DerivedSources/GeneratedAssetSymbols.h --generate-asset-symbol-index /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/* com.apple.actool.compilation-results */
+/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/DerivedSources/GeneratedAssetSymbols.h
+/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/DerivedSources/GeneratedAssetSymbols.swift
+
+
+CompileAssetCatalogVariant thinned /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app /Users/runner/work/IPTV/IPTV/ios/IPTV/Assets.xcassets (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    /Applications/Xcode_27.1.app/Contents/Developer/usr/bin/actool /Users/runner/work/IPTV/IPTV/ios/IPTV/Assets.xcassets --compile /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/assetcatalog_output/thinned --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/assetcatalog_dependencies_thinned --output-partial-info-plist /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/assetcatalog_generated_info.plist_thinned --app-icon AppIcon --compress-pngs --enable-on-demand-resources YES --development-region en --target-device iphone --target-device ipad --minimum-deployment-target 17.0 --platform iphoneos
+/* com.apple.actool.compilation-results */
+/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/assetcatalog_generated_info.plist_thinned
+/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/assetcatalog_output/thinned/AppIcon60x60@2x.png
+/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/assetcatalog_output/thinned/AppIcon76x76@2x~ipad.png
+/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/assetcatalog_output/thinned/Assets.car
+
+
+SwiftDriver IPTV normal arm64 com.apple.xcode.tools.swift.compiler (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    builtin-SwiftDriver -- /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name IPTV -O -whole-module-optimization @/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.1.sdk -target arm64-apple-ios17.0 -g -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -swift-version 5 -I /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos -F /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos -F Vendor -c -num-threads 3 -Xcc -ivfsstatcache -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphoneos27.1-24A94232-e829b21a6f8c9b70876ba0858053c0442866d66f27be705873c55a4609c58824.sdkstatcache -output-file-map /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/IPTV-generated-files.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/IPTV-own-target-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/IPTV-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/IPTV-project-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/include -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/DerivedSources/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV-Swift.h -working-directory /Users/runner/work/IPTV/IPTV/ios -no-emit-module-separately-wmo
+
+LinkAssetCatalog /Users/runner/work/IPTV/IPTV/ios/IPTV/Assets.xcassets (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    builtin-linkAssetCatalog --thinned /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/assetcatalog_output/thinned --thinned-dependencies /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/assetcatalog_dependencies_thinned --thinned-info-plist-content /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/assetcatalog_generated_info.plist_thinned --unthinned /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/assetcatalog_output/unthinned --unthinned-dependencies /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/assetcatalog_dependencies_unthinned --unthinned-info-plist-content /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/assetcatalog_generated_info.plist_unthinned --output /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app --plist-output /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/assetcatalog_generated_info.plist
+note: Emplaced /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app/AppIcon60x60@2x.png (in target 'IPTV' from project 'IPTV')
+note: Emplaced /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app/Assets.car (in target 'IPTV' from project 'IPTV')
+note: Emplaced /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app/AppIcon76x76@2x~ipad.png (in target 'IPTV' from project 'IPTV')
+
+SwiftDriver\ Compilation IPTV normal arm64 com.apple.xcode.tools.swift.compiler (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    builtin-Swift-Compilation -- /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name IPTV -O -whole-module-optimization @/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.1.sdk -target arm64-apple-ios17.0 -g -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -swift-version 5 -I /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos -F /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos -F Vendor -c -num-threads 3 -Xcc -ivfsstatcache -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphoneos27.1-24A94232-e829b21a6f8c9b70876ba0858053c0442866d66f27be705873c55a4609c58824.sdkstatcache -output-file-map /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/IPTV-generated-files.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/IPTV-own-target-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/IPTV-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/IPTV-project-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/include -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/DerivedSources/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV-Swift.h -working-directory /Users/runner/work/IPTV/IPTV/ios -no-emit-module-separately-wmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_SwiftConcurrencyShims-CFQ60CBWYFUW5WLAHS8A06WZ8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/DeveloperToolsSupport-CCAAHZLNEQ78XZS3WUMJMMY6O.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_Builtin_stdbool-B0E27OZZPFVMMYL86XYM6OEXA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/ptrcheck-73BRW4W65CEW8FYF2NDBNSIYF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/SwiftShims-3FGGMAEIWAAPFUD0EBPYNZQ5M.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_Builtin_stdarg-90JX56PAD888CPK91RW7M751W.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_Builtin_float-Q5QDOO2G0B1LRZMLI9KPQRIX.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_AvailabilityInternal-62CWL1726TIVPGNX85HSK5RZM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_Builtin_stddef-14IXTP52AJE4GT6JYMMS8GAA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/ptrauth-855SRFVYQ6IBGN9LTRM9X0DOH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_DarwinFoundation1-7DHNX3T7HMUGQWD5PHIPMRT9U.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_DarwinFoundation2-ANIXCMXNKS04UGLXJINCQXMYC.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_Builtin_limits-6L0BIYMK1H2TB47RB8OJE96TB.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_Builtin_stdint-770P6XYIHOKRIN7U81CSNWLB7.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/string_h-854LZ6H0X1P36SZH796W7SIRH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/sys_types-62PRSM2XSV550JG2U8SC77AD4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_Builtin_tgmath-F2J1U70HCR9IGV68MW6R00TTP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_Builtin_intrinsics-1XLZV1JPJSKGNS1EV9X3X8OD4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_DarwinFoundation3-EDZUYSTO42BGUKB9S2ZF6W73G.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_Builtin_stdatomic-3MW1VF9CBC9UYRA1L0I7O4WM9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_Builtin_inttypes-34J1UF2OS8R6GE9GJRUH01PYG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/Darwin-47PGRV93S9KOHRP2XH4B6UOFH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/simd-4A1GPXQ59OLIGMMMRZHD4JWC7.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/ObjectiveC-7PGBUQUPYLGTGL7HH8XOSTV7I.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/MachO-5Z2CHO5E39143RN1L65JGA6AR.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/os_object-2KUK91B1RGHHZITYKPO40RN32.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/os_workgroup-EKQZ4N5LC88JQF2APPNYFYFUU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/Spatial-DXPRMPXYSP34Z33BMD0FT82QH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/Dispatch-3N800GFC6V8I3XM9KOGQD3DQ1.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreFoundation-3CSWALSALAHO1G0BIRD4YU1GJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/dnssd-EHC6SXHTBEEUDEZLDHKB4GG54.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/XPC-1EIQIZP6DYHLFXZIWCT9DB795.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreAudioTypes-579485CKCA6EPQJ8DFQ3BIG1E.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CFNetwork-HRVNTPBFDEAL84MVL4B8FZJG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/Security-AAZK7TZLDWYVQKOHQO5IDAOO5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/os-57NY1QAZ20TJZORXD2XDV3ML9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreAudio-97V92B1GMK7QUB71OVPCUNSHJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreGraphics-TA85VXKDVWP2A71LLJLYEEWZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/Foundation-1B5L1WY3WROMHJWS8U5GKTG5G.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/ImageIO-1Z9UQMC1DJNOINALGQBA6QAEU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreText-6C6PHHTYO5ZGHLN7JYVGQQPGN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreData-CDNC8M5CEPW9DT98T3TQDKA4D.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/UniformTypeIdentifiers-DGXZLZ41ELMSGGOM4RWXS5B3G.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/UserNotifications-4SOZ6JK47DNIOEN9RRSBLTTYV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/Network-AH062ILR8VQGP9PUSBEA9HTX1.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/UIUtilities-8PHEG21P01AXU9HZK11ZRNQPP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/FileProvider-72RIYJ12SUTUYJVK7L4GPY40K.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreTransferable-18SCODN5QN5Z6HQ8NQ2E325WC.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/IOSurface-ER0BLLO7EDBNIF1C6R1XKD9E8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/AVRouting-1RG3R1RUQVO1KGWJ9HSMYE4N8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_LocationEssentials-EAR4RYP1P9VLDDYTV0KFUKQ3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreMIDI-6QE9UN4IV3Z0JQMQ4WDG320GE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/OpenGLES-8VD4N1RQSP474UNNQ9G8MUTEO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/DataDetection-3ARQYZN9AR33FOG5ZJ0GO9KT7.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreLocation-CIFM9N10HTFLKDB55Z9LJE7QZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/Accessibility-9DCHZ1EFQH3UQVKYD54AMD02U.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/OSLog-CUPXVGJLHFA79RQL86ZEVLHHA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/Symbols-CB8E4WPWL7RZPL10B8Z94ZJFE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/Metal-D3FV29DCKTA20EPXPGSCZWQPV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/AudioToolbox-1PP6NP994A5VRM1KT0KERLQ6W.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreMotion-1NVB4Z57VAT9JNZGMCE3EJ566.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreVideo-CWS1V0S456HSLMM90TF5GPSOD.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreImage-8EVK57C80O51WFRSMHJIFWVUI.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreMedia-2IGCJG21NQ4AO2214Q12017X4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/QuartzCore-DC64K0AD1HKQLH104PEOLAEAW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/SwiftUICore-3CNN8YJ3QR1ELKHBHMFIM19KN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/UIKit-A6Y1ZPSP553PRQR92JHKYGXRD.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/VideoToolbox-F6OHTXUJQR7UTUU6NUF3ILPC.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/MediaToolbox-Q6DFIYTV4DFKOO06CMA4U8LE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/AVFAudio-6MEKNXC7V4PB6FAHRCY8K4NGQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/AVFoundation-5VKWKVYDRFBOVN5WXTD5B8UOP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/VLCKit-5IGBQ9YMB2QXR5I7RI52DZ01I.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/AVKit-6569652ZW177JTUALR2GYM5MG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/MediaPlayer-B185POVK1MR8JPJQQQNYCMYK7.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/SwiftUI-DV28E4O6ERNXEZ72RGY180G78.pcm
+
+SwiftCompile normal arm64 Compiling\ App.swift,\ ChannelPanel.swift,\ ExternalSceneDelegate.swift,\ Filters.swift,\ Guide.swift,\ GuideView.swift,\ HomeView.swift,\ Library.swift,\ LivePreview.swift,\ LoginView.swift,\ Logos.swift,\ Model.swift,\ Phase2.swift,\ PlayerViewController.swift,\ SeriesView.swift,\ VLCEngine.swift,\ GeneratedAssetSymbols.swift /Users/runner/work/IPTV/IPTV/ios/IPTV/App.swift /Users/runner/work/IPTV/IPTV/ios/IPTV/ChannelPanel.swift /Users/runner/work/IPTV/IPTV/ios/IPTV/ExternalSceneDelegate.swift /Users/runner/work/IPTV/IPTV/ios/IPTV/Filters.swift /Users/runner/work/IPTV/IPTV/ios/IPTV/Guide.swift /Users/runner/work/IPTV/IPTV/ios/IPTV/GuideView.swift /Users/runner/work/IPTV/IPTV/ios/IPTV/HomeView.swift /Users/runner/work/IPTV/IPTV/ios/IPTV/Library.swift /Users/runner/work/IPTV/IPTV/ios/IPTV/LivePreview.swift /Users/runner/work/IPTV/IPTV/ios/IPTV/LoginView.swift /Users/runner/work/IPTV/IPTV/ios/IPTV/Logos.swift /Users/runner/work/IPTV/IPTV/ios/IPTV/Model.swift /Users/runner/work/IPTV/IPTV/ios/IPTV/Phase2.swift /Users/runner/work/IPTV/IPTV/ios/IPTV/PlayerViewController.swift /Users/runner/work/IPTV/IPTV/ios/IPTV/SeriesView.swift /Users/runner/work/IPTV/IPTV/ios/IPTV/VLCEngine.swift /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/DerivedSources/GeneratedAssetSymbols.swift /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/CoreText.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/Spatial.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/Metal.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/Darwin.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/Accessibility.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/CoreVideo.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/FileProvider.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/simd.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/MediaPlayer.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/DataDetection.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/Foundation.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/AudioToolbox.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/CoreGraphics.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/AVFoundation.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/DeveloperToolsSupport.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/_Concurrency.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/VideoToolbox.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/Swift.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/Symbols.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/CoreFoundation.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/QuartzCore.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/Observation.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/CoreMotion.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/_DarwinFoundation2.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/CoreTransferable.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/_DarwinFoundation3.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/OSLog.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/XPC.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/SwiftUI.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/_Builtin_float.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/os.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/_StringProcessing.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/UIKit.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/MediaToolbox.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/TipKit.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/CoreData.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/ObjectiveC.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/AVKit.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/CoreAudio.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/ImageIO.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/CoreImage.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/UniformTypeIdentifiers.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/System.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/SwiftUICore.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/AVFAudio.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/_DarwinFoundation1.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/CoreLocation.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/Dispatch.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/Combine.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/CoreMedia.swiftmodule/arm64e-apple-ios.swiftmodule /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos/prebuilt-modules/27.1/CoreMIDI.swiftmodule/arm64e-apple-ios.swiftmodule /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/UIKit-A6Y1ZPSP553PRQR92JHKYGXRD.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/OSLog-CUPXVGJLHFA79RQL86ZEVLHHA.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/UIUtilities-8PHEG21P01AXU9HZK11ZRNQPP.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/DataDetection-3ARQYZN9AR33FOG5ZJ0GO9KT7.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/AudioToolbox-1PP6NP994A5VRM1KT0KERLQ6W.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/Foundation-1B5L1WY3WROMHJWS8U5GKTG5G.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/os-57NY1QAZ20TJZORXD2XDV3ML9.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/ptrauth-855SRFVYQ6IBGN9LTRM9X0DOH.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/Metal-D3FV29DCKTA20EPXPGSCZWQPV.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreData-CDNC8M5CEPW9DT98T3TQDKA4D.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreAudioTypes-579485CKCA6EPQJ8DFQ3BIG1E.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/sys_types-62PRSM2XSV550JG2U8SC77AD4.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/Network-AH062ILR8VQGP9PUSBEA9HTX1.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/QuartzCore-DC64K0AD1HKQLH104PEOLAEAW.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/SwiftUICore-3CNN8YJ3QR1ELKHBHMFIM19KN.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreMIDI-6QE9UN4IV3Z0JQMQ4WDG320GE.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_Builtin_stdbool-B0E27OZZPFVMMYL86XYM6OEXA.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/Dispatch-3N800GFC6V8I3XM9KOGQD3DQ1.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CFNetwork-HRVNTPBFDEAL84MVL4B8FZJG.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/string_h-854LZ6H0X1P36SZH796W7SIRH.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_Builtin_limits-6L0BIYMK1H2TB47RB8OJE96TB.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreImage-8EVK57C80O51WFRSMHJIFWVUI.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/ImageIO-1Z9UQMC1DJNOINALGQBA6QAEU.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_Builtin_tgmath-F2J1U70HCR9IGV68MW6R00TTP.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_Builtin_stdarg-90JX56PAD888CPK91RW7M751W.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/UserNotifications-4SOZ6JK47DNIOEN9RRSBLTTYV.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/AVFoundation-5VKWKVYDRFBOVN5WXTD5B8UOP.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/ptrcheck-73BRW4W65CEW8FYF2NDBNSIYF.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/AVKit-6569652ZW177JTUALR2GYM5MG.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/IOSurface-ER0BLLO7EDBNIF1C6R1XKD9E8.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/FileProvider-72RIYJ12SUTUYJVK7L4GPY40K.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/Security-AAZK7TZLDWYVQKOHQO5IDAOO5.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_Builtin_stdatomic-3MW1VF9CBC9UYRA1L0I7O4WM9.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_DarwinFoundation1-7DHNX3T7HMUGQWD5PHIPMRT9U.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreText-6C6PHHTYO5ZGHLN7JYVGQQPGN.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_LocationEssentials-EAR4RYP1P9VLDDYTV0KFUKQ3.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/DeveloperToolsSupport-CCAAHZLNEQ78XZS3WUMJMMY6O.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/simd-4A1GPXQ59OLIGMMMRZHD4JWC7.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/dnssd-EHC6SXHTBEEUDEZLDHKB4GG54.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_SwiftConcurrencyShims-CFQ60CBWYFUW5WLAHS8A06WZ8.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreGraphics-TA85VXKDVWP2A71LLJLYEEWZ.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/Symbols-CB8E4WPWL7RZPL10B8Z94ZJFE.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/VideoToolbox-F6OHTXUJQR7UTUU6NUF3ILPC.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_DarwinFoundation3-EDZUYSTO42BGUKB9S2ZF6W73G.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/MachO-5Z2CHO5E39143RN1L65JGA6AR.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_DarwinFoundation2-ANIXCMXNKS04UGLXJINCQXMYC.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_Builtin_stddef-14IXTP52AJE4GT6JYMMS8GAA.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/OpenGLES-8VD4N1RQSP474UNNQ9G8MUTEO.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreLocation-CIFM9N10HTFLKDB55Z9LJE7QZ.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/MediaPlayer-B185POVK1MR8JPJQQQNYCMYK7.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/AVRouting-1RG3R1RUQVO1KGWJ9HSMYE4N8.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_Builtin_inttypes-34J1UF2OS8R6GE9GJRUH01PYG.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/SwiftUI-DV28E4O6ERNXEZ72RGY180G78.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/os_workgroup-EKQZ4N5LC88JQF2APPNYFYFUU.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/os_object-2KUK91B1RGHHZITYKPO40RN32.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreMedia-2IGCJG21NQ4AO2214Q12017X4.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/ObjectiveC-7PGBUQUPYLGTGL7HH8XOSTV7I.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/UniformTypeIdentifiers-DGXZLZ41ELMSGGOM4RWXS5B3G.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_Builtin_stdint-770P6XYIHOKRIN7U81CSNWLB7.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/Spatial-DXPRMPXYSP34Z33BMD0FT82QH.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/AVFAudio-6MEKNXC7V4PB6FAHRCY8K4NGQ.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreTransferable-18SCODN5QN5Z6HQ8NQ2E325WC.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/Darwin-47PGRV93S9KOHRP2XH4B6UOFH.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_Builtin_intrinsics-1XLZV1JPJSKGNS1EV9X3X8OD4.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreAudio-97V92B1GMK7QUB71OVPCUNSHJ.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_AvailabilityInternal-62CWL1726TIVPGNX85HSK5RZM.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreFoundation-3CSWALSALAHO1G0BIRD4YU1GJ.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreVideo-CWS1V0S456HSLMM90TF5GPSOD.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/CoreMotion-1NVB4Z57VAT9JNZGMCE3EJ566.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/_Builtin_float-Q5QDOO2G0B1LRZMLI9KPQRIX.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/XPC-1EIQIZP6DYHLFXZIWCT9DB795.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/Accessibility-9DCHZ1EFQH3UQVKYD54AMD02U.pcm /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/VLCKit-5IGBQ9YMB2QXR5I7RI52DZ01I.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/MediaToolbox-Q6DFIYTV4DFKOO06CMA4U8LE.pcm /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules/SwiftShims-3FGGMAEIWAAPFUD0EBPYNZQ5M.pcm /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV-dependencies-1.json (in target 'IPTV' from project 'IPTV')
+
+SwiftCompile normal arm64 (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    
+
+/Users/runner/work/IPTV/IPTV/ios/IPTV/PlayerViewController.swift:852:21: warning: 'showsRouteButton' was deprecated in iOS 13.0: Use AVRoutePickerView instead. [#DeprecatedDeclaration]
+ 850 |         tableBrightness.addTarget(self, action: #selector(tableBrightnessChanged), for: .valueChanged)
+ 851 |         tableVolume.showsVolumeSlider = true
+ 852 |         tableVolume.showsRouteButton = false
+     |                     `- warning: 'showsRouteButton' was deprecated in iOS 13.0: Use AVRoutePickerView instead. [#DeprecatedDeclaration]
+ 853 |         tableVolume.tintColor = .white
+ 854 |         tableVolume.accessibilityLabel = "System volume"
+
+/Users/runner/work/IPTV/IPTV/ios/IPTV/PlayerViewController.swift:1564:83: warning: conditional cast from '[String]' to '[String]' always succeeds
+1562 | 
+1563 |     private func pickLanguage() {
+1564 |         guard !pickedAudio, !language.isEmpty, let names = player.audioTrackNames as? [String], let ids = player.audioTrackIndexes as? [NSNumber], names.count == ids.count, names.count > 1 else { return }
+     |                                                                                   `- warning: conditional cast from '[String]' to '[String]' always succeeds
+1565 |         pickedAudio = true
+1566 |         let wanted: [String]
+
+/Users/runner/work/IPTV/IPTV/ios/IPTV/PlayerViewController.swift:1564:132: warning: conditional cast from '[NSNumber]' to '[NSNumber]' always succeeds
+1562 | 
+1563 |     private func pickLanguage() {
+1564 |         guard !pickedAudio, !language.isEmpty, let names = player.audioTrackNames as? [String], let ids = player.audioTrackIndexes as? [NSNumber], names.count == ids.count, names.count > 1 else { return }
+     |                                                                                                                                    `- warning: conditional cast from '[NSNumber]' to '[NSNumber]' always succeeds
+1565 |         pickedAudio = true
+1566 |         let wanted: [String]
+
+/Users/runner/work/IPTV/IPTV/ios/IPTV/PlayerViewController.swift:1592:54: warning: conditional cast from '[String]' to '[String]' always succeeds
+1590 |     private func pickSubtitles() {
+1591 |         guard !pickedSubs, !subtitleLanguages.isEmpty,
+1592 |               let names = player.videoSubTitlesNames as? [String], let ids = player.videoSubTitlesIndexes as? [NSNumber],
+     |                                                      `- warning: conditional cast from '[String]' to '[String]' always succeeds
+1593 |               names.count == ids.count, names.count > 1 else { return }
+1594 |         pickedSubs = true
+
+/Users/runner/work/IPTV/IPTV/ios/IPTV/PlayerViewController.swift:1592:107: warning: conditional cast from '[NSNumber]' to '[NSNumber]' always succeeds
+1590 |     private func pickSubtitles() {
+1591 |         guard !pickedSubs, !subtitleLanguages.isEmpty,
+1592 |               let names = player.videoSubTitlesNames as? [String], let ids = player.videoSubTitlesIndexes as? [NSNumber],
+     |                                                                                                           `- warning: conditional cast from '[NSNumber]' to '[NSNumber]' always succeeds
+1593 |               names.count == ids.count, names.count > 1 else { return }
+1594 |         pickedSubs = true
+
+/Users/runner/work/IPTV/IPTV/ios/IPTV/PlayerViewController.swift:1609:47: warning: conditional cast from '[String]' to '[String]' always succeeds
+1607 |     private func rebuildMenus() {
+1608 |         var audio: [UIAction] = []
+1609 |         if let names = player.audioTrackNames as? [String], let ids = player.audioTrackIndexes as? [NSNumber], names.count == ids.count {
+     |                                               `- warning: conditional cast from '[String]' to '[String]' always succeeds
+1610 |             for (i, n) in names.enumerated() {
+1611 |                 let id = ids[i].int32Value
+
+/Users/runner/work/IPTV/IPTV/ios/IPTV/PlayerViewController.swift:1609:96: warning: conditional cast from '[NSNumber]' to '[NSNumber]' always succeeds
+1607 |     private func rebuildMenus() {
+1608 |         var audio: [UIAction] = []
+1609 |         if let names = player.audioTrackNames as? [String], let ids = player.audioTrackIndexes as? [NSNumber], names.count == ids.count {
+     |                                                                                                `- warning: conditional cast from '[NSNumber]' to '[NSNumber]' always succeeds
+1610 |             for (i, n) in names.enumerated() {
+1611 |                 let id = ids[i].int32Value
+
+/Users/runner/work/IPTV/IPTV/ios/IPTV/PlayerViewController.swift:1623:51: warning: conditional cast from '[String]' to '[String]' always succeeds
+1621 | 
+1622 |         var subs: [UIAction] = []
+1623 |         if let names = player.videoSubTitlesNames as? [String], let ids = player.videoSubTitlesIndexes as? [NSNumber], names.count == ids.count {
+     |                                                   `- warning: conditional cast from '[String]' to '[String]' always succeeds
+1624 |             for (i, n) in names.enumerated() {
+1625 |                 let id = ids[i].int32Value
+
+/Users/runner/work/IPTV/IPTV/ios/IPTV/PlayerViewController.swift:1623:104: warning: conditional cast from '[NSNumber]' to '[NSNumber]' always succeeds
+1621 | 
+1622 |         var subs: [UIAction] = []
+1623 |         if let names = player.videoSubTitlesNames as? [String], let ids = player.videoSubTitlesIndexes as? [NSNumber], names.count == ids.count {
+     |                                                                                                        `- warning: conditional cast from '[NSNumber]' to '[NSNumber]' always succeeds
+1624 |             for (i, n) in names.enumerated() {
+1625 |                 let id = ids[i].int32Value
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+SwiftDriverJobDiscovery normal arm64 Compiling App.swift, ChannelPanel.swift, ExternalSceneDelegate.swift, Filters.swift, Guide.swift, GuideView.swift, HomeView.swift, Library.swift, LivePreview.swift, LoginView.swift, Logos.swift, Model.swift, Phase2.swift, PlayerViewController.swift, SeriesView.swift, VLCEngine.swift, GeneratedAssetSymbols.swift (in target 'IPTV' from project 'IPTV')
+
+SwiftDriver\ Compilation\ Requirements IPTV normal arm64 com.apple.xcode.tools.swift.compiler (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name IPTV -O -whole-module-optimization @/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.1.sdk -target arm64-apple-ios17.0 -g -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -swift-version 5 -I /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos -F /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos -F Vendor -c -num-threads 3 -Xcc -ivfsstatcache -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphoneos27.1-24A94232-e829b21a6f8c9b70876ba0858053c0442866d66f27be705873c55a4609c58824.sdkstatcache -output-file-map /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/IPTV-generated-files.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/IPTV-own-target-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/IPTV-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/IPTV-project-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/include -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/DerivedSources/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV-Swift.h -working-directory /Users/runner/work/IPTV/IPTV/ios -no-emit-module-separately-wmo
+
+SwiftMergeGeneratedHeaders /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/DerivedSources/IPTV-Swift.h /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV-Swift.h (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV-Swift.h -o /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/DerivedSources/IPTV-Swift.h
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.swiftmodule/arm64-apple-ios.swiftdoc /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV.swiftdoc (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV.swiftdoc /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.swiftmodule/arm64-apple-ios.swiftdoc
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.swiftmodule/arm64-apple-ios.swiftmodule /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV.swiftmodule (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV.swiftmodule /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.swiftmodule/arm64-apple-ios.swiftmodule
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.swiftmodule/arm64-apple-ios.abi.json /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV.abi.json (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV.abi.json /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.swiftmodule/arm64-apple-ios.abi.json
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.swiftmodule/Project/arm64-apple-ios.swiftsourceinfo /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV.swiftsourceinfo (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV.swiftsourceinfo /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.swiftmodule/Project/arm64-apple-ios.swiftsourceinfo
+
+Ld /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app/IPTV normal (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0 -isysroot /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.1.sdk -Os -Xlinker -no_warn_duplicate_libraries -L/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos -L/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos -F/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos -F/Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos -FVendor -filelist /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV_lto.o -Xlinker -dependency_info -Xlinker /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV.swiftmodule -framework VLCKit -o /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app/IPTV
+
+Copy /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app/Frameworks/VLCKit.framework /Users/runner/work/IPTV/IPTV/ios/Vendor/VLCKit.xcframework/ios-arm64/VLCKit.framework (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -bitcode-strip all -bitcode-strip-tool /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip -resolve-src-symlinks -remove-static-executable /Users/runner/work/IPTV/IPTV/ios/Vendor/VLCKit.xcframework/ios-arm64/VLCKit.framework /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app/Frameworks
+/Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip /Users/runner/work/IPTV/IPTV/ios/Vendor/VLCKit.xcframework/ios-arm64/VLCKit.framework/VLCKit -r -o /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app/Frameworks/VLCKit.framework/VLCKit
+ProcessInfoPlistFile /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app/Info.plist /Users/runner/work/IPTV/IPTV/ios/IPTV/Info.plist (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    builtin-infoPlistUtility /Users/runner/work/IPTV/IPTV/ios/IPTV/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app/PkgInfo -expandbuildsettings -format binary -platform iphoneos -additionalcontentfile /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/assetcatalog_generated_info.plist -scanforprivacyfile /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app/Frameworks/VLCKit.framework -requiredArchitecture arm64 -o /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app/Info.plist
+
+CopySwiftLibs /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app/IPTV --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app/Frameworks --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app/PlugIns --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app/SystemExtensions --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app/Extensions --platform iphoneos --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.1.266.1.EwhZYl/Metal.xctoolchain --toolchain /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os --back-deploy-swift-span
+Ignoring --strip-bitcode because --sign was not passed
+
+ExtractAppIntentsMetadata (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.1.266.1.EwhZYl/Metal.xctoolchain --module-name IPTV --sdk-root /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.1.sdk --xcode-version 27A9275 --platform-family iOS --deployment-target 17.0 --bundle-identifier app.atrium.iptv.6FY8VR5P7D --output /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app --target-triple arm64-apple-ios17.0 --binary-file /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app/IPTV --dependency-file /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV_dependency_info.dat --stringsdata-file /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV.SwiftFileList --metadata-file-list /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/IPTV.DependencyMetadataFileList --static-metadata-file-list /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/IPTV.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/Objects-normal/arm64/IPTV.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2027-01-01 08:30:58.348 appintentsmetadataprocessor[1858:9013] Starting appintentsmetadataprocessor export
+2027-01-01 08:30:58.356 appintentsmetadataprocessor[1858:9013] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+GenerateDSYMFile /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app.dSYM /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app/IPTV (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    export PATH\=/Applications/Xcode_27.1.app/Contents/SharedFrameworks/SwiftBuild.framework/Versions/A/PlugIns/SWBBuildService.bundle/Contents/PlugIns/SWBUniversalPlatformPlugin.bundle/Contents/Frameworks/SWBUniversalPlatform.framework/Resources:/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.1.266.1.EwhZYl/Metal.xctoolchain/usr/bin:/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.1.266.1.EwhZYl/Metal.xctoolchain/usr/local/bin:/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.1.266.1.EwhZYl/Metal.xctoolchain/usr/libexec:/Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin:/Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/local/bin:/Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/libexec:/Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneOS.platform/usr/bin:/Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneOS.platform/usr/local/bin:/Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin:/Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/local/bin:/Applications/Xcode_27.1.app/Contents/Developer/usr/bin:/Applications/Xcode_27.1.app/Contents/Developer/usr/local/bin:/opt/homebrew/opt/rustup/bin:/opt/homebrew/lib/ruby/gems/3.4.0/bin:/opt/homebrew/opt/ruby@3.4/bin:/Users/runner/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/Users/runner/.cargo/bin:/usr/local/opt/curl/bin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Users/runner/.yarn/bin:/Users/runner/Library/Android/sdk/tools:/Users/runner/Library/Android/sdk/platform-tools:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools
+    /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dsymutil /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app/IPTV -o /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app.dSYM
+
+AppIntentsSSUTraining (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app/Info.plist --temp-dir-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/ssu --bundle-id app.atrium.iptv.6FY8VR5P7D --product-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app --extracted-metadata-path /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app/Metadata.appintents --metadata-file-list /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/IPTV.build/Release-iphoneos/IPTV.build/IPTV.DependencyMetadataFileList --source-file /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app/Info.plist --archive-ssu-assets
+2027-01-01 08:30:58.394 appintentsnltrainingprocessor[1860:9017] Parsing options for appintentsnltrainingprocessor
+2027-01-01 08:30:58.395 appintentsnltrainingprocessor[1860:9017] Starting AppIntents SSU YAML Generation
+2027-01-01 08:30:58.399 appintentsnltrainingprocessor[1860:9017] No AppShortcuts found - Skipping.
+
+RegisterExecutionPolicyException /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    builtin-RegisterExecutionPolicyException /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app
+
+Validate /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    builtin-validationUtility /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app (in target 'IPTV' from project 'IPTV')
+    cd /Users/runner/work/IPTV/IPTV/ios
+    /usr/bin/touch -c /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Products/Release-iphoneos/IPTV.app
+
+PruneExplicitPrecompiledModules /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/runner/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/runner/Library/Developer/Xcode/DerivedData/IPTV-fyrzmqpnutlhemdwmbhhsyedvdnl/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+** BUILD SUCCEEDED **
+
