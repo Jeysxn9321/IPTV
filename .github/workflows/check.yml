@@ -25,17 +25,23 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > /tmp/out/build.txt 2>&1 || { grep -E "error:" /tmp/out/build.txt | sort -u | head -60 | tee /tmp/out/errors.txt; exit 1; }
           echo "BUILD OK"
       - name: Tests
-        if: hashFiles('ios/Tests/**') != ''
+        timeout-minutes: 22
         run: |
           cd ios
-          for KIND in "iPhone" "iPad"; do
+          xcodebuild build-for-testing -project IPTV.xcodeproj -scheme IPTV -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO > /tmp/out/tbuild.txt 2>&1 || { grep error: /tmp/out/tbuild.txt | sort -u | head -30; exit 1; }
+          echo "TEST BUILD OK"
+          for KIND in iPhone iPad; do
             UDID=$(xcrun simctl list devices available | grep -m1 -E "$KIND" | grep -oE '[0-9A-F-]{36}')
-            xcrun simctl boot "$UDID" || true; xcrun simctl bootstatus "$UDID" | tail -1
+            xcrun simctl boot "$UDID" || true; perl -e 'alarm 240; exec @ARGV' xcrun simctl bootstatus "$UDID" | tail -1
             mkdir -p /tmp/out/$KIND
-            ( n=0; while true; do n=$((n+1)); xcrun simctl io "$UDID" screenshot --type=jpeg /tmp/out/$KIND/$(printf %03d $n).jpg >/dev/null 2>&1; sleep 1; done ) & P=$!
-            xcodebuild test -project IPTV.xcodeproj -scheme IPTV -destination "id=$UDID" CODE_SIGNING_ALLOWED=NO > /tmp/out/test-$KIND.txt 2>&1 || true
-            kill $P
-            grep -E "error:|PLAYBACK|Test Case .*(passed|failed)|Executed|TEST (SUCC|FAIL)|crash" /tmp/out/test-$KIND.txt | grep -v "Phase\|Feed.*passed" | sort -u | head -60
+            ( n=0; while [ $n -lt 260 ]; do n=$((n+1)); perl -e 'alarm 10; exec @ARGV' xcrun simctl io "$UDID" screenshot --type=jpeg /tmp/out/$KIND/$(printf %03d $n).jpg >/dev/null 2>&1; sleep 1; done ) & P=$!
+            xcodebuild test-without-building -project IPTV.xcodeproj -scheme IPTV -derivedDataPath /tmp/dd -destination "id=$UDID" -parallel-testing-enabled NO \
+              -test-timeouts-enabled YES -default-test-execution-time-allowance 60 -maximum-test-execution-time-allowance 90 > /tmp/out/test-$KIND.txt 2>&1 & X=$!
+            for i in $(seq 48); do sleep 5; kill -0 $X 2>/dev/null || break; done
+            if kill -0 $X 2>/dev/null; then echo "HANG $KIND"; sample IPTV 3 -file /tmp/out/sample-$KIND.txt >/dev/null 2>&1 || true; kill $X; fi
+            kill $P || true
+            grep -E "error:|PLAYBACK|Test Case .*(passed|failed|started)|Executed|TEST (SUCC|FAIL|EXEC)|crash|Restarting" /tmp/out/test-$KIND.txt | grep -v "Feed\|Phase" | awk '!x[$0]++' | cut -c1-400 | head -60
+            xcrun simctl shutdown "$UDID" || true
           done
       - name: Keep the results
         if: always()
