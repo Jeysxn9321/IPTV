@@ -8,8 +8,8 @@ if [ -z "$UDID" ]; then
   R=$(xcrun simctl list runtimes | grep -E "^iOS" | tail -1 | grep -oE 'com\.apple[^ ]*$')
   UDID=$(xcrun simctl create "$KIND test" "$T" "$R")
 fi
-xcrun simctl boot "$UDID" || true
-limit 600 xcrun simctl bootstatus "$UDID" | tail -1; date
+xcrun simctl boot "$UDID" > /dev/null 2>&1 || true
+limit 240 xcrun simctl bootstatus "$UDID" > /tmp/boot.txt 2>&1; echo "booted $(date)"
 for T in "$@"; do     # T: one test, or several joined with + (run in the same app, in alphabetical order)
   L=$OUT/test-$T.txt
   ONLY=(); for N in ${T//+/ }; do ONLY+=("-only-testing:IPTVTests/PlaybackTests/$N"); done
@@ -19,6 +19,7 @@ for T in "$@"; do     # T: one test, or several joined with + (run in the same a
   for i in $(seq 75); do
     sleep 4; kill -0 $X 2>/dev/null || break
     grep -q "Executed .* test" "$L" && break
+    [ $((i % 8)) = 0 ] && echo "$((i * 4)) s: $(grep -E "Test Case|PLAYBACK" "$L" | grep -v libvlc | tail -1 | cut -c1-160)"
     NOW=$(grep -E "Test Case.*(started|passed|failed)" "$L" | tail -1)
     if [ -n "$NOW" ] && [ "$NOW" = "$LAST" ]; then Z=$((Z+1)); else Z=0; LAST=$NOW; fi
     if [ $Z = 24 ]; then
