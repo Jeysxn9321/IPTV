@@ -15,7 +15,7 @@ if [ -z "$UDID" ]; then
   UDID=$(xcrun simctl create "$KIND test" "$T" "$R")
 fi
 xcrun simctl boot "$UDID" || true
-limit 600 xcrun simctl bootstatus "$UDID" | tail -1
+limit 600 xcrun simctl bootstatus "$UDID" | tail -1; date; echo booted > "$OUT/boot.txt"; save booted
 for T in "$@"; do     # T: one test, or several joined with + (run in the same app, in alphabetical order)
   L=$OUT/test-$T.txt
   ONLY=(); for N in ${T//+/ }; do ONLY+=("-only-testing:IPTVTests/PlaybackTests/$N"); done
@@ -24,6 +24,7 @@ for T in "$@"; do     # T: one test, or several joined with + (run in the same a
   LAST=""; Z=0
   for i in $(seq 100); do
     sleep 4; kill -0 $X 2>/dev/null || break
+    [ $((i % 30)) = 0 ] && save "$T running $i"
     grep -q "Executed .* test" "$L" && break
     NOW=$(grep -E "Test Case.*(started|passed|failed)" "$L" | tail -1)
     if [ -n "$NOW" ] && [ "$NOW" = "$LAST" ]; then Z=$((Z+1)); else Z=0; LAST=$NOW; fi

@@ -78,6 +78,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
     private var player2: VLCMediaPlayer?
     private let videoView2 = PictureView()
     private var begun2 = false
+    private var second2 = 0               // which start of the second pane is the latest
     private var items2: [PlayItem] = []
     private var index2 = 0
     private var soundOnSecond = false
@@ -1469,7 +1470,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         let p = activePlayer
         let st = p.state
         // a live stream often reports buffering while its picture moves: only a real pause shows the play icon
-        let playing: Bool = switching || p.isPlaying || st == .opening
+        let playing: Bool = switching || p.isPlaying || st == .opening || (live && !started && !noSignal)
         playButton.setImage(symbol(playing ? "pause.fill" : "play.fill", 40), for: .normal)
         tablePlay.setImage(symbol(playing ? "pause.fill" : "play.fill", 30), for: .normal)
     }
@@ -1775,7 +1776,8 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         updateNowPlaying()
     }
 
-    /// Loads the current item from `lastPos`. A Chromecast (and `fresh`) takes a new player; on the phone the same one goes on.
+    /// Loads the current item from `lastPos`, always in a new player, once the one before has closed its stream: giving VLC 4
+    /// another channel while it puts up its first picture could freeze the app (it waits for the main thread, which waits for it).
     private func reload(fresh: Bool) {
         switchGeneration += 1
         let generation = switchGeneration
@@ -1794,14 +1796,11 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         }
         if live || renderer != nil { armStartWatch() } else { startWatch?.cancel() }
         refreshMessage()
-        if fresh || renderer != nil {
-            detachPlayer { [weak self] in
-                guard let self, !self.closing, generation == self.switchGeneration else { return }
-                self.launch()
-            }
-        } else {
-            launch()
+        let go = { [weak self] in
+            guard let self, !self.closing, generation == self.switchGeneration else { return }   // only the last of several zaps opens
+            self.launch()
         }
+        if player.delegate != nil { detachPlayer(go) } else { whenStopped(go) }
     }
 
     private func launch() {
@@ -1842,13 +1841,18 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
     /// `done` runs once the players being stopped are gone (providers count connections), or after 5 s.
     private func detachPlayer(_ done: @escaping () -> Void) {
         let old = player
-        renderView.detach()
+        if live { renderView.mediaWillChange() } else { renderView.detach() }   // a channel's small window stays open
         player = VLCEngine.makePlayer()
         subtitleRel = 16
         shownFit = nil
         let group = stopping
         group.enter()
         VLCEngine.retire(old) { group.leave() }
+        whenStopped(done)
+    }
+
+    private func whenStopped(_ done: @escaping () -> Void) {
+        let group = stopping
         DispatchQueue.global().async {
             _ = group.wait(timeout: .now() + 5)
             DispatchQueue.main.async(execute: done)
@@ -2127,7 +2131,6 @@ extension PlayerViewController {
         let delegate = PaneDelegate()
         delegate.onChange = { [weak self] state in self?.secondStateChanged(state) }
         secondDelegate = delegate
-        p2.delegate = delegate
         player2 = p2
         items2 = list
         index2 = i
@@ -2171,7 +2174,6 @@ extension PlayerViewController {
         place(paneTag2, in: videoView2, top: true, inset: 12)
         layoutMultiview()
         view.layoutIfNeeded()
-        p2.drawable = videoView2
         tableModeButton.isHidden = true
         fitButton.isHidden = true
         messageLabel.isHidden = true
@@ -2185,22 +2187,38 @@ extension PlayerViewController {
         showControls()
     }
 
-    /// Starts (or restarts, after a zap) the channel of the second pane: no subtitles, Fit.
+    /// Starts (or restarts, after a zap) the channel of the second pane in a new player: no subtitles, Fit.
     fileprivate func startSecondCurrent() {
-        guard let p2 = player2, items2.indices.contains(index2) else { return }
+        guard player2 != nil, items2.indices.contains(index2) else { return }
         let item = items2[index2]
         started2 = false
         zapAt2 = Date()
         label2.text = "Loading…"
         label2.isHidden = false
         begun2 = false
-        guard let media = VLCMedia(url: item.url) else { showNoSignal2(); return }
-        media.addOption(":network-caching=3000")
-        p2.media = media
-        p2.play()
-        applySound()
         armWatch2()
         showPaneTag(second: true)
+        second2 += 1
+        let generation = second2
+        if let used = player2, used.media != nil {
+            player2 = VLCEngine.makePlayer()
+            let group = stopping
+            group.enter()
+            VLCEngine.retire(used) { group.leave() }
+        }
+        DispatchQueue.global().async { [weak self, stopping] in
+            _ = stopping.wait(timeout: .now() + 5)
+            DispatchQueue.main.async {
+                guard let self, !self.closing, generation == self.second2, let p2 = self.player2 else { return }
+                guard let media = VLCMedia(url: item.url) else { self.showNoSignal2(); return }
+                media.addOption(":network-caching=3000")
+                p2.delegate = self.secondDelegate
+                p2.drawable = self.videoView2
+                p2.media = media
+                p2.play()
+                self.applySound()
+            }
+        }
     }
 
     fileprivate func armWatch2() {
