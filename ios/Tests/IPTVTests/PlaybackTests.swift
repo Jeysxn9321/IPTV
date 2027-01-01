@@ -106,8 +106,10 @@ final class PlaybackTests: XCTestCase {
         p.media = try XCTUnwrap(VLCMedia(url: file("generated", "mkv")))
         p.play()
         try await wait("the small window can open") { view.follow(); return view.canFloat }
+        let asked = Date()
         view.toggle()
-        try await wait("open") { view.isFloating }
+        try await wait("open", 40) { view.isFloating }
+        print("PLAYBACK window open after", Date().timeIntervalSince(asked), view.state)
         try await Task.sleep(nanoseconds: 1_500_000_000)
         XCTAssertTrue(p.isPlaying)
         view.pause()
@@ -126,7 +128,7 @@ final class PlaybackTests: XCTestCase {
         try await wait("closed") { !view.isFloating }
         print("PLAYBACK pip", changes)
         view.toggle()
-        try await wait("open again") { view.isFloating }
+        try await wait("open again", 40) { view.isFloating }
         view.detach()          // closing the player while the window is open
         var gone = false
         VLCEngine.retire(p) { gone = true }

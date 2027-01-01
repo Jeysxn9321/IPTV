@@ -115,6 +115,12 @@ class PictureView: UIView, AVPictureInPictureControllerDelegate, AVPictureInPict
     fileprivate var system: AVPictureInPictureController? { own }
     var canFloat: Bool { allowed && (isFloating || system?.isPictureInPicturePossible == true) }
 
+    /// For the tests' messages.
+    var state: String {
+        guard let s = system else { return "no window" }
+        return "possible \(s.isPictureInPicturePossible) active \(s.isPictureInPictureActive) suspended \(s.isPictureInPictureSuspended)"
+    }
+
     func toggle() {
         if isFloating { system?.stopPictureInPicture() } else if allowed { system?.startPictureInPicture() }
     }
