@@ -32,14 +32,17 @@ jobs:
           echo "TEST BUILD OK"
           for KIND in iPhone iPad; do
             UDID=$(xcrun simctl list devices available | grep -m1 -E "$KIND" | grep -oE '[0-9A-F-]{36}')
+            if [ -z "$UDID" ]; then
+              T=$(xcrun simctl list devicetypes | grep -i "$KIND" | tail -1 | grep -oE 'com\.apple[^)]*')
+              R=$(xcrun simctl list runtimes | grep -E "^iOS" | tail -1 | grep -oE 'com\.apple[^ ]*$')
+              UDID=$(xcrun simctl create "$KIND test" "$T" "$R"); echo "made $KIND: $T $R $UDID"
+            fi
             xcrun simctl boot "$UDID" || true; perl -e 'alarm 240; exec @ARGV' xcrun simctl bootstatus "$UDID" | tail -1
             mkdir -p /tmp/out/$KIND
-            ( n=0; while [ $n -lt 260 ]; do n=$((n+1)); perl -e 'alarm 40; exec @ARGV' xcrun simctl io "$UDID" screenshot --type=jpeg /tmp/out/$KIND/$(printf %03d $n).jpg >>/tmp/out/shots.txt 2>&1; sleep 1; done ) & P=$!
             xcodebuild test-without-building -project IPTV.xcodeproj -scheme IPTV -derivedDataPath /tmp/dd -destination "id=$UDID" -parallel-testing-enabled NO -only-testing:IPTVTests/PlaybackTests \
               -test-timeouts-enabled YES -default-test-execution-time-allowance 60 -maximum-test-execution-time-allowance 90 > /tmp/out/test-$KIND.txt 2>&1 & X=$!
             for i in $(seq 130); do sleep 5; kill -0 $X 2>/dev/null || break; done
             if kill -0 $X 2>/dev/null; then echo "HANG $KIND"; sample IPTV 3 -file /tmp/out/sample-$KIND.txt >/dev/null 2>&1 || true; kill $X; fi
-            kill $P || true
             grep -E "error:|PLAYBACK|Test Case .*(passed|failed|started)|Executed|TEST (SUCC|FAIL|EXEC)|crash|Restarting" /tmp/out/test-$KIND.txt | grep -v "Feed\|Phase" | awk '!x[$0]++' | cut -c1-400 | head -60
             xcrun simctl shutdown "$UDID" || true
           done

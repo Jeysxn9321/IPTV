@@ -1,5 +1,6 @@
 import XCTest
 import VLCKit
+import AVFoundation
 @testable import IPTV
 
 /// The real player on generated pictures (test patterns made with ffmpeg; no channel, no network).
@@ -74,10 +75,47 @@ final class PlaybackTests: XCTestCase {
         vc.onProgress = { _, pos, len, ended in end = (pos, len, ended) }
         vc.modalPresentationStyle = .fullScreen
         window.rootViewController!.present(vc, animated: false)
+        let opened = Date()
         try await wait("the film's own end", 30) { end?.2 == true }
-        print("PLAYBACK end", end as Any)
-        XCTAssertGreaterThan(end?.0 ?? 0, 10)
+        print("PLAYBACK end", end as Any, "after", Date().timeIntervalSince(opened))
+        XCTAssertGreaterThan(end?.0 ?? 0, 11)                            // the film's own time, not the time since the resume point
+        XCTAssertLessThan(Date().timeIntervalSince(opened), 12.5)        // it did start at 6 s of 14
         try await wait("the player closes") { self.window.rootViewController!.presentedViewController == nil }
+    }
+
+    /// Where the simulator has it (iPad): the system's small window opens from the player's view and closes again.
+    func testPictureInPictureOpensAndCloses() async throws {
+        try XCTSkipUnless(PictureView.supported, "no Picture in Picture on this simulator")
+        try AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
+        try AVAudioSession.sharedInstance().setActive(true)
+        let view = PictureView(frame: CGRect(x: 0, y: 0, width: 640, height: 360))
+        window.rootViewController!.view.addSubview(view)
+        let p = VLCEngine.makePlayer()
+        view.playerNow = { p }
+        var changes: [Bool] = []
+        view.onChange = { changes.append($0) }
+        p.drawable = view
+        p.media = try XCTUnwrap(VLCMedia(url: file("generated", "mkv")))
+        p.play()
+        try await wait("the small window can open") { view.canFloat }
+        view.toggle()
+        try await wait("open") { view.isFloating }
+        try await Task.sleep(nanoseconds: 1_500_000_000)
+        XCTAssertTrue(p.isPlaying)
+        view.pause()
+        try await wait("paused from the window") { !p.isPlaying }
+        view.play()
+        try await wait("going on") { p.isPlaying }
+        view.toggle()
+        try await wait("closed") { !view.isFloating }
+        print("PLAYBACK pip", changes)
+        view.toggle()
+        try await wait("open again") { view.isFloating }
+        view.detach()          // closing the player while the window is open
+        var gone = false
+        VLCEngine.retire(p) { gone = true }
+        try await wait("let go", 4) { gone }
+        XCTAssertFalse(view.isFloating)
     }
 
     func testZappingKeepsTheNewChannel() async throws {

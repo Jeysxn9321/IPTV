@@ -217,6 +217,8 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
     private var nowPlayingAt = Date.distantPast
     private var shownFit: VLCMediaPlayer.VideoFitMode?
     private var begun = false              // VLC opened what it was last given: until then a "stopped" belongs to what played before
+    private var resumeAt = 0.0             // where the film goes on, until VLC has been told
+    private var resumeRetried = false
     private var failed = false             // an error is followed by a "stopped", which is not the end
     private var subtitlesWanted = false    // VLC turns on a file's default subtitles by itself: off unless asked for
 
@@ -1481,7 +1483,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         if everStarted && !started { return lastPos }
         let t = rawSeconds()
         // just after a switch the new player may not be at the resume point yet
-        if t < resumeFloor - 15 && Date().timeIntervalSince(startedAt) < 8 { return resumeFloor }
+        if resumeAt > 0 || (t < resumeFloor - 15 && Date().timeIntervalSince(startedAt) < 15) { return resumeFloor }
         return t
     }
     private func lengthSeconds() -> Double {
@@ -1539,6 +1541,10 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
             applyFill(force: true)
         }
         if (started || switching) && player.state != .error { refreshMessage() }
+        if started, !resumeRetried, resumeFloor > 20, renderer == nil, Date().timeIntervalSince(startedAt) > 5 {
+            resumeRetried = true
+            if rawSeconds() < resumeFloor - 15 && player.isPlaying && lastPos == resumeFloor { resumeAt = resumeFloor; goToResumePoint() }
+        }
         if started && pos > 1 { lastPos = pos }
         if started && (!pickedAudio || (!pickedSubs && !subtitleLanguages.isEmpty)) && Date().timeIntervalSince(startedAt) < 12 && Date().timeIntervalSince(startedAt) > 1 { pickLanguage(); pickSubtitles(); rebuildMenus() }
         if started && player.isPlaying && Date().timeIntervalSince(lastSent) > 20 { send(ended: false) }
@@ -1639,6 +1645,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
             guard let self = self, !self.closing, self.airplayHost == nil else { return }
             if newState == .opening { self.begun = true }
             guard self.begun else { return }   // the channel we just left still reports its end
+            if newState == .playing { self.goToResumePoint() }   // before the first picture
             if self.switching {
                 self.switchingStateChanged(newState)
             } else {
@@ -1648,6 +1655,12 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
             self.updateNowPlaying()
             self.renderView.refresh()
         }
+    }
+
+    private func goToResumePoint() {
+        guard resumeAt > 0 else { return }
+        player.time = VLCTime(int: Int32(min(resumeAt, 2_000_000) * 1000))
+        resumeAt = 0
     }
 
     private func playerStateChanged(_ state: VLCMediaPlayerState) {
@@ -1810,7 +1823,10 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
             return
         }
         media.addOption(":network-caching=3000")
-        if !live, lastPos > 5 { media.addOption(":start-time=\(Int(lastPos))") }   // the player itself starts there: no seek, no jump back to 0
+        // not VLC's own start option: VLC 4 would count the time from there and could not go back before it
+        resumeAt = !live && lastPos > 5 ? lastPos : 0
+        resumeRetried = false
+        if !live { resumeFloor = resumeAt }
         if renderer != nil {
             media.addOption(":sout-chromecast-show-perf-warning=0")   // there is no dialog here to answer VLC's question
         }
