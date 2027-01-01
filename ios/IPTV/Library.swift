@@ -152,7 +152,7 @@ final class Library {
         fileURL = dir.appendingPathComponent("library.json")
         logos = LogoCatalog(directory: dir)
         // only the app itself (no directory given) talks to iCloud
-        cloud = CloudSync(store: store ?? (directory == nil ? NSUbiquitousKeyValueStore.default : nil),
+        cloud = CloudSync(store: store ?? (directory == nil ? NSUbiquitousKeyValueStore.default as CloudStore : nil),
                           file: dir.appendingPathComponent("sync.json"))
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = 30
@@ -331,7 +331,7 @@ final class Library {
         if let list = merged[.favorites] {
             var next = favorites
             for (key, entry) in list {
-                guard let ref = ref(forSync: key) else { continue }
+                guard let ref = syncedRef(key) else { continue }
                 if entry.isRemoved { next.remove(ref) } else { next.insert(ref) }
             }
             if next != favorites { favorites = next; changed = true }
@@ -339,7 +339,7 @@ final class Library {
         if let list = merged[.recents] {
             var next: [String] = []
             for (key, entry) in list.sorted(by: { $0.value.at != $1.value.at ? $0.value.at > $1.value.at : $0.key < $1.key }) {
-                guard !entry.isRemoved, let ref = ref(forSync: key), channels.isEmpty || byRef[ref] != nil else { continue }
+                guard !entry.isRemoved, let ref = syncedRef(key), channels.isEmpty || byRef[ref] != nil else { continue }
                 next.append(ref)
                 if next.count == 10 { break }
             }
@@ -365,7 +365,7 @@ final class Library {
     }
 
     /// This device's channel for an iCloud name: the stream id itself, or the playlist address with that hash.
-    private func ref(forSync key: String) -> String? {
+    private func syncedRef(_ key: String) -> String? {
         guard let source else { return nil }
         if isXtream && Feed.digits(key) != nil { return key }
         if refByKey == nil {
