@@ -121,6 +121,8 @@ class PictureView: UIView, AVPictureInPictureControllerDelegate, AVPictureInPict
         return "possible \(s.isPictureInPicturePossible) active \(s.isPictureInPictureActive) suspended \(s.isPictureInPictureSuspended)"
     }
 
+    func linearForTests(_ on: Bool) { system?.requiresLinearPlayback = on }
+
     func toggle() {
         if isFloating { system?.stopPictureInPicture() } else if allowed { system?.startPictureInPicture() }
     }
@@ -174,7 +176,6 @@ class PictureView: UIView, AVPictureInPictureControllerDelegate, AVPictureInPict
 
     fileprivate func applyRules() {
         system?.canStartPictureInPictureAutomaticallyFromInline = allowed   // leaving the app opens it by itself
-        system?.requiresLinearPlayback = live
         if !allowed { stopFloating() }
     }
 
