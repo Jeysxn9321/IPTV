@@ -2,6 +2,12 @@
 # sim.sh KIND OUT TEST...: runs each playback test on its own; a test that does not end within 75 s is caught with the debugger.
 KIND=$1; OUT=$2; shift 2
 limit() { perl -e 'alarm shift; exec @ARGV' "$@"; }
+save() {   # the results so far, on the ci-check branch, without touching this checkout
+  D=$(mktemp -d); mkdir "$D/check"
+  for f in "$OUT"/*.txt; do tail -c 300000 "$f" > "$D/check/$(basename "$f")"; done
+  ( cd "$D" && git init -q && git add -A && git -c user.name=ci -c user.email=ci@example.com commit -qm "$1" \
+    && limit 90 git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" HEAD:refs/heads/ci-check ) 2>&1 | grep -v token | tail -2
+}
 UDID=$(xcrun simctl list devices available | grep -m1 -E "$KIND" | grep -oE '[0-9A-F-]{36}')
 if [ -z "$UDID" ]; then
   T=$(xcrun simctl list devicetypes | grep "iPad Pro" | grep "11-inch" | tail -1 | grep -oE 'com\.apple[^)]*')
@@ -27,6 +33,7 @@ for T in "$@"; do     # T: one test, or several joined with + (run in the same a
       break
     fi
   done
+  save "$T"
   sleep 2; kill -9 $X 2>/dev/null; pkill -9 xcodebuild; pkill -9 -f "IPTV.app/IPTV"
   grep -E "error:|PLAYBACK|Playback.*(passed|failed)|did not open" "$L" | grep -v libvlc | awk '!x[$0]++' | cut -c1-500
 done

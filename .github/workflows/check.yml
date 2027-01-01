@@ -25,16 +25,11 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > /tmp/out/build.txt 2>&1 || { grep -E "error:" /tmp/out/build.txt | sort -u | head -60 | tee /tmp/out/errors.txt; exit 1; }
           echo "BUILD OK"
       - name: Tests
+        env:
+          GH_TOKEN: ${{ github.token }}
         timeout-minutes: 40
         run: |
           cd ios
           xcodebuild build-for-testing -project IPTV.xcodeproj -scheme IPTV -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO > /tmp/out/tbuild.txt 2>&1 || { grep error: /tmp/out/tbuild.txt | sort -u | head -30; exit 1; }
           echo "TEST BUILD OK"
           Tests/sim.sh iPad /tmp/out testPictureInPictureChannel+testPictureInPictureFilm+testZappingKeepsTheNewChannel
-      - name: Keep the results
-        if: always()
-        run: |
-          git config user.name ci; git config user.email ci@example.com
-          git checkout -q --orphan ci-check-tmp; git rm -rf -q . || true
-          for f in /tmp/out/*.txt; do tail -c 400000 "$f" > "$f.t" && mv "$f.t" "$f"; done
-          mkdir -p check && cp -R /tmp/out/* check/; git add -f check; git commit -q -m "check"; git push -f origin HEAD:ci-check
