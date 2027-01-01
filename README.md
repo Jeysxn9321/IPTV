@@ -9,7 +9,9 @@ The iPhone, iPhone Duo and iPad version of the IPTV app (the PC app lives in `ip
 
 ## Privacy
 
-The login is kept in the iOS Keychain (this device only, never iCloud) and nowhere else: not in a log, on screen, in a cache file or in this repository. Caches hold names, ids and picture addresses only, are encrypted by iOS and excluded from backups. Tests use generated data only.
+The login is kept in the iOS Keychain (this device only, never iCloud) and nowhere else: not in a log, on screen, in a cache file or in this repository. Caches hold names, ids and picture addresses only, are encrypted by iOS and excluded from backups.
+
+With iCloud (the `Sync with iCloud` setting, on by default) favorites, recent channels and watch positions follow you between your devices. Only ids or irreversible hashes, dates, positions and programme titles are sent: never the login or an address. Tests use generated data only.
 
 ## Build and install
 

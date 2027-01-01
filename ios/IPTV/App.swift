@@ -26,6 +26,7 @@ struct IPTVApp: App {
 
 struct Root: View {
     @Environment(Library.self) private var library
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         ZStack {
@@ -37,6 +38,10 @@ struct Root: View {
             }
         }
         .task { await library.logos.start() }   // the open logo set's file list: read from the disk, downloaded once
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { library.cloud.refresh() }
+            if phase == .background { library.syncNow() }
+        }
     }
 }
 

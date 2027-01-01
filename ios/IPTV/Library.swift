@@ -134,6 +134,9 @@ final class Library {
 
     let guideStore = GuideStore()
     let logos: LogoCatalog
+    /// iCloud: favorites, recent channels and watch positions only (see CloudSync.swift).
+    @ObservationIgnored let cloud: CloudSync
+    @ObservationIgnored private var refByKey: [String: String]?   // playlist channels by their iCloud name
 
     private var byRef: [String: Channel] = [:]
     @ObservationIgnored private var vodFetched: [VodKind: Date] = [:]
@@ -143,11 +146,14 @@ final class Library {
     private let fileURL: URL
     private let session: URLSession
 
-    init(directory: URL? = nil, session: URLSession? = nil, source: Source? = nil) {
+    init(directory: URL? = nil, session: URLSession? = nil, source: Source? = nil, store: CloudStore? = nil) {
         let dir = directory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         fileURL = dir.appendingPathComponent("library.json")
         logos = LogoCatalog(directory: dir)
+        // only the app itself (no directory given) talks to iCloud
+        cloud = CloudSync(store: store ?? (directory == nil ? NSUbiquitousKeyValueStore.default : nil),
+                          file: dir.appendingPathComponent("sync.json"))
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = 30
         config.timeoutIntervalForResource = 120
@@ -157,6 +163,8 @@ final class Library {
         filterLanguage = UserDefaults.standard.string(forKey: Library.filterKey(.language)) ?? ""
         filterCategory = UserDefaults.standard.string(forKey: Library.filterKey(.category)) ?? ""
         load()
+        cloud.due = { [weak self] in self?.syncNow() }
+        cloud.schedule()
     }
 
     // MARK: Playing
@@ -206,7 +214,9 @@ final class Library {
     var recentChannels: [Channel] { recents.compactMap { byRef[$0] } }
 
     func toggleFavorite(_ c: Channel) {
-        if favorites.contains(c.ref) { favorites.remove(c.ref) } else { favorites.insert(c.ref) }
+        let removing = favorites.contains(c.ref)
+        if removing { favorites.remove(c.ref) } else { favorites.insert(c.ref) }
+        note(.favorites, channel: c.ref, SyncEntry(at: Date().timeIntervalSince1970, removed: removing ? true : nil))
         save()
     }
 
@@ -214,6 +224,7 @@ final class Library {
         recents.removeAll { $0 == c.ref }
         recents.insert(c.ref, at: 0)
         if recents.count > 10 { recents.removeLast(recents.count - 10) }
+        note(.recents, channel: c.ref, SyncEntry(at: Date().timeIntervalSince1970))
         save()
     }
 
@@ -269,15 +280,100 @@ final class Library {
         let r = Resume(position: max(0, position), length: max(0, length), at: date,
                        seriesID: seriesID, title: title, season: season, episode: episode)
         if ended || !isResumable(r) {
-            guard resume.removeValue(forKey: key) != nil else { return }
+            let had = resume.removeValue(forKey: key) != nil
+            // seen to the end: gone on the other devices too, even if this one did not have the position yet
+            if had || ended { note(.resume, key: key, SyncEntry(at: date.timeIntervalSince1970, removed: true)) }
+            guard had else { return }
         } else {
             resume[key] = r
-            if resume.count > 300 {
-                let newest = resume.sorted { $0.value.at > $1.value.at }.prefix(300)
-                resume = Dictionary(uniqueKeysWithValues: newest.map { ($0.key, $0.value) })
-            }
+            trimResume()
+            if let source { note(.resume, key: key, Library.syncEntry(r, source)) }
         }
         save()
+    }
+
+    private func trimResume() {
+        guard resume.count > 300 else { return }
+        let newest = resume.sorted { $0.value.at > $1.value.at }.prefix(300)
+        resume = Dictionary(uniqueKeysWithValues: newest.map { ($0.key, $0.value) })
+    }
+
+    // MARK: iCloud
+
+    private func note(_ kind: SyncKind, channel ref: String, _ entry: SyncEntry) {
+        guard let source else { return }
+        cloud.note(kind, key: SyncKeys.channel(ref, source), entry: entry, scope: SyncKeys.scope(source))
+    }
+
+    private func note(_ kind: SyncKind, key: String, _ entry: SyncEntry) {
+        guard let source else { return }
+        cloud.note(kind, key: key, entry: entry, scope: SyncKeys.scope(source))
+    }
+
+    private static func syncEntry(_ r: Resume, _ source: Source) -> SyncEntry {
+        SyncEntry(at: r.at.timeIntervalSince1970, position: r.position, length: r.length,
+                  series: Feed.digits(r.seriesID), title: SyncKeys.safeTitle(r.title, source),
+                  season: r.season, episode: r.episode)
+    }
+
+    /// Exchanges the three lists with iCloud and takes in what the other devices changed. Does nothing when the
+    /// setting is off or there is no store.
+    func syncNow() {
+        guard let source, CloudSync.enabled, cloud.available else { return }
+        var favs = SyncList(), recent = SyncList(), places = SyncList()
+        for ref in favorites { favs[SyncKeys.channel(ref, source)] = SyncEntry(at: 0) }
+        for (i, ref) in recents.reversed().enumerated() { recent[SyncKeys.channel(ref, source)] = SyncEntry(at: Double(i + 1)) }
+        for (key, r) in resume { places[key] = Library.syncEntry(r, source) }
+        let merged = cloud.exchange(scope: SyncKeys.scope(source),
+                                    seed: [.favorites: favs, .recents: recent, .resume: places])
+        var changed = false
+
+        if let list = merged[.favorites] {
+            var next = favorites
+            for (key, entry) in list {
+                guard let ref = ref(forSync: key) else { continue }
+                if entry.isRemoved { next.remove(ref) } else { next.insert(ref) }
+            }
+            if next != favorites { favorites = next; changed = true }
+        }
+        if let list = merged[.recents] {
+            var next: [String] = []
+            for (key, entry) in list.sorted(by: { $0.value.at != $1.value.at ? $0.value.at > $1.value.at : $0.key < $1.key }) {
+                guard !entry.isRemoved, let ref = ref(forSync: key), channels.isEmpty || byRef[ref] != nil else { continue }
+                next.append(ref)
+                if next.count == 10 { break }
+            }
+            if !next.isEmpty && next != recents { recents = next; changed = true }
+        }
+        if let list = merged[.resume] {
+            var next = resume
+            for (key, entry) in list {
+                let mine = next[key]?.at.timeIntervalSince1970
+                if entry.isRemoved {
+                    if let mine, mine <= entry.at { next[key] = nil; changed = true }
+                } else if let position = entry.position, let length = entry.length, (mine ?? 0) < entry.at - 0.001 {
+                    next[key] = Resume(position: position, length: length, at: Date(timeIntervalSince1970: entry.at),
+                                       seriesID: Feed.digits(entry.series), title: entry.title,
+                                       season: entry.season, episode: entry.episode)
+                    changed = true
+                }
+            }
+            resume = next
+            trimResume()
+        }
+        if changed { save() }
+    }
+
+    /// This device's channel for an iCloud name: the stream id itself, or the playlist address with that hash.
+    private func ref(forSync key: String) -> String? {
+        guard let source else { return nil }
+        if isXtream && Feed.digits(key) != nil { return key }
+        if refByKey == nil {
+            var map: [String: String] = [:]
+            for c in channels { map[SyncKeys.channel(c.ref, source)] = c.ref }
+            refByKey = map
+        }
+        return refByKey?[key]
     }
 
     // MARK: Logging in
@@ -308,6 +404,9 @@ final class Library {
     }
 
     func logOut() {
+        syncNow()        // the last changes reach iCloud before this device forgets them
+        cloud.forget()
+        refByKey = nil
         Keychain.clear()
         try? FileManager.default.removeItem(at: fileURL)
         clearVod()
@@ -419,6 +518,10 @@ final class Library {
             let list = try await fetch(new)
             guard !list.isEmpty else { throw FeedError.empty }
             let changed = new != source
+            if changed {
+                syncNow()        // the old login's last changes
+                cloud.forget()
+            }
             source = new
             Keychain.save(new)
             if changed {   // channels, films and episodes are keyed by id: another login has other ones
@@ -429,6 +532,7 @@ final class Library {
             set(list)
             recents = recents.filter { byRef[$0] != nil }
             save()
+            syncNow()
             return true
         } catch {
             failed = true
@@ -471,6 +575,7 @@ final class Library {
     private func set(_ list: [Channel]) {
         let cleaned = LogoSet.clearGeneric(list)   // a provider logo shared by many brands counts as none
         channels = cleaned
+        refByKey = nil
         byRef = Dictionary(cleaned.map { ($0.ref, $0) }, uniquingKeysWith: { a, _ in a })
         var order: [String] = []
         var by: [String: [Channel]] = [:]
