@@ -41,11 +41,11 @@ jobs:
             mkdir -p /tmp/out/$KIND
             xcodebuild test-without-building -project IPTV.xcodeproj -scheme IPTV -derivedDataPath /tmp/dd -destination "id=$UDID" -parallel-testing-enabled NO -collect-test-diagnostics never -only-testing:IPTVTests/PlaybackTests \
               -test-timeouts-enabled YES -default-test-execution-time-allowance 60 -maximum-test-execution-time-allowance 90 > /tmp/out/test-$KIND.txt 2>&1 & X=$!
-Z=0; for i in $(seq 100); do sleep 5; kill -0 $X 2>/dev/null || break
+            Z=0; for i in $(seq 100); do sleep 5; kill -0 $X 2>/dev/null || break
               if grep -q "testZapping.*started" /tmp/out/test-$KIND.txt && ! grep -qE "testZapping.*(passed|failed)" /tmp/out/test-$KIND.txt; then Z=$((Z+1)); fi
               if [ $Z = 9 ]; then echo "STUCK"; perl -e 'alarm 40; exec @ARGV' sample IPTV 2 -file /tmp/out/sample-$KIND.txt >/dev/null 2>&1 || true; Z=10; break; fi
             done
-            if kill -0 $X 2>/dev/null; then echo "HANG $KIND"; perl -e 'alarm 20; exec @ARGV' sample IPTV 3 -file /tmp/out/sample-$KIND.txt >/dev/null 2>&1 || true; kill -9 $X; fi; pkill -9 xcodebuild || true
+            if kill -0 $X 2>/dev/null; then echo "HANG $KIND"; perl -e 'alarm 20; exec @ARGV' sample IPTV 2 -file /tmp/out/sample2-$KIND.txt >/dev/null 2>&1 || true; kill -9 $X; fi; pkill -9 xcodebuild || true
             grep -E "error:|PLAYBACK|Test Case .*(passed|failed|started)|Executed|TEST (SUCC|FAIL|EXEC)|crash|Restarting" /tmp/out/test-$KIND.txt | grep -v "Feed\|Phase" | awk '!x[$0]++' | cut -c1-400 | head -60
             sleep 15; for c in $(ls -t ~/Library/Logs/DiagnosticReports/IPTV* 2>/dev/null | head -2); do cp "$c" /tmp/out/crash-$(basename "$c").txt; done
             perl -e 'alarm 30; exec @ARGV' xcrun simctl shutdown "$UDID" || true
