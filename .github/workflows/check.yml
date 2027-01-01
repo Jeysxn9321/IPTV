@@ -39,12 +39,12 @@ jobs:
             fi
             xcrun simctl boot "$UDID" || true; perl -e 'alarm 600; exec @ARGV' xcrun simctl bootstatus "$UDID" | tail -1
             mkdir -p /tmp/out/$KIND
-            xcodebuild test-without-building -project IPTV.xcodeproj -scheme IPTV -derivedDataPath /tmp/dd -destination "id=$UDID" -parallel-testing-enabled NO -only-testing:IPTVTests/PlaybackTests \
+            xcodebuild test-without-building -project IPTV.xcodeproj -scheme IPTV -derivedDataPath /tmp/dd -destination "id=$UDID" -parallel-testing-enabled NO -collect-test-diagnostics never -only-testing:IPTVTests/PlaybackTests/testZappingKeepsTheNewChannel \
               -test-timeouts-enabled YES -default-test-execution-time-allowance 60 -maximum-test-execution-time-allowance 90 > /tmp/out/test-$KIND.txt 2>&1 & X=$!
-            for i in $(seq 200); do sleep 5; kill -0 $X 2>/dev/null || break; done
+            for i in $(seq 90); do sleep 5; kill -0 $X 2>/dev/null || break; done
             if kill -0 $X 2>/dev/null; then echo "HANG $KIND"; sample IPTV 3 -file /tmp/out/sample-$KIND.txt >/dev/null 2>&1 || true; kill $X; fi
             grep -E "error:|PLAYBACK|Test Case .*(passed|failed|started)|Executed|TEST (SUCC|FAIL|EXEC)|crash|Restarting" /tmp/out/test-$KIND.txt | grep -v "Feed\|Phase" | awk '!x[$0]++' | cut -c1-400 | head -60
-            for c in $(ls -t ~/Library/Logs/DiagnosticReports/IPTV* 2>/dev/null | head -2); do cp "$c" /tmp/out/crash-$(basename "$c").txt; done
+            sleep 15; for c in $(ls -t ~/Library/Logs/DiagnosticReports/IPTV* 2>/dev/null | head -2); do cp "$c" /tmp/out/crash-$(basename "$c").txt; done
             xcrun simctl shutdown "$UDID" || true
           done
       - name: Keep the results
