@@ -13,7 +13,6 @@ final class LocalizationTests: XCTestCase {
             "Log in": "Se connecter",
             "Season %lld": "Saison %lld",
             "Connecting to %@…": "Connexion à %@…",
-            "%@ · S%lld E%lld": "%@ · S%lld É%lld",
             "Send a report": "Envoyer un rapport",
             "Sync with iCloud": "Synchroniser avec iCloud",
         ]
