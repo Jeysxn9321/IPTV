@@ -11,6 +11,7 @@ struct IPTVApp: App {
     @State private var library = Library()
 
     init() {
+        CrashReports.start()
         // pictures (logos, posters) are kept: 50 MB in memory, 300 MB on disk
         URLCache.shared = URLCache(memoryCapacity: 50 * 1024 * 1024, diskCapacity: 300 * 1024 * 1024)
     }
@@ -168,7 +169,7 @@ enum Player {
         }
     }
 
-    private static func topViewController() -> UIViewController? {
+    static func topViewController() -> UIViewController? {
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
         let scene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first
         let window = scene?.windows.first(where: { $0.isKeyWindow }) ?? scene?.windows.first

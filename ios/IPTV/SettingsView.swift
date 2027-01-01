@@ -14,6 +14,13 @@ struct SettingsView: View {
                 } footer: {
                     Text("Favorites, recent channels and watch positions only. Never your login or addresses.")
                 }
+                Section {
+                    Button("Send a report") {
+                        if let top = Player.topViewController() { CrashReports.share(from: top, source: nil) }
+                    }
+                } footer: {
+                    Text("Holds only technical details of crashes, nothing you watched or listened to.")
+                }
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
