@@ -121,10 +121,14 @@ class PictureView: UIView, AVPictureInPictureControllerDelegate, AVPictureInPict
         return "possible \(s.isPictureInPicturePossible) active \(s.isPictureInPictureActive) suspended \(s.isPictureInPictureSuspended)"
     }
 
-    func linearForTests(_ on: Bool) { system?.requiresLinearPlayback = on }
-
     func toggle() {
-        if isFloating { system?.stopPictureInPicture() } else if allowed { system?.startPictureInPicture() }
+        if isFloating { system?.stopPictureInPicture() } else { open(tries: 3) }
+    }
+    /// iOS lets a request go unanswered when it comes as soon as the window is possible: it is asked again.
+    private func open(tries: Int) {
+        guard allowed, !isFloating, tries > 0, let s = system else { return }
+        if !s.isPictureInPictureActive { s.startPictureInPicture() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in self?.open(tries: tries - 1) }
     }
     func stopFloating() {
         if isFloating { system?.stopPictureInPicture() }
@@ -176,6 +180,7 @@ class PictureView: UIView, AVPictureInPictureControllerDelegate, AVPictureInPict
 
     fileprivate func applyRules() {
         system?.canStartPictureInPictureAutomaticallyFromInline = allowed   // leaving the app opens it by itself
+        system?.requiresLinearPlayback = live
         if !allowed { stopFloating() }
     }
 

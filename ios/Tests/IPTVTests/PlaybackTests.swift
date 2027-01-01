@@ -95,9 +95,8 @@ final class PlaybackTests: XCTestCase {
     func testPictureInPictureFilm() async throws { try await smallWindow(FilmPictureView(frame: CGRect(x: 0, y: 0, width: 640, height: 360))) }
     func testPictureInPictureChannel() async throws { try await smallWindow(PictureView(frame: CGRect(x: 0, y: 0, width: 640, height: 360))) }
 
-    func testPictureInPictureChannelLinear() async throws { try await smallWindow(PictureView(frame: CGRect(x: 0, y: 0, width: 640, height: 360)), linear: true) }
 
-    private func smallWindow(_ view: PictureView, linear: Bool = false) async throws {
+    private func smallWindow(_ view: PictureView) async throws {
         try XCTSkipUnless(PictureView.supported, "no Picture in Picture on this simulator")
         try AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
         try AVAudioSession.sharedInstance().setActive(true)
@@ -115,15 +114,12 @@ final class PlaybackTests: XCTestCase {
         }
         try play("generated", "mkv")
         try await wait("the small window can open") { view.follow(); return view.canFloat }
-        view.linearForTests(linear)
         func open(_ what: String) async throws {
             let asked = Date()
-            for _ in 0..<5 where !view.isFloating {     // the simulator's window service sometimes misses a request
-                view.toggle()
-                let until = Date().addingTimeInterval(6)
-                while Date() < until && !view.isFloating { view.follow(); try await Task.sleep(nanoseconds: 200_000_000) }
-            }
-            print("PLAYBACK", type(of: view), "linear", linear, what, view.isFloating, "after", Date().timeIntervalSince(asked), view.state)
+            view.toggle()
+            let until = asked.addingTimeInterval(20)
+            while Date() < until && !view.isFloating { view.follow(); try await Task.sleep(nanoseconds: 200_000_000) }
+            print("PLAYBACK", type(of: view), what, view.isFloating, "after", Date().timeIntervalSince(asked), view.state)
             XCTAssertTrue(view.isFloating, what)
         }
         try await open("open")
