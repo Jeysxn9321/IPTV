@@ -6,3 +6,4 @@ ios/IPTV/Info.plist
 *.ipa
 .DS_Store
 xcuserdata/
+ios/Vendor/
