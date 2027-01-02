@@ -118,3 +118,12 @@ jobs:
           git add logs
           git commit -q -m "build log for ${{ github.sha }}"
           git push -f origin HEAD:ci-logs
+      # What turns the addresses of a crash report into function names. Kept 90 days.
+      - name: Keep the crash report symbols
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: symbols-${{ github.run_number }}
+          path: ios/build/IPTV.xcarchive/dSYMs/IPTV*.dSYM
+          if-no-files-found: ignore
