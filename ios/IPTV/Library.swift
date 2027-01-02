@@ -130,7 +130,8 @@ final class Library {
     var visibleGroups: [(name: String, channels: [Channel])] = []
     /// Bumped when a guide has been fetched, so the screens that show programmes redraw.
     var guideRev = 0
-    @ObservationIgnored private(set) var numbers: [String: Int] = [:]   // channel ref -> its place in its group (1...)
+    @ObservationIgnored private(set) var numbers: [String: Int] = [:]   // channel ref -> its place in the whole list (1...)
+    @ObservationIgnored private var byNumber: [Int: String] = [:]   // and back
 
     let guideStore = GuideStore()
     let logos: LogoCatalog
@@ -207,7 +208,12 @@ final class Library {
 
     func channel(_ ref: String) -> Channel? { byRef[ref] }
 
-    /// A channel's number: its place in its group, whatever the filters show (the PC page's number).
+    /// The channel a number typed on the keypad stands for.
+    func channel(number: Int) -> Channel? { byNumber[number].flatMap { byRef[$0] } }
+    /// The largest number in use: it says how many digits the keypad waits for.
+    var lastNumber: Int { byNumber.count }
+
+    /// A channel's number: its place in the whole list, whatever the filters show.
     func number(of c: Channel, fallback: Int) -> Int { numbers[c.ref] ?? fallback }
     func isFavorite(_ c: Channel) -> Bool { favorites.contains(c.ref) }
     var favoriteChannels: [Channel] { channels.filter { favorites.contains($0.ref) } }
@@ -583,9 +589,12 @@ final class Library {
         for c in cleaned where c.name.hasPrefix("#####") == false {   // a divider entry is never shown
             if by[c.group] == nil { order.append(c.group) }
             by[c.group, default: []].append(c)
-            if nums[c.ref] == nil { nums[c.ref] = by[c.group]?.count ?? 1 }
+        }
+        for g in order {   // one number per channel, row after row, so that each can be typed on the keypad
+            for c in by[g] ?? [] where nums[c.ref] == nil { nums[c.ref] = nums.count + 1 }
         }
         numbers = nums
+        byNumber = Dictionary(nums.map { ($0.value, $0.key) }, uniquingKeysWith: { a, _ in a })
         groups = order.compactMap { g in
             guard let items = by[g], items.count > 1 || order.count == 1 else { return nil }   // a lone channel gets no row
             return (g, items)

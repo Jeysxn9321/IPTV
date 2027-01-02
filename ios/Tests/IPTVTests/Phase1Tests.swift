@@ -356,7 +356,17 @@ final class FilterTests: XCTestCase {
         XCTAssertEqual(lib.number(of: b, fallback: 0), 2)
         lib.pick(.country, "Germany")
         XCTAssertEqual(lib.visibleGroups.first?.channels.map(\.name), ["B"])
-        XCTAssertEqual(lib.number(of: b, fallback: 0), 2)   // still its place in its group
+        XCTAssertEqual(lib.number(of: b, fallback: 0), 2)   // still its place in the list
+    }
+
+    func testEveryNumberLeadsToItsChannel() {
+        let (lib, dir) = makeLibrary()
+        defer { try? FileManager.default.removeItem(at: dir); forgetPicks() }
+        let all = lib.visibleChannels
+        XCTAssertEqual(all.map { lib.number(of: $0, fallback: 0) }, Array(1...all.count))
+        for c in all { XCTAssertEqual(lib.channel(number: lib.number(of: c, fallback: 0)), c) }
+        XCTAssertNil(lib.channel(number: lib.lastNumber + 1))
+        XCTAssertNil(lib.channel(number: 0))
     }
 
     func testPicksAreKeptByNameAndForgottenWhenTheValueIsGone() {

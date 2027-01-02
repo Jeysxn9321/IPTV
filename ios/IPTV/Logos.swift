@@ -367,7 +367,7 @@ struct LogoFrame: View {
     var body: some View {
         ZStack {
             Color.black.opacity(0.35)
-            image.resizable().scaledToFit().padding(14)
+            image.resizable().scaledToFit().padding(3)
         }
     }
 }

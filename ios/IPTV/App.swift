@@ -30,7 +30,7 @@ struct Root: View {
             if library.source == nil {
                 LoginView()
             } else {
-                HomeView()
+                TVView()
             }
         }
         .task { await library.logos.start() }   // the open logo set's file list: read from the disk, downloaded once
@@ -41,73 +41,19 @@ struct Root: View {
     }
 }
 
-/// Opens the VLC player full screen over whatever is on screen. The addresses it is given hold the login: never logged.
+/// Everything that plays goes through the television. The addresses it is given hold the login: never logged.
 @MainActor
 enum Player {
     /// Live: `items` is the row that was tapped and `index` the channel (zapping walks the row).
     /// Films, episodes and replays: one item, with its resume start.
     static func play(items: [PlayItem], index: Int, live: Bool, library: Library,
                      nextProvider: (@MainActor (PlayItem) -> PlayItem?)? = nil) {
-        guard !items.isEmpty, items.indices.contains(index), let top = topViewController(), !(top is PlayerViewController) else { return }
-        let vc = PlayerViewController(items: items, index: index, live: live)
+        guard items.indices.contains(index) else { return }
         if live {
-            if let c = library.channel(items[index].key) { library.watched(c) }
-            // the zap list can change while playing (a category picked in the channel list): read it from the player
-            vc.onZap = { [weak library, weak vc] i in
-                guard let library = library, let vc = vc, vc.items.indices.contains(i),
-                      let c = library.channel(vc.items[i].key) else { return }
-                library.watched(c)
-            }
-            vc.channelPanel = { [weak library, weak vc] in
-                guard let library = library else { return UIViewController() }
-                return Player.channelPanelController(library: library, player: vc)
-            }
-            if library.isXtream {
-                vc.nowProvider = { [weak library] item in
-                    guard let library = library, let c = library.channel(item.key) else { return (nil, nil) }
-                    let list = await library.guide(for: c, full: false)
-                    let r = Programme.nowNext(list)
-                    return (r.current, r.next)
-                }
-                vc.programmePanel = { [weak library, weak vc] item in
-                    guard let library = library, let c = library.channel(item.key) else { return UIViewController() }
-                    return Player.programmePanelController(library: library, channel: c, player: vc)
-                }
-            }
+            TVModel.shared.tune(items: items, index: index, library: library)
         } else {
-            vc.onProgress = { [weak library] item, position, length, ended in
-                // only films and episodes are resumed (a replay has no saved position)
-                guard item.key.hasPrefix("m:") || item.key.hasPrefix("e:") else { return }
-                library?.record(key: item.key, position: position, length: length, ended: ended,
-                                seriesID: item.seriesID, title: item.seriesTitle ?? item.title,
-                                season: item.season, episode: item.episode)
-            }
-            vc.nextProvider = nextProvider
+            TVModel.shared.watch(items: items, index: index, library: library, nextProvider: nextProvider)
         }
-        vc.modalPresentationStyle = .fullScreen
-        PlayerState.shared.isOpen = true   // previews stop; reset when the player closes
-        top.present(vc, animated: true)
-    }
-
-    private static func channelPanelController(library: Library, player: PlayerViewController?) -> UIViewController {
-        let panel = ChannelPanel(library: library, playingKey: player?.current.key ?? "",
-                                 onPick: { [weak player] items, start in player?.switchTo(items: items, index: start) },
-                                 onClose: { [weak player] in player?.closeOverlay() })
-        let host = UIHostingController(rootView: panel)
-        host.view.backgroundColor = .clear
-        return host
-    }
-
-    private static func programmePanelController(library: Library, channel: Channel, player: PlayerViewController?) -> UIViewController {
-        let panel = ProgrammePanel(library: library, channel: channel,
-                                   onReplay: { [weak player] programme in
-                                       // the live player closes, then the replay opens over the screen below it
-                                       player?.closeAndThen { Task { await Player.playReplay(channel, programme: programme, library: library) } }
-                                   },
-                                   onClose: { [weak player] in player?.closeOverlay() })
-        let host = UIHostingController(rootView: panel)
-        host.view.backgroundColor = .clear
-        return host
     }
 
     /// A past programme of a channel that keeps a replay: the provider's own clock and the length in minutes.

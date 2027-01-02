@@ -136,7 +136,8 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
     private var knownLength = 0.0
     private var notice = ""
     private var noticeUntil = Date.distantPast
-    private let stopping = DispatchGroup()  // players still being stopped
+    private static let streamsClosing = DispatchGroup()   // shared: a film waits for the channel's connection to close
+    private var stopping: DispatchGroup { Self.streamsClosing }  // players still being stopped
     private var externalWindow: UIWindow?
     private var displayRegistration: AnyObject?   // iOS 27: a UISceneAccessoryRegistration
     // AirPlay: AVPlayer carries the picture, VLC is let go.
@@ -244,6 +245,17 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
     private var subtitleLanguages: [String] = []
     private var pickedSubs = false
 
+    /// Shown inside the TV screen (TVView): that screen draws every control and is told what happens here.
+    var embedded = false
+    var onTap: (() -> Void)?
+    var onReveal: (() -> Void)?
+    var onFold: ((Bool) -> Void)?
+    var onTick: (() -> Void)?
+    private(set) var userMuted = false
+    private(set) var suspended = false   // nothing is open: a film plays over the channel, or the TV is off
+    private(set) var playingNow = false
+    private var folded = false
+
     /// `items` must not be empty. No audio language is forced unless one is given; subtitles are off.
     init(items: [PlayItem], index: Int, live: Bool, audioLanguage: String = "", subtitleLanguages: [String] = []) {
         self.subtitleLanguages = subtitleLanguages.map { $0.lowercased() }.filter { !$0.isEmpty }
@@ -265,7 +277,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        requestOuterDisplayLandscapeIfNeeded()
+        if !embedded { requestOuterDisplayLandscapeIfNeeded() }
         applyFill(force: true)
         endAirplay()
     }
@@ -346,6 +358,11 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         buildTabletopControls()
         configureTabletopShortcut()
         installAutomaticTabletopDetection()
+        if embedded {
+            controls.isHidden = true
+            badgeView.isHidden = true
+            tableModeButton.removeFromSuperview()
+        }
 
         // One tap shows the controls, the next tap hides them, at once. The tap is read from the touches themselves
         // (TapView), not from a tap recognizer: on the iPhone Duo a recognizer on this screen often never fired.
@@ -659,13 +676,18 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
     private func updateAutomaticTabletop() {
         guard hingeIsAvailable, !closing else { return }
         if #available(iOS 27.1, *) {
-            let divisions = view.reservedRegions(kind: .division)
+            let space: UIView = embedded ? (view.window ?? view) : view
+            let divisions = space.reservedRegions(kind: .division)
             let horizontalFold = divisions.contains {
                 $0.isActive && $0.frame.width > $0.frame.height &&
-                $0.frame.width > view.bounds.width * 0.55
+                $0.frame.width > space.bounds.width * 0.55
             }
             let shouldTabletop = hingeIsPartiallyOpen && horizontalFold && player2 == nil
-            if shouldTabletop != tabletopMode { setTabletop(shouldTabletop) }
+            if embedded {
+                if shouldTabletop != folded { folded = shouldTabletop; onFold?(shouldTabletop) }
+            } else if shouldTabletop != tabletopMode {
+                setTabletop(shouldTabletop)
+            }
         }
     }
 
@@ -1095,10 +1117,12 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
                 return
             }
         }
+        if embedded { onTap?(); return }
         if controls.alpha > 0.5 { hideControls() } else { showControls() }
     }
 
     private func showControls() {
+        if embedded { onReveal?(); return }
         if tabletopMode { return }
         controls.isUserInteractionEnabled = true
         UIView.animate(withDuration: 0.2) { self.controls.alpha = 1 }
@@ -1112,7 +1136,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
     }
 
     private func hideControls() {
-        if tabletopMode || onTV { return }   // with the picture on the TV the phone is the remote
+        if embedded || tabletopMode || onTV { return }   // with the picture on the TV the phone is the remote
         UIView.animate(withDuration: 0.25) { self.controls.alpha = 0 } completion: { finished in
             if finished && self.controls.alpha < 0.5 { self.controls.isUserInteractionEnabled = false }
         }
@@ -1162,6 +1186,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         case .changed:
             let height = max(1, view.bounds.height)
             let width = max(1, view.bounds.width)
+            if embedded && live { return }   // the whole picture zaps
             if abs(velocity.y) > abs(velocity.x), point.x < width * 0.5 {
                 let newValue = max(0.05, min(1, brightnessAtPanStart - velocity.y / height))
                 (view.window?.screen ?? UIScreen.main).brightness = newValue
@@ -1175,7 +1200,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
             let width = max(1, view.bounds.width)
             if live {
                 // A vertical swipe on the right half zaps: up = next channel, down = previous.
-                if panStart.x >= width * 0.5, abs(velocity.y) > abs(velocity.x), abs(velocity.y) > 60 {
+                if embedded || panStart.x >= width * 0.5, abs(velocity.y) > abs(velocity.x), abs(velocity.y) > (embedded ? 40 : 60) {
                     zap(velocity.y < 0 ? 1 : -1)
                 }
             } else if abs(velocity.x) > abs(velocity.y), abs(velocity.x) > 35 {
@@ -1292,6 +1317,13 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         guard live, !closing, airplayHost == nil, newItems.indices.contains(newIndex) else { return }
         let picking = pickingSecond
         closeOverlay()
+        if suspended {
+            items = newItems
+            index = newIndex
+            resume()
+            onZap?(index)
+            return
+        }
         if picking {
             startSecond(items: newItems, index: newIndex)
             return
@@ -1449,7 +1481,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         DispatchQueue.main.async { [weak self] in self?.updatePlayIcon(); self?.updateNowPlaying(); self?.pictureJumped() }
     }
     private func updateNowPlaying() {
-        guard !closing, airplayHost == nil else { return }   // AVPlayer's screen writes its own
+        guard !closing, !suspended, airplayHost == nil else { return }   // AVPlayer's screen writes its own
         nowPlayingAt = Date()
         var info: [String: Any] = [MPMediaItemPropertyTitle: displayTitle(current), MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.video.rawValue,
                                    MPNowPlayingInfoPropertyPlaybackRate: player.isPlaying ? Double(player.rate) : 0.0]
@@ -1476,6 +1508,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         let st = p.state
         // a live stream often reports buffering while its picture moves: only a real pause shows the play icon
         let playing: Bool = switching || p.isPlaying || st == .opening || (live && !started && !noSignal)
+        playingNow = playing
         playButton.setImage(symbol(playing ? "pause.fill" : "play.fill", 40), for: .normal)
         tablePlay.setImage(symbol(playing ? "pause.fill" : "play.fill", 30), for: .normal)
     }
@@ -1504,7 +1537,9 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
     }
 
     private func tick() {
-        guard !closing else { return }
+        guard !closing, !suspended else { return }
+        defer { onTick?() }
+        if userMuted { applySound() }   // a new stream opens with its sound on
         if airplayHost != nil { airplayTick(); return }
         if Date().timeIntervalSince(nowPlayingAt) > 5 { updateNowPlaying() }
         let len = lengthSeconds(), pos = positionSeconds()
@@ -1843,7 +1878,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
     }
 
     private func launch() {
-        guard !closing, airplayHost == nil else { return }
+        guard !closing, !suspended, airplayHost == nil else { return }
         if player.delegate == nil {   // a new player
             player.delegate = self
             player.drawable = renderView
@@ -1904,7 +1939,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
 
     /// Next (+1) or previous (-1) channel of the row, wrapping round.
     private func zap(_ delta: Int) {
-        guard live, !closing, airplayHost == nil else { return }
+        guard live, !closing, !suspended, airplayHost == nil else { return }
         // two channels: the buttons, swipes and remote change the one that has the sound
         if soundOnSecond, player2 != nil {
             let n: Int = items2.count
@@ -2011,18 +2046,25 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         NotificationCenter.default.removeObserver(self, name: ExternalSceneDelegate.changed, object: nil)
         clearRemoteCommands()
         renderView.detach()
-        VLCEngine.retire(player)
+        if embedded {   // what plays next waits for this stream to be closed
+            let group = stopping
+            group.enter()
+            VLCEngine.retire(player) { group.leave() }
+        } else {
+            VLCEngine.retire(player)
+        }
         if let p2 = player2 {
             videoView2.detach()
             VLCEngine.retire(p2)
         }
         UIApplication.shared.isIdleTimerDisabled = false
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        // after a film the channel comes back and needs the sound
+        if !embedded || live { try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) }
         tagWork1?.cancel()
         tagWork2?.cancel()
+        if embedded { onClose?(); return }
         // strong: a follow-up (a replay) must run
         (presentingViewController ?? self).dismiss(animated: true) {
-            PlayerState.shared.isOpen = false
             self.onClose?()
         }
     }
@@ -2341,11 +2383,11 @@ extension PlayerViewController {
     /// Only the pane that has the sound is heard.
     fileprivate func applySound() {
         guard player2 != nil else {
-            setMuted(player, false)
+            setMuted(player, userMuted)
             return
         }
-        setMuted(player, soundOnSecond)
-        setMuted(player2, !soundOnSecond)
+        setMuted(player, userMuted || soundOnSecond)
+        setMuted(player2, userMuted || !soundOnSecond)
     }
 
     /// No frame around a pane. Each pane has a round speaker button: loud on the pane that has the sound, grey slash on the other.
@@ -2399,7 +2441,7 @@ extension PlayerViewController {
         tagWork2?.cancel()
         videoView2.removeFromSuperview()
         layoutMultiview()
-        setMuted(player, false)
+        applySound()
         updateSoundMarks()
         label1.isHidden = true
         messageLabel.isHidden = false
@@ -2625,7 +2667,7 @@ extension PlayerViewController {
 
     /// The button shows while the small window can open; leaving the app opens it without the button.
     private func updatePip() {
-        let free = !closing && airplayHost == nil && !onTV
+        let free = !closing && !suspended && airplayHost == nil && !onTV
         renderView.follow()
         if player2 != nil { videoView2.follow() }
         renderView.allowed = free && !(player2 != nil && soundOnSecond)
@@ -2791,7 +2833,7 @@ extension PlayerViewController: VLCRendererDiscovererDelegate {
     /// With a TV connected as a screen, the picture alone goes there, full screen; the controls stay on the phone.
     /// With two panes the TV keeps plain mirroring.
     private func updateExternalScreen() {
-        let unwanted = closing || renderer != nil || airplayHost != nil || player2 != nil
+        let unwanted = closing || suspended || renderer != nil || airplayHost != nil || player2 != nil
         let scene: UIWindowScene? = unwanted ? nil : ExternalSceneDelegate.current
         if let window = externalWindow, scene == nil || window.windowScene !== scene {
             renderView.frame = videoView.bounds
@@ -3104,5 +3146,113 @@ final class TapView: UIView {
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
         super.touchesCancelled(touches, with: event)
         downAt = nil
+    }
+}
+
+// MARK: - Inside the TV screen
+
+/// What TVView's own controls ask of the player.
+extension PlayerViewController {
+    struct Track: Identifiable {
+        let id: Int32
+        let name: String
+        let on: Bool
+    }
+
+    func step(_ delta: Int) { zap(delta) }
+    func togglePlay() { playTapped() }
+    func toggleFit() { fitTapped() }
+    func togglePip() { pipTapped() }
+    func leave() { finish(ended: false) }
+
+    var fills: Bool { fill }
+    var canFit: Bool { player2 == nil && !onTV }
+    var isOnTV: Bool { onTV }
+    var hasPip: Bool { PictureView.supported && !onTV }
+    var canPip: Bool { (soundOnSecond && player2 != nil ? videoView2 : renderView).canFloat }
+    var hasTwo: Bool { player2 != nil }
+    var canSplit: Bool { live && player2 == nil && !onTV && airplayHost == nil && !suspended }
+    var position: Double { positionSeconds() }
+    var length: Double { lengthSeconds() }
+    var rate: Float { playbackRates[playbackRateIndex] }
+    var isSilent: Bool { noSignal }
+
+    func jump(_ seconds: Double) {
+        if seconds < 0 { player.jumpBackward(-seconds) } else { player.jumpForward(seconds) }
+        pictureJumped()
+    }
+
+    func seek(to fraction: Double) {
+        player.position = Double(max(0, min(1, fraction)))
+        pictureJumped()
+    }
+
+    func nextSpeed() { speedTapped() }
+
+    func setUserMuted(_ muted: Bool) {
+        userMuted = muted
+        applySound()
+    }
+
+    var audioTracks: [Track] {
+        tracks(player.audioTrackNames, player.audioTrackIndexes, player.currentAudioTrackIndex).filter { $0.id >= 0 }
+    }
+    var subtitleTracks: [Track] {
+        tracks(player.videoSubTitlesNames, player.videoSubTitlesIndexes, player.currentVideoSubTitleIndex)
+    }
+    private func tracks(_ names: [Any]?, _ ids: [Any]?, _ current: Int32) -> [Track] {
+        guard let names = names as? [String], let ids = ids as? [NSNumber], names.count == ids.count else { return [] }
+        return zip(names, ids).map { Track(id: $1.int32Value, name: $0, on: $1.int32Value == current) }
+    }
+    func pickAudio(_ id: Int32) {
+        player.currentAudioTrackIndex = id
+        rebuildMenus()
+    }
+    func pickSubtitle(_ id: Int32) {
+        subtitlesWanted = id >= 0
+        player.currentVideoSubTitleIndex = id
+        rebuildMenus()
+    }
+
+    func openTV() {
+        guard !closing, airplayHost == nil else { return }
+        startDiscovery()
+        presentTVSheet(from: gestureHint, animated: true)
+    }
+
+    /// A second channel beside the first one.
+    func openSecond(items list: [PlayItem], index i: Int) { startSecond(items: list, index: i) }
+    func closeSecond() { closeSecondTapped() }
+
+    /// Closes the channel's stream and keeps the channel: a provider counts connections, and a film needs its own.
+    func suspend() {
+        guard !suspended, !closing else { return }
+        keepSoundPaneOnly()
+        suspended = true
+        switchGeneration += 1
+        startWatch?.cancel()
+        sheetRefresh?.cancel()
+        renderer = nil
+        switching = false
+        started = false
+        noSignal = false
+        renderView.stopFloating()
+        if player.delegate != nil { detachPlayer {} }
+        messageLabel.text = ""
+        clearRemoteCommands()
+        updatePip()
+        updateExternalScreen()
+        UIApplication.shared.isIdleTimerDisabled = false
+    }
+
+    func resume() {
+        guard suspended, !closing else { return }
+        suspended = false
+        try? AVAudioSession.sharedInstance().setActive(true)
+        UIApplication.shared.isIdleTimerDisabled = true
+        setupRemoteCommands()
+        updatePip()
+        updateExternalScreen()
+        startCurrent()
     }
 }

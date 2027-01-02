@@ -188,6 +188,40 @@
         }
       }
     },
+    "Channel unavailable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Channel unavailable"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaîne indisponible"
+          }
+        }
+      }
+    },
+    "Channel-switch effect" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Channel-switch effect"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effet de changement de chaîne"
+          }
+        }
+      }
+    },
     "Channels" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -511,6 +545,23 @@
         }
       }
     },
+    "Full screen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full screen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plein écran"
+          }
+        }
+      }
+    },
     "Guide TV" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -595,6 +646,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dernière session AirPlay, interrompue après\n%@"
+          }
+        }
+      }
+    },
+    "Last channel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last channel"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernière chaîne"
           }
         }
       }
@@ -684,6 +752,23 @@
         }
       }
     },
+    "More" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus"
+          }
+        }
+      }
+    },
     "Multiview" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -748,6 +833,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Épisode suivant"
+          }
+        }
+      }
+    },
+    "No channels" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No channels"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune chaîne"
           }
         }
       }
@@ -973,6 +1075,23 @@
         }
       }
     },
+    "Power" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Power"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marche/arrêt"
+          }
+        }
+      }
+    },
     "Previous channel" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1041,6 +1160,40 @@
         }
       }
     },
+    "Remote" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remote"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Télécommande"
+          }
+        }
+      }
+    },
+    "Remote click sound" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remote click sound"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son des touches"
+          }
+        }
+      }
+    },
     "S%lld E%lld" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1071,6 +1224,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Luminosité de l’écran"
+          }
+        }
+      }
+    },
+    "Search" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher"
           }
         }
       }
@@ -1496,6 +1666,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Utiliser les boutons de volume de l’iPhone"
+          }
+        }
+      }
+    },
+    "Volume down" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volume down"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baisser le volume"
+          }
+        }
+      }
+    },
+    "Volume up" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volume up"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Augmenter le volume"
           }
         }
       }

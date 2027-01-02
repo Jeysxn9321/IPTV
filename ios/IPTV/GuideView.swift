@@ -1,11 +1,10 @@
 import SwiftUI
 import Observation
 
-/// Sizes of the guide grid, as on the PC page: 5 points a minute, a 120 wide channel column.
+/// Sizes of the guide grid: 5 points a minute, as on the PC page.
 private enum GridMetric {
-    static let channelWidth: CGFloat = 120
     static let perMinute: CGFloat = 5
-    static let rowHeight: CGFloat = 46
+    static let rowHeight: CGFloat = 54
     static let headerHeight: CGFloat = 30
     static let slot: CGFloat = 30 * 5      // 30 minutes
 }
@@ -56,40 +55,105 @@ private struct Pinned<Content: View>: View {
     var body: some View { content.offset(x: scroll.x) }
 }
 
-/// Guide TV (Xtream only): channels as rows, times as columns, a violet line for now, the current programme lighter.
-/// A tap on a channel, or on a programme that is on or to come, plays the channel live (the rows are the zap list);
-/// a tap on a past programme of a channel that keeps a replay plays it from its start.
+/// Guide TV (Xtream only): channels as rows, times as columns, a violet line for now.
+/// A channel's cell tunes to it. A first tap on a programme shows it above the grid; a second one plays it:
+/// live when it is on or to come, from its start when it is over and the channel keeps a replay.
 struct GuideView: View {
-    let query: String
+    /// The picture, in this view's own space: the lines above the grid stand left of it.
+    let beside: CGRect?
+    let top: AnyView?
     @Environment(Library.self) private var library
+    private let tv = TVModel.shared
     @State private var now = Date()
     @State private var span = GuideSpan(now: Date())
     @State private var wanted = 20
     @State private var scroll = GuideScroll()
+    @State private var picked: Pick?
 
-    init(query: String) { self.query = query }
-
-    private var rows: [Channel] {
-        var list = library.visibleChannels
-        if !query.isEmpty {
-            let q = query.lowercased()
-            list = list.filter { $0.name.lowercased().contains(q) || $0.group.lowercased().contains(q) }
-        }
-        return Array(list.prefix(200))
+    struct Pick: Equatable {
+        var ref: String
+        var programme: Programme
     }
 
-    private var contentWidth: CGFloat { GridMetric.channelWidth + CGFloat(span.slots) * GridMetric.slot }
+    private var rows: [Channel] { Array(library.visibleChannels.prefix(200)) }
+    private var column: CGFloat { beside == nil ? 128 : 172 }
+    private var contentWidth: CGFloat { column + CGFloat(span.slots) * GridMetric.slot }
 
     var body: some View {
+        VStack(spacing: 0) {
+            if let beside {
+                VStack(alignment: .leading, spacing: 0) {
+                    top
+                    Spacer(minLength: 0)
+                    details.padding(.horizontal, 18).padding(.bottom, 6)
+                }
+                .frame(width: max(0, beside.minX - 12), height: beside.height, alignment: .topLeading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.bottom, 10)
+            } else {
+                details.padding(.horizontal, 16).padding(.top, 6).padding(.bottom, 10)
+            }
+            grid
+        }
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 30_000_000_000)
+                now = Date()
+            }
+        }
+    }
+
+    // MARK: The chosen programme
+
+    private var shown: (channel: Channel, programme: Programme?)? {
+        if let picked, let c = library.channel(picked.ref) { return (c, picked.programme) }
+        guard let c = tv.channel else { return nil }
+        return (c, library.now(for: c, at: now)?.current)
+    }
+
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if let s = shown {
+                HStack(spacing: 8) {
+                    Text(verbatim: "\(library.number(of: s.channel, fallback: 0))").foregroundStyle(Color.brand).monospacedDigit()
+                    Text(s.channel.name).foregroundStyle(.secondary).lineLimit(1)
+                }
+                .font(.footnote.weight(.medium))
+                Text(s.programme?.title ?? " ")
+                    .font(beside == nil ? .headline : .title3.weight(.semibold)).lineLimit(beside == nil ? 1 : 2)
+                if let p = s.programme {
+                    HStack(spacing: 8) {
+                        Text(p.start, style: .time)
+                        if p.start <= now && now < p.end {
+                            ProgressLine(fraction: p.fraction(at: now)).frame(maxWidth: 120)
+                        } else {
+                            Text(verbatim: "–")
+                        }
+                        Text(p.end, style: .time)
+                    }
+                    .font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("details")
+    }
+
+    // MARK: The grid
+
+    private var grid: some View {
         let list = rows
         let tracker = scroll
-        ScrollViewReader { proxy in
-            ScrollView([.horizontal, .vertical]) {
+        return ScrollViewReader { proxy in
+            ScrollView([.horizontal, .vertical], showsIndicators: false) {
                 LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
                     Section {
                         ForEach(Array(list.enumerated()), id: \.element.id) { n, c in
-                            GuideRow(channel: c, number: library.number(of: c, fallback: n + 1), span: span, now: now, scroll: scroll,
-                                     playChannel: { Player.playChannels(list, at: n, library: library) },
+                            GuideRow(channel: c, number: library.number(of: c, fallback: n + 1), column: column, span: span, now: now, scroll: scroll,
+                                     tuned: c.ref == tv.channel?.ref,
+                                     picked: picked?.ref == c.ref ? picked?.programme : nil,
+                                     playChannel: { picked = nil; tv.tune(list, at: n) },
                                      playProgramme: { p in tap(p, of: c, at: n, in: list) })
                                 .onAppear { if n >= wanted - 6 && wanted < list.count { wanted += 20 } }
                         }
@@ -99,7 +163,7 @@ struct GuideView: View {
                 }
                 .frame(width: contentWidth, alignment: .leading)
                 .overlay(alignment: .topLeading) {
-                    Rectangle().fill(Color.brand).frame(width: 2)
+                    Rectangle().fill(Color.brand).frame(width: 1.5)
                         .padding(.leading, nowX)
                         .allowsHitTesting(false)
                 }
@@ -111,26 +175,25 @@ struct GuideView: View {
             .onAppear {
                 now = Date()
                 span = GuideSpan(now: now)
+                let tuned = list.firstIndex { $0.ref == tv.channel?.ref } ?? 0
+                wanted = max(wanted, min(list.count, tuned + 20))
                 Task { @MainActor in
                     try? await Task.sleep(nanoseconds: 250_000_000)
+                    if tuned > 2 {
+                        proxy.scrollTo(list[tuned - 2].id, anchor: .topLeading)   // builds the lazy rows around it
+                        try? await Task.sleep(nanoseconds: 60_000_000)
+                    }
                     proxy.scrollTo("nowAnchor", anchor: .topLeading)
                 }
             }
         }
-        .background(Color.page)
         .task(id: TaskKey(wanted: wanted, count: list.count, first: list.first?.id ?? -1)) {
             await library.prefetchGuide(Array(rows.prefix(wanted)), full: true)
-        }
-        .task {
-            while !Task.isCancelled {
-                try? await Task.sleep(nanoseconds: 30_000_000_000)
-                now = Date()
-            }
         }
     }
 
     private var nowX: CGFloat {
-        GridMetric.channelWidth + CGFloat(now.timeIntervalSince(span.start) / 60) * GridMetric.perMinute
+        column + CGFloat(now.timeIntervalSince(span.start) / 60) * GridMetric.perMinute
     }
 
     /// The time header: a label every 30 minutes, pinned to the top while the rows scroll.
@@ -140,10 +203,10 @@ struct GuideView: View {
         return ZStack(alignment: .topLeading) {
             Color.page
             HStack(spacing: 0) {
-                Color.clear.frame(width: GridMetric.channelWidth)
+                Color.clear.frame(width: column)
                 ForEach(0..<span.slots, id: \.self) { i in
                     Text(span.start.addingTimeInterval(Double(i) * 1800).formatted(date: .omitted, time: .shortened))
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.caption).monospacedDigit().foregroundStyle(.secondary)
                         .padding(.leading, 6)
                         .frame(width: GridMetric.slot, alignment: .leading)
                 }
@@ -151,7 +214,7 @@ struct GuideView: View {
             .frame(height: GridMetric.headerHeight)
             Color.clear.frame(width: 1, height: 1).id("nowAnchor").padding(.leading, anchorX)
             Pinned(scroll) {
-                Color.page.frame(width: GridMetric.channelWidth, height: GridMetric.headerHeight)
+                Color.page.frame(width: column, height: GridMetric.headerHeight)
             }
         }
         .frame(height: GridMetric.headerHeight)
@@ -163,26 +226,32 @@ struct GuideView: View {
     }
 
     private func tap(_ p: Programme, of c: Channel, at n: Int, in list: [Channel]) {
+        let pick = Pick(ref: c.ref, programme: p)
+        guard picked == pick else { picked = pick; return }
         if p.end > Date() {
-            Player.playChannels(list, at: n, library: library)
+            picked = nil
+            tv.tune(list, at: n)
         } else if library.canReplay(c, p) {
             Task { await Player.playReplay(c, programme: p, library: library) }
         }
     }
 }
 
-/// One channel's row: its programmes laid out by time, and its number and name pinned at the left.
+/// One channel's row: its programmes laid out by time, and its number, logo and name pinned at the left.
 private struct GuideRow: View {
     let channel: Channel
     let number: Int
+    let column: CGFloat
     let span: GuideSpan
     let now: Date
     let scroll: GuideScroll
+    let tuned: Bool
+    let picked: Programme?
     let playChannel: () -> Void
     let playProgramme: (Programme) -> Void
     @Environment(Library.self) private var library
 
-    private var width: CGFloat { GridMetric.channelWidth + CGFloat(span.slots) * GridMetric.slot }
+    private var width: CGFloat { column + CGFloat(span.slots) * GridMetric.slot }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -194,14 +263,17 @@ private struct GuideRow: View {
 
     private var cell: some View {
         Button(action: playChannel) {
-            HStack(spacing: 6) {
-                Text("\(number)").font(.caption2).foregroundStyle(.secondary)
-                    .frame(minWidth: 20, alignment: .trailing)
-                Text(channel.name).font(.caption).lineLimit(2)
+            HStack(spacing: 8) {
+                Text(verbatim: "\(number)").font(.caption2).monospacedDigit()
+                    .foregroundStyle(tuned ? Color.brand : Color.white.opacity(0.5))
+                    .frame(minWidth: 18, alignment: .trailing)
+                if column > 150 { LogoTile(channel: channel, size: 32) }
+                Text(channel.name).font(.caption.weight(tuned ? .semibold : .regular)).lineLimit(2)
+                    .foregroundStyle(tuned ? Color.brand : Color.white)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 6)
-            .frame(width: GridMetric.channelWidth, height: GridMetric.rowHeight, alignment: .leading)
+            .padding(.leading, 8).padding(.trailing, 4)
+            .frame(width: column, height: GridMetric.rowHeight, alignment: .leading)
             .background(Color.page)
         }
         .buttonStyle(.plain)
@@ -219,22 +291,31 @@ private struct GuideRow: View {
     private func block(_ p: Programme) -> some View {
         let from = max(p.start, span.start)
         let to = min(p.end, span.end)
-        let x = GridMetric.channelWidth + CGFloat(from.timeIntervalSince(span.start) / 60) * GridMetric.perMinute
+        let x = column + CGFloat(from.timeIntervalSince(span.start) / 60) * GridMetric.perMinute
         let w = max(2, CGFloat(to.timeIntervalSince(from) / 60) * GridMetric.perMinute - 2)
         let onAir = p.start <= now && now < p.end
         let past = p.end <= now
         let replay = past && library.canReplay(channel, p, now: now)
+        let shape = RoundedRectangle(cornerRadius: 9, style: .continuous)
+        let done = onAir ? w * CGFloat(now.timeIntervalSince(from) / max(1, to.timeIntervalSince(from))) : 0
         return Button { playProgramme(p) } label: {
             HStack(spacing: 4) {
                 if replay { Image(systemName: "arrow.counterclockwise").font(.system(size: 10)) }
                 Text(p.title).font(.caption).lineLimit(1)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 6)
+            .padding(.horizontal, 8)
             .frame(width: w, height: GridMetric.rowHeight - 6, alignment: .leading)
-            .background(onAir ? Color.brand.opacity(0.26) : Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-            .foregroundStyle(past && !replay ? Color.white.opacity(0.55) : Color.white)
-            .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+            .background(alignment: .leading) {
+                ZStack(alignment: .leading) {
+                    Color.white.opacity(onAir ? 0.11 : 0.055)
+                    if onAir { Color.brand.opacity(tuned ? 0.3 : 0.14).frame(width: done) }
+                }
+            }
+            .foregroundStyle(past && !replay ? Color.white.opacity(0.45) : Color.white)
+            .clipShape(shape)
+            .overlay(shape.strokeBorder(picked == p ? Color.brand : Color.white.opacity(0.05), lineWidth: picked == p ? 1.5 : 1))
+            .contentShape(shape)
         }
         .buttonStyle(.plain)
         .offset(x: x, y: 3)
