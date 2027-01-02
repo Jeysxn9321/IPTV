@@ -81,28 +81,7 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         TEST_HOST: $(BUILT_PRODUCTS_DIR)/IPTV.app/IPTV
         BUNDLE_LOADER: $(TEST_HOST)
-  IPTVUITests:
-    type: bundle.ui-testing
-    platform: iOS
-    sources:
-      - Tests/IPTVUITests
-    dependencies:
-      - target: IPTV
-    settings:
-      base:
-        GENERATE_INFOPLIST_FILE: YES
-        PRODUCT_BUNDLE_IDENTIFIER: app.atrium.iptv.uitests
 schemes:
-  # the screens on a generated provider (.github/workflows/screens.yml)
-  Screens:
-    build:
-      targets:
-        IPTV: [test]
-        IPTVUITests: [test]
-    test:
-      targets: [IPTVUITests]
-      captureScreenshotsAutomatically: false
-      preferredScreenCaptureFormat: screenshots   # no recording: the Mac of the workflow cannot follow
   IPTV:
     build:
       targets:

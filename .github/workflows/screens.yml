@@ -1,5 +1,5 @@
 name: screens
-# The app on a generated provider, driven by taps in simulators: one picture per screen.
+# The app on a generated provider, in simulators: one picture per screen.
 on:
   push:
     branches: [next]
@@ -40,7 +40,7 @@ jobs:
           PHONE=$(xcrun simctl list devices available | grep -iE "iphone" | grep -viE "duo|fold" | grep -m1 -oE '[0-9A-F-]{36}')
           PAD=$(xcrun simctl list devices available | grep -iE "ipad mini" | grep -m1 -oE '[0-9A-F-]{36}' || true)
           echo "PHONE=$PHONE" >> "$GITHUB_ENV"; echo "WIDE=${DUO:-$PAD}" >> "$GITHUB_ENV"
-          gtimeout 540 xcodebuild build-for-testing -project IPTV.xcodeproj -scheme Screens -destination "id=$PHONE" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGN_ENTITLEMENTS= > /tmp/b.txt 2>&1 \
+          gtimeout 540 xcodebuild build-for-testing -project IPTV.xcodeproj -scheme IPTV -destination "id=$PHONE" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO > /tmp/b.txt 2>&1 \
             && echo BUILD OK || { echo BUILD FAILED; grep -E "error:" /tmp/b.txt | sort -u | head -60; exit 1; }
       - name: Phone
         if: success() || failure()

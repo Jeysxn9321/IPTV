@@ -2,7 +2,7 @@ name: check
 on:
   push:
     branches: [next]
-    paths-ignore: ["ios/Tests/demo/**", "ios/Tests/IPTVUITests/**", ".github/workflows/screens.yml"]
+    paths-ignore: ["ios/Tests/demo/**", "ios/Tests/IPTVTests/ScreensTests.swift", ".github/workflows/screens.yml"]
 permissions:
   contents: read
 jobs:
