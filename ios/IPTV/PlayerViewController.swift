@@ -476,8 +476,8 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         view.addSubview(messageLabel)
         gestureHint.translatesAutoresizingMaskIntoConstraints = false
         gestureHint.textColor = .white
-        gestureHint.backgroundColor = UIColor.black.withAlphaComponent(0.65)
-        gestureHint.layer.cornerRadius = 12
+        gestureHint.backgroundColor = Ink.glass
+        gestureHint.layer.cornerRadius = 18
         gestureHint.clipsToBounds = true
         gestureHint.textAlignment = .center
         gestureHint.font = .monospacedDigitSystemFont(ofSize: 16, weight: .semibold)
@@ -495,15 +495,15 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         remainingLabel.textAlignment = .right
         for v in [elapsedLabel, remainingLabel, slider] { v.isHidden = live }
         slider.translatesAutoresizingMaskIntoConstraints = false
-        slider.minimumTrackTintColor = UIColor(red: 0.9, green: 0.04, blue: 0.08, alpha: 1)
+        slider.minimumTrackTintColor = Ink.brand
         slider.addTarget(self, action: #selector(scrubStarted), for: .touchDown)
         slider.addTarget(self, action: #selector(scrubMoved), for: .valueChanged)
         slider.addTarget(self, action: #selector(scrubEnded), for: [.touchUpInside, .touchUpOutside, .touchCancel])
         controls.addSubview(slider)
 
-        // The channel badge: number in grey, name in red, on a dark capsule at the top centre.
+        // The channel badge: number in grey, name in violet, on a dark capsule at the top centre.
         badgeView.translatesAutoresizingMaskIntoConstraints = false
-        badgeView.backgroundColor = UIColor.black.withAlphaComponent(0.55)
+        badgeView.backgroundColor = Ink.glass
         badgeView.layer.cornerRadius = 16
         // a tap on the badge opens the channel list (live, when there is one)
         badgeView.isUserInteractionEnabled = live && channelPanel != nil
@@ -608,7 +608,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         // Without hinge-angle access, the user must be able to reach this button.
         tableModeButton.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(tableModeButton)
-        tableModeButton.backgroundColor = UIColor.black.withAlphaComponent(0.68)
+        tableModeButton.backgroundColor = Ink.glass
         tableModeButton.layer.cornerRadius = 22
         tableModeButton.layer.borderColor = UIColor.white.withAlphaComponent(0.28).cgColor
         tableModeButton.layer.borderWidth = 1
@@ -678,19 +678,18 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         // A subtle physical confirmation, synchronized with the visual press.
         tabletopHaptic.prepare()
         tabletopHaptic.impactOccurred(intensity: 0.85)
-        UIView.animate(withDuration: 0.10, delay: 0, options: [.beginFromCurrentState, .allowUserInteraction]) {
-            sender.backgroundColor = UIColor(red: 0.32, green: 0.40, blue: 0.54, alpha: 1)
+        let still = UIAccessibility.isReduceMotionEnabled
+        UIView.animate(withDuration: still ? 0 : 0.10, delay: 0, options: [.beginFromCurrentState, .allowUserInteraction]) {
+            sender.backgroundColor = Ink.pressed
             sender.layer.borderColor = UIColor.white.withAlphaComponent(0.48).cgColor
-            sender.transform = CGAffineTransform(scaleX: 0.97, y: 0.97)
+            if !still { sender.transform = CGAffineTransform(scaleX: 0.97, y: 0.97) }
         }
     }
 
     @objc private func tabletopTouchUp(_ sender: UIButton) {
         // Let short taps remain visible before the tile gently fades back.
-        UIView.animate(withDuration: 0.28, delay: 0.18, options: [.beginFromCurrentState, .allowUserInteraction]) {
-            sender.backgroundColor = sender === self.tablePlay
-                ? UIColor(red: 0.21, green: 0.24, blue: 0.31, alpha: 1)
-                : UIColor(red: 0.15, green: 0.17, blue: 0.22, alpha: 1)
+        UIView.animate(withDuration: UIAccessibility.isReduceMotionEnabled ? 0 : 0.28, delay: 0.18, options: [.beginFromCurrentState, .allowUserInteraction]) {
+            sender.backgroundColor = sender === self.tablePlay ? Ink.playTile : Ink.tile
             sender.layer.borderColor = UIColor.white.withAlphaComponent(0.10).cgColor
             sender.transform = .identity
         }
@@ -699,7 +698,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
     private func buildTabletopControls() {
         // Reference-matched Duo dashboard: video above, dark tiled controls below.
         tablePanel.translatesAutoresizingMaskIntoConstraints = false
-        tablePanel.backgroundColor = UIColor(red: 0.105, green: 0.121, blue: 0.158, alpha: 1)
+        tablePanel.backgroundColor = .black
         tablePanel.clipsToBounds = true
         tablePanel.isHidden = true
         view.addSubview(tablePanel)
@@ -718,13 +717,13 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
             scroll.bottomAnchor.constraint(equalTo: tablePanel.safeAreaLayoutGuide.bottomAnchor)
         ])
 
-        let tileColor = UIColor(red: 0.15, green: 0.17, blue: 0.22, alpha: 1)
+        let tileColor = Ink.tile
         func tile(_ icon: String, _ label: String, _ action: Selector? = nil) -> UIButton {
             let b = UIButton(type: .system)
             b.setImage(symbol(icon, 22), for: .normal)
             b.tintColor = .white
             b.backgroundColor = tileColor
-            b.layer.cornerRadius = 4
+            b.layer.cornerRadius = 14
             b.layer.borderWidth = 0.6
             b.layer.borderColor = UIColor.white.withAlphaComponent(0.10).cgColor
             b.accessibilityLabel = label
@@ -734,7 +733,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         func configureTile(_ b: UIButton, _ label: String) {
             b.tintColor = .white
             b.backgroundColor = tileColor
-            b.layer.cornerRadius = 4
+            b.layer.cornerRadius = 14
             b.layer.borderWidth = 0.6
             b.layer.borderColor = UIColor.white.withAlphaComponent(0.10).cgColor
             b.accessibilityLabel = label
@@ -742,7 +741,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         func row(_ views: [UIView], _ height: CGFloat) -> UIStackView {
             let stack = UIStackView(arrangedSubviews: views)
             stack.axis = .horizontal
-            stack.spacing = 3
+            stack.spacing = 6
             stack.distribution = .fillEqually
             stack.heightAnchor.constraint(greaterThanOrEqualToConstant: height).isActive = true
             return stack
@@ -754,7 +753,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         let forward = live ? tile("forward.end.fill", String(localized: "Next channel"), #selector(forwardTapped))
                            : tile("goforward.10", String(localized: "Forward 10 seconds"), #selector(forwardTapped))
         configureTile(tablePlay, String(localized: "Play or pause"))
-        tablePlay.backgroundColor = UIColor(red: 0.21, green: 0.24, blue: 0.31, alpha: 1)
+        tablePlay.backgroundColor = Ink.playTile
         tablePlay.setImage(symbol("pause.fill", 29), for: .normal)
         tablePlay.addTarget(self, action: #selector(playTapped), for: .touchUpInside)
         configureTile(tableAudioButton, String(localized: "Audio tracks"))
@@ -792,11 +791,11 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         }
 
         let header = UIView()
-        header.backgroundColor = UIColor(red: 0.13, green: 0.15, blue: 0.19, alpha: 1)
+        header.backgroundColor = Ink.header
         header.heightAnchor.constraint(greaterThanOrEqualToConstant: 34).isActive = true
         let brand = UILabel()
         brand.text = "IPTV"
-        brand.textColor = UIColor(red: 0.94, green: 0.14, blue: 0.20, alpha: 1)
+        brand.textColor = Ink.brand
         brand.font = .systemFont(ofSize: 10, weight: .heavy)
         let name = tableName
         name.text = displayTitle(current)
@@ -824,7 +823,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
 
         tableProgress.minimumValue = 0
         tableProgress.maximumValue = 1
-        tableProgress.minimumTrackTintColor = UIColor(red: 0.94, green: 0.15, blue: 0.20, alpha: 1)
+        tableProgress.minimumTrackTintColor = Ink.brand
         tableProgress.maximumTrackTintColor = UIColor.white.withAlphaComponent(0.22)
         tableProgress.transform = CGAffineTransform(scaleX: 1, y: 0.72)
         tableProgress.accessibilityLabel = String(localized: "Playback progress")
@@ -869,7 +868,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         func sliderTile(_ icon: String, _ control: UIView) -> UIView {
             let box = UIView()
             box.backgroundColor = tileColor
-            box.layer.cornerRadius = 4
+            box.layer.cornerRadius = 14
             let symbolView = UIImageView(image: symbol(icon, 17))
             symbolView.tintColor = .white
             symbolView.contentMode = .scaleAspectFit
@@ -905,7 +904,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         let stack = UIStackView(arrangedSubviews: rows)
         stack.translatesAutoresizingMaskIntoConstraints = false
         stack.axis = .vertical
-        stack.spacing = 3
+        stack.spacing = 4
         stack.distribution = .equalSpacing
         scroll.addSubview(stack)
         NSLayoutConstraint.activate([
@@ -960,17 +959,17 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         updateTabletopMediaMenus()
     }
 
-    /// Title, hours, a red progress line, and the next programme: filled by `renderTableGuide`.
+    /// Title, hours, a violet progress line, and the next programme: filled by `renderTableGuide`.
     private func makeTableGuide(color: UIColor) -> UIView {
         let box = UIView()
         box.backgroundColor = color
-        box.layer.cornerRadius = 4
+        box.layer.cornerRadius = 14
         tableNowTitle.font = .systemFont(ofSize: 14, weight: .semibold)
         tableNowTitle.textColor = .white
         tableNowTitle.lineBreakMode = .byTruncatingTail
         tableNowRange.font = .systemFont(ofSize: 11, weight: .regular)
         tableNowRange.textColor = UIColor.white.withAlphaComponent(0.7)
-        tableNowBar.progressTintColor = UIColor(red: 0.898, green: 0.035, blue: 0.078, alpha: 1)
+        tableNowBar.progressTintColor = Ink.brand
         tableNowBar.trackTintColor = UIColor.white.withAlphaComponent(0.22)
         tableNowBar.isHidden = true
         tableNext.font = .systemFont(ofSize: 12, weight: .regular)
@@ -1958,7 +1957,7 @@ final class PlayerViewController: UIViewController, VLCMediaPlayerDelegate, UIGe
         if item.number > 0 {
             text.append(NSAttributedString(string: "\(item.number)  ", attributes: [.foregroundColor: UIColor.lightGray]))
         }
-        text.append(NSAttributedString(string: item.title, attributes: [.foregroundColor: UIColor(red: 0.898, green: 0.035, blue: 0.078, alpha: 1)]))
+        text.append(NSAttributedString(string: item.title, attributes: [.foregroundColor: Ink.brand]))
         badgeLabel.attributedText = text
         refreshProgramme(item)
         badgeWork?.cancel()
@@ -2052,13 +2051,13 @@ extension PlayerViewController {
         closeSecondButton.translatesAutoresizingMaskIntoConstraints = false
         closeSecondButton.setImage(symbol("xmark", 13), for: .normal)
         closeSecondButton.tintColor = .white
-        closeSecondButton.backgroundColor = UIColor.black.withAlphaComponent(0.6)
+        closeSecondButton.backgroundColor = Ink.glass
         closeSecondButton.layer.cornerRadius = 16
         closeSecondButton.accessibilityLabel = String(localized: "Close second channel")
         closeSecondButton.addTarget(self, action: #selector(closeSecondTapped), for: .touchUpInside)
         for b in [soundButton1, soundButton2] {
             b.translatesAutoresizingMaskIntoConstraints = false
-            b.backgroundColor = UIColor.black.withAlphaComponent(0.55)
+            b.backgroundColor = Ink.glass
             b.layer.cornerRadius = 20
             b.accessibilityLabel = String(localized: "Sound on this channel")
         }
@@ -2068,7 +2067,7 @@ extension PlayerViewController {
             t.translatesAutoresizingMaskIntoConstraints = false
             t.textColor = .white
             t.font = .systemFont(ofSize: 13, weight: .semibold)
-            t.backgroundColor = UIColor.black.withAlphaComponent(0.55)
+            t.backgroundColor = Ink.glass
             t.layer.cornerRadius = 8
             t.clipsToBounds = true
             t.alpha = 0
@@ -2459,7 +2458,7 @@ extension PlayerViewController {
         }
     }
 
-    /// Every 30 seconds the guide is read again; in between only the red line moves.
+    /// Every 30 seconds the guide is read again; in between only the violet line moves.
     fileprivate func tickTableGuide() {
         guard guideBox != nil else { return }
         if Date().timeIntervalSince(tableGuideAt) >= 30 {
@@ -2495,8 +2494,8 @@ extension PlayerViewController {
 extension PlayerViewController {
     fileprivate func buildNextBox() {
         nextBox.translatesAutoresizingMaskIntoConstraints = false
-        nextBox.backgroundColor = UIColor.black.withAlphaComponent(0.78)
-        nextBox.layer.cornerRadius = 12
+        nextBox.backgroundColor = Ink.glass
+        nextBox.layer.cornerRadius = 20
         nextBox.isHidden = true
         nextRing.translatesAutoresizingMaskIntoConstraints = false
         nextCount.translatesAutoresizingMaskIntoConstraints = false
@@ -2507,9 +2506,9 @@ extension PlayerViewController {
 
         var go = UIButton.Configuration.filled()
         go.title = String(localized: "Next episode")
-        go.baseBackgroundColor = UIColor(red: 0.898, green: 0.035, blue: 0.078, alpha: 1)
-        go.baseForegroundColor = .white
-        go.cornerStyle = .small
+        go.baseBackgroundColor = Ink.brand
+        go.baseForegroundColor = Ink.onBrand
+        go.cornerStyle = .capsule
         nextButton.configuration = go
         nextButton.addTarget(self, action: #selector(nextTapped), for: .touchUpInside)
         var cancel = UIButton.Configuration.plain()
@@ -2763,9 +2762,9 @@ extension PlayerViewController: VLCRendererDiscovererDelegate {
 
     private func updateModes() {
         guard !closing else { return }
-        let red = UIColor(red: 0.9, green: 0.04, blue: 0.08, alpha: 1)
-        tvButton.tintColor = renderer != nil ? red : .white
-        tableTVButton.tintColor = renderer != nil ? red : .white
+        let casting = Ink.brand
+        tvButton.tintColor = renderer != nil ? casting : .white
+        tableTVButton.tintColor = renderer != nil ? casting : .white
         fitButton.isHidden = onTV || player2 != nil
         tableFitButton.isEnabled = !onTV
         tableFitButton.alpha = onTV ? 0.4 : 1

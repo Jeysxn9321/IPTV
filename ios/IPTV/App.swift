@@ -1,11 +1,6 @@
 import SwiftUI
 import UIKit
 
-extension Color {
-    static let page = Color(red: 0x14 / 255, green: 0x14 / 255, blue: 0x14 / 255)      // #141414
-    static let brand = Color(red: 0xe5 / 255, green: 0x09 / 255, blue: 0x14 / 255)     // #e50914
-}
-
 @main
 struct IPTVApp: App {
     @State private var library = Library()

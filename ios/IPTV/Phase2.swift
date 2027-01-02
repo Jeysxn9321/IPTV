@@ -29,7 +29,7 @@ extension Feed {
 
 // MARK: the "Continue" row
 
-/// Films and Séries: the items left part way, as posters with a red bar. A tap resumes.
+/// Films and Séries: the items left part way, as posters with a violet bar. A tap resumes.
 struct ContinueRow: View {
     let kind: VodKind
     let width: CGFloat
@@ -100,7 +100,7 @@ final class CountdownRing: UIView {
         arc.fillColor = UIColor.clear.cgColor
         arc.lineWidth = 3
         arc.lineCap = .round
-        arc.strokeColor = UIColor(red: 0.898, green: 0.035, blue: 0.078, alpha: 1).cgColor
+        arc.strokeColor = Ink.brand.cgColor
         arc.strokeEnd = 0
         layer.addSublayer(track)
         layer.addSublayer(arc)

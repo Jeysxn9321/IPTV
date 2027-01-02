@@ -42,8 +42,8 @@ struct ChannelPanel: View {
                     categoryList
                 }
             }
-            .background(Color.black.opacity(0.85))
-            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .glass(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
         .foregroundStyle(Color.white)
     }
@@ -77,7 +77,7 @@ struct ChannelPanel: View {
                         showChannels = true
                     } label: {
                         HStack(spacing: 8) {
-                            Rectangle().fill(g.name == category ? Color.brand : Color.clear).frame(width: 3, height: 22)
+                            Capsule().fill(g.name == category ? Color.brand : Color.clear).frame(width: 3, height: 22)
                             Text(g.name).lineLimit(1)
                             Spacer(minLength: 6)
                             Text("\(g.channels.count)").foregroundStyle(.secondary)
@@ -139,7 +139,7 @@ struct ChannelPanel: View {
             .buttonStyle(.plain)
             Button { library.toggleFavorite(c) } label: {
                 Image(systemName: library.isFavorite(c) ? "star.fill" : "star")
-                    .foregroundStyle(library.isFavorite(c) ? Color.yellow : Color.secondary)
+                    .foregroundStyle(library.isFavorite(c) ? Color.brand : Color.secondary)
                     .frame(width: 40, height: 40)
             }
             .buttonStyle(.plain)
@@ -188,8 +188,8 @@ struct ProgrammePanel: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Color.black.opacity(0.85))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .glass(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .foregroundStyle(Color.white)
         .task { list = await library.guide(for: channel, full: true) }
     }

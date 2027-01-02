@@ -247,7 +247,7 @@ struct Hero: View {
                 ChannelArt(channel: channel, wordmarkSize: 40, showLive: false, showStar: false)
                     .frame(width: w, height: w * 9 / 16)
                     .overlay { picture }
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
             }
             .buttonStyle(.plain)
             if playing { soundButton }
@@ -285,25 +285,25 @@ struct Hero: View {
             HStack(spacing: 10) {
                 Button(action: play) {
                     Label("Play", systemImage: "play.fill")
-                        .font(.headline).foregroundStyle(.white)
+                        .font(.headline).foregroundStyle(Color.onBrand)
                         .padding(.horizontal, 22).frame(height: 44)
-                        .background(Color.brand, in: RoundedRectangle(cornerRadius: 6))
+                        .background(Color.brand, in: Capsule())
                 }
                 Button { library.toggleFavorite(channel) } label: {
                     Label(library.isFavorite(channel) ? "Unfavorite" : "Favorite",
                           systemImage: library.isFavorite(channel) ? "star.fill" : "star")
                         .font(.headline).foregroundStyle(.white)
                         .padding(.horizontal, 18).frame(height: 44)
-                        .background(Color.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 6))
+                        .glass(Capsule())
                 }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(Press())
         }
     }
 }
 
 extension Hero {
-    /// The programme on air: its title, its hours and a thin red line for how far it is.
+    /// The programme on air: its title, its hours and a thin violet line for how far it is.
     @ViewBuilder
     fileprivate var onAir: some View {
         TimelineView(.periodic(from: .now, by: 30)) { context in
@@ -325,8 +325,8 @@ struct LiveBadge: View {
     var body: some View {
         Text("LIVE")
             .font(.system(size: size, weight: .bold)).foregroundStyle(.white)
-            .padding(.horizontal, 5).padding(.vertical, 2)
-            .background(Color.brand, in: RoundedRectangle(cornerRadius: 3))
+            .padding(.horizontal, 6).padding(.vertical, 2)
+            .background(Color(hex: 0xd9303d), in: Capsule())
     }
 }
 
@@ -397,7 +397,7 @@ struct ChannelArt: View {
             LogoImage(channel: channel)   // the playlist's logo, else the open logo set's
             if showLive { LiveBadge().padding(6) }
             if showStar && library.isFavorite(channel) {
-                Image(systemName: "star.fill").font(.caption).foregroundStyle(.yellow)
+                Image(systemName: "star.fill").font(.caption).foregroundStyle(Color.brand)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing).padding(6)
             }
         }
@@ -431,7 +431,7 @@ struct Tile: View {
         VStack(alignment: .leading, spacing: 6) {
             ChannelArt(channel: channel)
                 .aspectRatio(16 / 9, contentMode: .fit)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             HStack(spacing: 5) {
                 Text("\(number)").foregroundStyle(.secondary)
                 Text(channel.name).lineLimit(1)
@@ -532,7 +532,7 @@ struct VodBrowser: View {
     }
 }
 
-/// A 2:3 poster; a dark tile with the name when there is no picture. A thin red bar when left part way.
+/// A 2:3 poster; a dark tile with the name when there is no picture. A thin violet bar when left part way.
 struct Poster: View {
     let item: VodItem
     var width: CGFloat? = nil
@@ -554,7 +554,7 @@ struct Poster: View {
             .overlay(alignment: .bottom) {
                 if let p = progress { ProgressBar(fraction: p) }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 6))
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             .frame(width: width)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(item.name)
@@ -577,15 +577,16 @@ struct Poster: View {
     }
 }
 
-/// The thin red bar on the bottom of a poster or still.
+/// The thin violet bar on the bottom of a poster or still.
 struct ProgressBar: View {
     let fraction: Double
 
     var body: some View {
         GeometryReader { g in
             ZStack(alignment: .leading) {
-                Rectangle().fill(Color.white.opacity(0.35))
-                Rectangle().fill(Color.brand).frame(width: g.size.width * CGFloat(min(1, max(0, fraction))))
+                Rectangle().fill(Color.white.opacity(0.28))
+                Rectangle().fill(LinearGradient(colors: [Color(hex: 0x9f8bfa), Color(hex: 0xe4d9ff)], startPoint: .leading, endPoint: .trailing))
+                    .frame(width: g.size.width * CGFloat(min(1, max(0, fraction))))
             }
         }
         .frame(height: 3)

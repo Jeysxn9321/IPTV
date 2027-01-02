@@ -56,7 +56,7 @@ private struct Pinned<Content: View>: View {
     var body: some View { content.offset(x: scroll.x) }
 }
 
-/// Guide TV (Xtream only): channels as rows, times as columns, a red line for now, the current programme lighter.
+/// Guide TV (Xtream only): channels as rows, times as columns, a violet line for now, the current programme lighter.
 /// A tap on a channel, or on a programme that is on or to come, plays the channel live (the rows are the zap list);
 /// a tap on a past programme of a channel that keeps a replay plays it from its start.
 struct GuideView: View {
@@ -232,9 +232,9 @@ private struct GuideRow: View {
             }
             .padding(.horizontal, 6)
             .frame(width: w, height: GridMetric.rowHeight - 6, alignment: .leading)
-            .background(Color.white.opacity(onAir ? 0.18 : 0.08), in: RoundedRectangle(cornerRadius: 4))
+            .background(onAir ? Color.brand.opacity(0.26) : Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
             .foregroundStyle(past && !replay ? Color.white.opacity(0.55) : Color.white)
-            .clipShape(RoundedRectangle(cornerRadius: 4))
+            .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
         }
         .buttonStyle(.plain)
         .offset(x: x, y: 3)

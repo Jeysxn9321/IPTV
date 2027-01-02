@@ -74,7 +74,7 @@ struct SeriesView: View {
                     Button { picked = n } label: {
                         Text("Season \(n)")
                             .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(picked == n ? Color.onBrand : Color.white)
                             .padding(.horizontal, 14).padding(.vertical, 8)
                             .background(picked == n ? Color.brand : Color.white.opacity(0.14), in: Capsule())
                     }
@@ -107,7 +107,7 @@ struct SeriesView: View {
             .overlay(alignment: .bottom) {
                 if let p = library.progress("e:" + e.id) { ProgressBar(fraction: p) }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 6))
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             .frame(width: width)
     }
 

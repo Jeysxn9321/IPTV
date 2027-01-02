@@ -9,8 +9,8 @@ struct LoginView: View {
     var body: some View {
         VStack(spacing: 14) {
             Text("IPTV")
-                .font(.system(size: 44, weight: .heavy))
-                .tracking(1)
+                .font(.system(size: 40, weight: .semibold))
+                .tracking(6)
                 .foregroundStyle(Color.brand)
                 .padding(.bottom, 12)
             field { TextField("URL", text: $address).keyboardType(.URL).textContentType(.URL) }
@@ -18,12 +18,13 @@ struct LoginView: View {
             field { SecureField("Password", text: $password).textContentType(.password) }
             Button(action: submit) {
                 Group {
-                    if library.loading { ProgressView().tint(.white) } else { Text("Log in").fontWeight(.semibold) }
+                    if library.loading { ProgressView().tint(Color.onBrand) } else { Text("Log in").fontWeight(.semibold) }
                 }
-                .frame(maxWidth: .infinity, minHeight: 46)
-                .background(Color.brand, in: RoundedRectangle(cornerRadius: 8))
-                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity, minHeight: 50)
+                .background(Color.brand, in: Capsule())
+                .foregroundStyle(Color.onBrand)
             }
+            .buttonStyle(Press())
             .disabled(library.loading || address.isEmpty)
         }
         .frame(maxWidth: 420)
@@ -36,9 +37,9 @@ struct LoginView: View {
     /// A failed login shows as a red outline, not as words.
     private func field<F: View>(@ViewBuilder _ content: () -> F) -> some View {
         content()
-            .padding(12)
-            .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.brand, lineWidth: library.failed ? 1.5 : 0))
+            .padding(15)
+            .glass(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color.live, lineWidth: library.failed ? 1.5 : 0))
     }
 
     private func submit() {
