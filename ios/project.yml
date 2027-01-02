@@ -101,6 +101,8 @@ schemes:
         IPTVUITests: [test]
     test:
       targets: [IPTVUITests]
+      captureScreenshotsAutomatically: false
+      preferredScreenCaptureFormat: screenshots   # no recording: the Mac of the workflow cannot follow
   IPTV:
     build:
       targets:

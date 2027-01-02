@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  statuses: write      # the pulse of the Mac, readable while a step is stuck
 concurrency:
   group: screens-${{ github.ref }}
   cancel-in-progress: true
@@ -44,6 +45,8 @@ jobs:
       - name: Phone
         if: success() || failure()
         timeout-minutes: 14
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: bash ios/Tests/demo/shots.sh phone "$PHONE"
       - uses: actions/upload-artifact@v4
         if: always()
@@ -53,6 +56,8 @@ jobs:
       - name: Wide screen
         if: success() || failure()
         timeout-minutes: 14
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: bash ios/Tests/demo/shots.sh wide "$WIDE"
       - uses: actions/upload-artifact@v4
         if: always()
