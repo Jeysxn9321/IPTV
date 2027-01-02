@@ -1,0 +1,13 @@
+** ARCHIVE SUCCEEDED **
+2027-01-02 11:31:25.644 xcodebuild[3627:14282] Progress 0%: Uploading to App Store Connect…
+2027-01-02 11:31:25.647 xcodebuild[3627:14282] Progress 0%: Uploading to App Store Connect…
+2027-01-02 11:31:25.648 xcodebuild[3627:14282] Progress 0%: Uploading to App Store Connect…
+2027-01-02 11:31:27.734 xcodebuild[3627:14282] Progress 0%: Uploading “IPTV.ipa” is complete.
+2027-01-02 11:31:27.735 xcodebuild[3627:14282] Progress 0%: Uploading “IPTV.ipa” is complete.
+2027-01-02 11:31:27.737 xcodebuild[3627:14282] Progress 100%: Uploading “IPTV.ipa” is complete.
+2027-01-02 11:31:27.741 xcodebuild[3627:14282] Progress 100%: Uploading “IPTV.ipa” is complete.
+2027-01-02 11:31:28.277 xcodebuild[3627:14282] Progress 100%: Uploaded package is processing.
+2027-01-02 11:31:28.287 xcodebuild[3627:14282] Progress 100%: Upload succeeded.
+warning: exportArchive Upload Symbols Failed. The archive did not include a dSYM for the VLCKit.framework with the UUIDs [A51BB9BB-EB14-35B0-9F41-2AAF5BEDDAEF]. Ensure that the archive's dSYM folder includes a DWARF file for VLCKit.framework with the expected UUIDs.
+Uploaded IPTV
+** EXPORT SUCCEEDED **

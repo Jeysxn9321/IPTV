@@ -1,0 +1,6 @@
+-rw-r--r--  1 runner  staff  19226958 Jan  2 11:28 /Users/runner/work/IPTV/IPTV/IPTV.ipa
+Executable=/Users/runner/work/IPTV/IPTV/ios/build/IPTV.xcarchive/Products/Applications/IPTV.app/IPTV
+[Dict]
+	[Key] com.apple.developer.ubiquity-kvstore-identifier
+	[Value]
+		[String] 6FY8VR5P7D.app.atrium.iptv.6FY8VR5P7D
