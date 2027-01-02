@@ -1,0 +1,62 @@
+name: screens
+# The app on a generated provider, driven by taps in simulators: one picture per screen.
+on:
+  push:
+    branches: [next]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: screens-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  screens:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: ios/Vendor
+          key: vlckit-${{ hashFiles('ios/fetch-vlc.sh') }}
+      - name: Screens
+        timeout-minutes: 40
+        run: |
+          xcrun simctl list devicetypes | grep -iE "iphone (1[78]|air|duo|ultra|fold)|duo|fold" || true
+          xcrun simctl list devices available | grep -iE "iphone|ipad" | head -20
+          brew install xcodegen ffmpeg 2>&1 | tail -1
+          mkdir -p /tmp/clips /tmp/shots && bash ios/Tests/demo/clips.sh /tmp/clips
+          nohup python3 -I ios/Tests/demo/server.py /tmp/clips > /tmp/server.txt 2>&1 &
+          cd ios
+          ./fetch-vlc.sh | tail -1
+          xcodegen generate | tail -1
+          DUO=$(xcrun simctl list devices available | grep -iE "duo|fold" | grep -m1 -oE '[0-9A-F-]{36}' || true)
+          PHONE=$(xcrun simctl list devices available | grep -iE "iphone" | grep -viE "duo|fold" | grep -m1 -oE '[0-9A-F-]{36}')
+          PAD=$(xcrun simctl list devices available | grep -iE "ipad mini" | grep -m1 -oE '[0-9A-F-]{36}' || true)
+          WIDE=${DUO:-$PAD}
+          xcodebuild build-for-testing -project IPTV.xcodeproj -scheme Screens -destination "id=$PHONE" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGN_ENTITLEMENTS= > /tmp/b.txt 2>&1 \
+            && echo BUILD OK || { echo BUILD FAILED; grep -E "error:" /tmp/b.txt | sort -u | head -60; exit 1; }
+          for D in phone:$PHONE wide:$WIDE; do
+            NAME=${D%%:*}; ID=${D#*:}; [ -n "$ID" ] || continue
+            xcodebuild test-without-building -project IPTV.xcodeproj -scheme Screens -destination "id=$ID" -derivedDataPath /tmp/dd \
+              -parallel-testing-enabled NO -resultBundlePath /tmp/$NAME.xcresult > /tmp/t-$NAME.txt 2>&1 || true
+            grep -E "error:|Test Case .*(passed|failed)|Executed" /tmp/t-$NAME.txt | grep -v libvlc | sort -u | head -40
+            xcrun xcresulttool export attachments --path /tmp/$NAME.xcresult --output-path /tmp/out-$NAME > /dev/null || true
+            python3 -I - /tmp/out-$NAME /tmp/shots $NAME <<'P'
+          import json, os, shutil, sys
+          src, dst, name = sys.argv[1:]
+          for t in json.load(open(os.path.join(src, "manifest.json"))):
+              for a in t["attachments"]:
+                  label = a.get("suggestedHumanReadableName", a["exportedFileName"]).split("_")[0]
+                  if label.startswith("shot-"):
+                      shutil.copy(os.path.join(src, a["exportedFileName"]), os.path.join(dst, f"{name}-{label[5:]}.png"))
+          P
+            xcrun simctl shutdown "$ID" || true
+          done
+          cd /tmp/shots && for f in *.png; do sips -Z 1100 -s format jpeg "$f" --out "${f%.png}.jpg" > /dev/null && rm "$f"; done; ls
+          cat /tmp/server.txt | tail -5
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: /tmp/shots
