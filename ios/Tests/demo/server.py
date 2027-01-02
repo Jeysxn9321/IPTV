@@ -19,6 +19,7 @@ SHOWS = ["Morning Edition", "The Long Coast", "City After Dark", "Open Kitchen",
 CHANNELS = [(1000 + i, name, str(g + 1)) for i, (g, name) in
             enumerate((g, n) for g, names in enumerate(GROUPS.values()) for n in names)]
 MOVIES = ["Glass Harbour", "Orbit", "The Violet Hour", "Saltwater", "Northern Line", "Paper Lanterns", "Eclipse Road", "Halcyon"]
+VIEWERS = []
 SERIES = ["Undertow", "The Archivist", "Cold Signal", "Lowlands"]
 
 
@@ -120,8 +121,12 @@ class Handler(BaseHTTPRequestHandler):
 
     def live(self, sid):
         """The clip in a loop at its own speed, like a broadcast."""
+        while len(VIEWERS) >= 3:      # a player never needs more; anything beyond is a leak
+            VIEWERS.pop(0).kill()
         p = subprocess.Popen(["ffmpeg", "-v", "quiet", "-re", "-stream_loop", "-1", "-i", os.path.join(CLIPS, f"live{sid % 6}.ts"),
                               "-c", "copy", "-f", "mpegts", "-"], stdout=subprocess.PIPE, stdin=subprocess.DEVNULL)
+        VIEWERS.append(p)
+        print(time.strftime("%H:%M:%S"), "live", sid, "viewers", len(VIEWERS), flush=True)
         try:
             self.send_response(200)
             self.send_header("Content-Type", "video/mp2t")
@@ -131,6 +136,8 @@ class Handler(BaseHTTPRequestHandler):
         finally:
             p.kill()
             p.wait()
+            if p in VIEWERS:
+                VIEWERS.remove(p)
 
 
 ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()

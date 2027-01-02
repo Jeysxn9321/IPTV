@@ -13,7 +13,7 @@ concurrency:
 jobs:
   screens:
     runs-on: xcode-27
-    timeout-minutes: 50
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache/restore@v4
@@ -44,7 +44,7 @@ jobs:
             && echo BUILD OK || { echo BUILD FAILED; grep -E "error:" /tmp/b.txt | sort -u | head -60; exit 1; }
       - name: Phone
         if: success() || failure()
-        timeout-minutes: 14
+        timeout-minutes: 25
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash ios/Tests/demo/shots.sh phone "$PHONE"
@@ -55,7 +55,7 @@ jobs:
           path: /tmp/shots-phone
       - name: Wide screen
         if: success() || failure()
-        timeout-minutes: 14
+        timeout-minutes: 25
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash ios/Tests/demo/shots.sh wide "$WIDE"

@@ -7,10 +7,9 @@ final class ScreensTests: XCTestCase {
     override func setUp() { continueAfterFailure = true }
 
     private func shot(_ name: String) {
-        let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        a.name = "shot-" + name
-        a.lifetime = .keepAlways
-        add(a)
+        // Straight to the Mac's disk: the picture is kept even if the run is stopped.
+        guard let to = ProcessInfo.processInfo.environment["SHOTS"] else { return }
+        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "\(to)-\(name).png"))
     }
 
     private func logIn() {
